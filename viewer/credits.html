@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glyph Credits</title>
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    .credits { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+    .credits h1 { margin-bottom: 4px; }
+    .credits table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .credits th, .credits td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .credits a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="credits">
+    <p><a href="./">← Back to the Calendar Wheel</a></p>
+    <h1>Credits</h1>
+    <p class="subtitle">Glyph images come from Wikimedia Commons under the licenses below, modified as noted.</p>
+
+    <h2>Maya glyphs</h2>
+    <p>From the Maya glyph packs, drawn from Wikimedia Commons. <strong>Changes:</strong> each sign was rendered as navy #002663 ink (for the light theme) and as blue #006FCF ink (for the dark theme) on a transparent background, padded and resampled to a square, and scaled to 256 px. Each file keeps its own author and license; images under CC BY-SA remain under CC BY-SA. Follow the source link for the full record.</p>
+    <ul>
+      <li><strong>Haab’ month signs:</strong> Biajojo, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li>
+      <li><strong>Tzolk’in, monumental:</strong> CJLL Wright, GFDL / CC BY-SA 3.0 / <a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5</a> (your choice).</li>
+      <li><strong>Tzolk’in, codex forms:</strong> CJLL Wright and Kilom691, GFDL / CC BY-SA 3.0 (some also CC BY 2.5).</li>
+      <li><strong>Tzolk’in, generic day signs:</strong> Ekwoman, public domain.</li>
+    </ul>
+    <table id="glyph-credits">
+      <thead><tr><th>Set</th><th>Sign</th><th>Author</th><th>License</th><th>Changes</th><th>Source</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p>Bar-and-dot numerals are drawn by the viewer’s code. The Unicode Mayan numerals use the Noto Sans Mayan Numerals font.</p>
+
+    <h2>Egyptian hieroglyphs</h2>
+    <p>The hieroglyphic dates use sign images rendered from <a href="https://github.com/google/fonts/tree/main/ofl/notosansegyptianhieroglyphs">Noto Sans Egyptian Hieroglyphs</a> 2.002 by the Noto Project Authors, under the <a href="img/egypt/OFL.txt">SIL Open Font License 1.1</a>, recoloured #002663 and #006FCF and cropped to each sign. The signs and their spellings follow Gardiner’s sign list; modern font drawings, not facsimiles.</p>
+
+    <h2>Aurebesh and Mandalorian</h2>
+    <p>The planetary calendars are lettered with glyphs rendered from fan-made fonts by AurekFonts: <a href="https://aurekfonts.github.io/?font=AurebeshAF">Aurebesh AF</a> (Canon) and <a href="https://aurekfonts.github.io/?font=MandoAF">Mando AF</a>, marked <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>; recoloured #002663, #006FCF and white, cropped and set to a common height.</p>
+
+    <h2>Norse runes</h2>
+    <p>The Pagan calendar's runes are images rendered from <a href="https://github.com/notofonts/runic">Noto Sans Runic</a>, under the <a href="img/runes/OFL.txt">SIL Open Font License 1.1</a>, recoloured and cropped.</p>
+
+    <h2>Fonts</h2>
+    <p>Noto Serif, Noto Sans Hebrew, Noto Naskh Arabic, Noto Sans Coptic, Noto Sans Ethiopic, Noto Sans Armenian, Noto Sans Devanagari, and Noto Sans Mayan Numerals, from Google Fonts, under the <a href="https://openfontlicense.org/">SIL Open Font License 1.1</a>.</p>
+
+    <h2>Calendar arithmetic</h2>
+    <p>Nachum Dershowitz and Edward M. Reingold, <cite>Calendrical Calculations</cite>, 3rd edition (Cambridge University Press, 2008). D3.js 7.9.0 (ISC license) draws the charts.</p>
+  </main>
+  <script>
+    // Build the per-file table from the imported manifest (scripts/import-glyphs.js).
+    fetch('img/maya/manifest.json')
+      .then((r) => r.json())
+      .then((entries) => {
+        const tbody = document.querySelector('#glyph-credits tbody');
+        const groupNames = { haab: 'Haab’', 'tzolkin-monumental': 'Tzolk’in · monumental', 'tzolkin-codex': 'Tzolk’in · codex', 'tzolkin-generic': 'Tzolk’in · generic' };
+        for (const e of entries) {
+          const tr = tbody.insertRow();
+          const cell = (text) => { const td = tr.insertCell(); td.textContent = text; return td; };
+          cell(groupNames[e.group] ?? e.group);
+          const sign = tr.insertCell();
+          const img = document.createElement('img');
+          img.src = `img/maya/${matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'}/${e.file}`; img.alt = ''; img.width = 28; img.height = 28; img.style.verticalAlign = 'middle';
+          sign.append(img, ` ${e.label}`);
+          cell(e.author ?? 'See source record');
+          const lic = tr.insertCell();
+          if (e.licenses.length) {
+            e.licenses.forEach((name, i) => {
+              if (i) lic.append(' / ');
+              const a = document.createElement('a'); a.href = e.licenseUrls[i]; a.textContent = name; lic.append(a);
+            });
+          } else lic.textContent = 'See source record';
+          cell(e.changes || '—');
+          const src = tr.insertCell();
+          const a = document.createElement('a'); a.href = e.source; a.textContent = 'Commons'; src.append(a);
+        }
+      })
+      .catch(() => { document.querySelector('#glyph-credits').insertAdjacentText('afterend', 'Per-file credits could not be loaded.'); });
+  </script>
+</body>
+</html>

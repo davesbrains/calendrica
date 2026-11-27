@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar Wheel</title>
+  <meta name="description" content="One day, seen through the calendars of the world and history.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&family=Noto+Sans+Armenian:wght@400;600&family=Noto+Sans+Coptic&family=Noto+Sans+Ethiopic:wght@400;600&family=Noto+Sans+Hebrew:wght@400;600&family=Noto+Serif:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Mayan+Numerals&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&family=Noto+Sans+Egyptian+Hieroglyphs&family=Noto+Serif+TC:wght@400;600&family=Noto+Sans+Runic&family=Noto+Serif+Tibetan&display=swap">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Lettering weights for the planetary scripts (markdowns/Planetary_Calendars_Transcription.md). -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="script-heavy"><feMorphology operator="dilate" radius="0.45"/></filter>
+    <filter id="script-light"><feMorphology operator="erode" radius="0.35"/></filter>
+    <!-- Thickens Mandalorian strokes in proportion to each letter, whatever its size. -->
+    <filter id="mando-bold" primitiveUnits="objectBoundingBox" x="-0.1" y="-0.05" width="1.2" height="1.1"><feMorphology operator="dilate" radius="0.045 0.014"/></filter>
+  </svg>
+  <header class="masthead">
+    <div class="title">
+      <h1>Calendar Wheel</h1>
+      <p class="subtitle">One day, seen through the calendars of history.</p>
+    </div>
+    <nav class="selector" id="selector" role="radiogroup" aria-label="Calendar"></nav>
+  </header>
+
+  <section class="controls" aria-label="Date navigation">
+    <div class="steppers">
+      <button type="button" data-step="year:-1" title="Previous year (Shift+←)" aria-label="Previous year">«</button>
+      <button type="button" data-step="month:-1" title="Previous month (↑)" aria-label="Previous month">‹ mo</button>
+      <button type="button" data-step="day:-1" title="Previous day (←)" aria-label="Previous day">‹ day</button>
+      <button type="button" id="today" class="today">Today</button>
+      <button type="button" data-step="day:1" title="Next day (→)" aria-label="Next day">day ›</button>
+      <button type="button" data-step="month:1" title="Next month (↓)" aria-label="Next month">mo ›</button>
+      <button type="button" data-step="year:1" title="Next year (Shift+→)" aria-label="Next year">»</button>
+    </div>
+    <form class="jump" id="jump">
+      <label>Gregorian <input type="date" id="jump-date" min="0001-01-01" max="9999-12-31"></label>
+      <label>R.D. <input type="number" id="jump-rd" step="1" inputmode="numeric"></label>
+      <button type="submit">Go</button>
+    </form>
+  </section>
+
+  <main class="layout">
+    <div class="left-col">
+    <figure class="wheel-wrap">
+      <svg id="wheel" viewBox="-320 -320 640 640" role="img" aria-label="Year wheel">
+      </svg>
+      <svg id="maya" role="img" aria-label="Mayan long count and calendar round" hidden></svg>
+      <div id="maya-style" class="maya-style" role="radiogroup" aria-label="Day-sign style" hidden></div>
+      <svg id="tithi" role="img" aria-label="Tithi dial of the lunar month" hidden></svg>
+      <div id="lunar-year" class="lunar-year" aria-label="Months of the lunar year" hidden></div>
+      <div id="ancient" class="ancient" hidden></div>
+      <div id="planetary" class="planetary-wrap" hidden></div>
+      <div id="instrument" class="instrument-wrap" hidden></div>
+      <svg id="pawukon" class="pawukon" role="img" aria-label="Balinese Pawukon cycle" hidden></svg>
+      <figcaption id="wheel-caption" class="caption"></figcaption>
+    </figure>
+
+    <section class="card sky-card" id="sky-card" aria-labelledby="sky-title">
+      <h3 id="sky-title">The sky that day</h3>
+      <div id="sky"></div>
+    </section>
+    </div>
+
+    <aside class="panel">
+      <section class="card selected" aria-live="polite">
+        <p class="eyebrow" id="cal-name"></p>
+        <h2 id="date-main"></h2>
+        <p id="date-native" class="native native-date" hidden></p>
+        <p id="date-hiero" class="hiero-date" lang="egy" hidden></p>
+        <p id="date-script" class="script-date" hidden></p>
+        <p id="date-sub" class="sub"></p>
+        <dl class="facts" id="facts"></dl>
+      </section>
+
+      <section class="card" id="month-card">
+        <h3 class="month-heading"><span id="month-title"></span> <span id="month-title-native" class="native"></span></h3>
+        <div id="month-grid" class="month-grid"></div>
+        <ul id="month-holidays" class="month-holidays" aria-label="Holidays this month"></ul>
+      </section>
+
+      <section class="card">
+        <h3>This day elsewhere</h3>
+        <ul id="elsewhere" class="elsewhere"></ul>
+      </section>
+
+      <section class="card about">
+        <h3>About this calendar</h3>
+        <p id="about"></p>
+      </section>
+    </aside>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <footer class="footer">
+    Arithmetic after Dershowitz &amp; Reingold, <cite>Calendrical Calculations</cite>, 3rd ed. Conversions are taken at noon.
+    Keys: ← → day, ↑ ↓ month, Shift+← → year, T today. <a href="credits.html">Glyph and font credits</a>.
+  </footer>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

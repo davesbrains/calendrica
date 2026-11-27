@@ -1,0 +1,891 @@
+/* Palette: corporate blues and cool greys, with silver as the highlight. */
+:root {
+  color-scheme: light;
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --ink: #13203a;
+  --muted: #5b6a7f;
+  --line: #d2dae5;
+  --accent: #006fcf;
+  --accent-ink: #ffffff;
+  --silver: #8793a3;
+  --hand: #13203a;
+  --moon-dark: #13203a;
+  --moon-lit: #eef4fc;
+  --dial-rim: color-mix(in srgb, var(--silver) 16%, var(--surface));
+  --dial-seg: color-mix(in srgb, var(--accent) 8%, transparent);
+  --dial-inner: var(--surface);
+  --shadow: 0 1px 2px rgb(16 40 80 / 0.06), 0 6px 20px rgb(16 40 80 / 0.07);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0b1220;
+    --surface: #131d2e;
+    --ink: #e4eaf3;
+    --muted: #97a5b9;
+    --line: #263449;
+    --accent: #4ba0ff;
+    --accent-ink: #0b1220;
+    --silver: #c9d2de;
+    --hand: #e4eaf3;
+    --moon-dark: #0b1220;
+    --moon-lit: #e9f1fc;
+    --dial-rim: #0a111d; /* darker dials so #006FCF glyphs stand out */
+    --dial-seg: rgb(0 0 0 / 0.18);
+    --dial-inner: #0e1726;
+    --shadow: none;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #131d2e;
+  --ink: #e4eaf3;
+  --muted: #97a5b9;
+  --line: #263449;
+  --accent: #4ba0ff;
+  --accent-ink: #0b1220;
+  --silver: #c9d2de;
+  --hand: #e4eaf3;
+  --moon-dark: #0b1220;
+  --moon-lit: #e9f1fc;
+  --dial-rim: #0a111d;
+  --dial-seg: rgb(0 0 0 / 0.18);
+  --dial-inner: #0e1726;
+  --shadow: none;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.45;
+}
+
+button, input { font: inherit; color: inherit; }
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: 24px 24px 8px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.subtitle { margin: 2px 0 0; color: var(--muted); }
+
+.selector { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.selector button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.selector button:hover { border-color: var(--accent); }
+
+.selector button[aria-checked="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.steppers, .jump { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.steppers button, .jump button {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  min-width: 40px;
+}
+
+.steppers button:hover, .jump button:hover { border-color: var(--accent); }
+.steppers .today { font-weight: 600; }
+
+.jump label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 0.9rem; }
+
+.jump input {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+
+.jump input[type="number"] { width: 9.5em; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr);
+  gap: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+.wheel-wrap { margin: 0; min-width: 0; }
+
+#wheel { width: 100%; height: auto; display: block; overflow: visible; }
+
+.caption { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.card h3 {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+#date-main {
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  margin: 4px 0 2px;
+  font-weight: 600;
+}
+
+.sub { margin: 0 0 10px; color: var(--muted); }
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.month-grid table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.month-grid th { font-size: 0.72rem; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
+.month-grid td { padding: 2px; text-align: center; }
+
+.month-grid button {
+  width: 100%;
+  aspect-ratio: 1.1;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.month-grid button:hover { border-color: var(--line); background: var(--bg); }
+.month-grid button.sunday { color: var(--accent); }
+.month-grid button.today { border-color: var(--silver); border-width: 2px; }
+
+.month-grid button[aria-current="date"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.elsewhere { list-style: none; margin: 0; padding: 0; }
+
+.elsewhere li + li { border-top: 1px solid var(--line); }
+
+.elsewhere button {
+  display: grid;
+  grid-template-columns: 8.5em 1fr;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 7px 4px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.elsewhere button:hover { background: var(--bg); }
+.elsewhere .name { color: var(--muted); font-size: 0.88rem; }
+.elsewhere .value { font-family: var(--serif); }
+.elsewhere .extra { display: block; color: var(--muted); font-size: 0.82rem; font-family: var(--sans); }
+
+.about p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+/* Original scripts. Fonts are chosen by the element's lang. */
+.native { font-family: "Noto Serif", var(--serif); unicode-bidi: isolate; }
+:lang(he) { font-family: "Noto Sans Hebrew", "Noto Serif", var(--serif); }
+:lang(ar), :lang(fa) { font-family: "Noto Naskh Arabic", "Noto Serif", var(--serif); }
+:lang(cop) { font-family: "Noto Sans Coptic", "Noto Serif", var(--serif); }
+:lang(bo) { font-family: "Noto Serif Tibetan", "Noto Serif", var(--serif); }
+:lang(non) { font-family: "Noto Sans Runic", "Noto Serif", var(--serif); letter-spacing: 0.08em; }
+:lang(zh-Hant) { font-family: "Noto Serif TC", "Noto Serif", var(--serif); }
+:lang(am) { font-family: "Noto Sans Ethiopic", "Noto Serif", var(--serif); }
+:lang(hy) { font-family: "Noto Sans Armenian", "Noto Serif", var(--serif); }
+:lang(grc), :lang(la) { font-family: "Noto Serif", var(--serif); }
+
+.native-date { margin: 0 0 6px; font-size: 1.35rem; color: var(--accent); line-height: 1.5; }
+.month-heading .native { color: var(--muted); font-weight: 400; margin-inline-start: 6px; }
+.elsewhere .native-line { display: block; color: var(--accent); font-size: 0.95rem; }
+.month-grid .cell-native { display: block; font-size: 0.68rem; color: var(--muted); line-height: 1.1; }
+.month-grid button[aria-current="date"] .cell-native { color: var(--accent-ink); }
+.month-label .native-label { font-size: 11px; fill: var(--muted); }
+.month-label.current .native-label { fill: var(--accent); }
+.center-native { font-size: 15px; fill: var(--accent); text-anchor: middle; }
+
+/* Wheel */
+.day { cursor: pointer; stroke: var(--surface); stroke-width: 0.6; transition: opacity 0.15s; }
+.day:hover { opacity: 0.75; }
+.day.selected { stroke: var(--silver); stroke-width: 2.4; }
+.week-ring { pointer-events: none; }
+.month-label { font-family: var(--serif); font-size: 12.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: middle; }
+.month-label.current { fill: var(--accent); font-weight: 700; }
+.tick { stroke: var(--line); }
+.hand { stroke: var(--hand); stroke-width: 2.5; stroke-linecap: round; }
+.hand-tip { fill: var(--silver); stroke: var(--surface); stroke-width: 1.5; }
+.hub { fill: var(--surface); stroke: var(--line); }
+.center-year { font-family: var(--serif); font-size: 46px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
+.center-sub { font-size: 13px; fill: var(--muted); text-anchor: middle; }
+.center-era { font-size: 12px; fill: var(--accent); text-anchor: middle; letter-spacing: 0.12em; text-transform: uppercase; }
+
+.tooltip {
+  position: fixed;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  max-width: 260px;
+  z-index: 10;
+}
+
+.footer {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px 24px 32px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .masthead, .controls, .layout, .footer { padding-left: 16px; padding-right: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* Day naming in the grid: Roman countdown, Zoroastrian day names. */
+.month-grid button.labelled { aspect-ratio: auto; min-height: 3.4em; padding: 3px 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.month-grid .cell-main { font-family: var(--serif); font-size: 0.95rem; line-height: 1.1; }
+.month-grid .cell-sub { font-size: 0.62rem; color: var(--muted); line-height: 1.15; overflow-wrap: anywhere; }
+.month-grid .cell-ordinal { position: absolute; top: 2px; right: 4px; font-size: 0.6rem; color: var(--muted); }
+.month-grid button.event .cell-main { color: var(--accent); font-weight: 700; font-variant: small-caps; letter-spacing: 0.03em; }
+.month-grid button[aria-current="date"] .cell-sub,
+.month-grid button[aria-current="date"] .cell-ordinal,
+.month-grid button[aria-current="date"].event .cell-main { color: var(--accent-ink); }
+.day-marks circle { fill: var(--surface); stroke: var(--silver); stroke-width: 1.8; }
+.day-marks text { font-size: 9px; font-weight: 700; fill: var(--accent); text-anchor: middle; font-family: var(--serif); }
+.elsewhere button:disabled { cursor: default; opacity: 0.85; }
+.elsewhere button:disabled:hover { background: transparent; }
+
+/* Devanagari and Mayan numerals */
+:lang(sa) { font-family: "Noto Sans Devanagari", "Noto Serif", var(--serif); }
+:lang(myn) { font-family: "Noto Sans Mayan Numerals", "Noto Serif", var(--serif); }
+
+/* Mayan view */
+#maya { width: 100%; height: auto; display: block; }
+#maya[hidden], #wheel[hidden] { display: none; }
+.lc-frame { fill: var(--surface); stroke: var(--line); }
+.lc-value { font-family: var(--serif); font-size: 14px; fill: var(--muted); text-anchor: middle; }
+.lc-unit { font-size: 12px; fill: var(--accent); text-anchor: middle; letter-spacing: 0.1em; text-transform: uppercase; }
+.maya-bar { fill: var(--ink); }
+.maya-dot { fill: var(--ink); }
+.maya-shell { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.maya-shell-line { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.wheel-rim { fill: var(--dial-rim); stroke: var(--silver); stroke-width: 2; }
+.wheel-inner { fill: var(--dial-inner); stroke: var(--line); }
+.hb-seg { fill: var(--dial-seg); stroke: var(--line); }
+.hb-seg.uayeb { fill: color-mix(in srgb, var(--ink) 22%, transparent); }
+.hb-tick { stroke: var(--line); }
+.hb-tick.major { stroke: var(--muted); stroke-width: 1.5; }
+.tz-num text { font-family: var(--serif); font-size: 15px; fill: var(--muted); text-anchor: middle; }
+.tz-num.current text { fill: var(--accent); font-weight: 700; font-size: 19px; }
+.tz-slot image { opacity: 0.88; }
+.hb-slot image { opacity: 0.88; }
+.tz-slot.current image, .hb-slot.current image { opacity: 1; }
+.tz-slot.current, .hb-slot.current { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--silver) 85%, transparent)); }
+.tz-slot.current .maya-glyph-fallback, .hb-slot.current .maya-glyph-fallback { fill: var(--accent); font-weight: 700; }
+.maya-glyph-fallback { font-family: var(--serif); font-size: 11px; fill: var(--ink); text-anchor: middle; }
+.center-disc { fill: var(--surface); stroke: var(--silver); stroke-width: 1.5; }
+.tz-center-label, .hb-center-label { font-family: var(--serif); font-size: 15px; font-weight: 600; fill: var(--accent); text-anchor: middle; }
+.mesh-marker { stroke: var(--silver); stroke-width: 2; stroke-dasharray: 4 4; }
+.mesh-dot { fill: var(--silver); }
+/* Glyph inks: navy on the light theme, blue on the dark; backgrounds are transparent. */
+.glyph-ink-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .glyph-ink-light { display: none; }
+  :root:not([data-theme="light"]) .glyph-ink-dark { display: inline; }
+}
+:root[data-theme="dark"] .glyph-ink-light { display: none; }
+:root[data-theme="dark"] .glyph-ink-dark { display: inline; }
+.maya-style { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+.maya-style[hidden] { display: none; }
+.maya-style button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 0.85rem; }
+.maya-style button[aria-checked="true"] { background: var(--silver); border-color: var(--silver); color: var(--bg); font-weight: 600; }
+
+/* Tithi dial */
+#tithi { width: 100%; height: auto; display: block; overflow: visible; }
+#tithi[hidden], .lunar-year[hidden] { display: none; }
+.tithi { stroke: var(--surface); stroke-width: 1; cursor: default; }
+.tithi.current { stroke: var(--silver); stroke-width: 3; }
+.hatch-bg { fill: var(--surface); }
+.hatch-line { stroke: var(--accent); stroke-width: 1.5; opacity: 0.7; }
+.tithi-num { font-family: var(--serif); font-size: 13px; font-weight: 600; text-anchor: middle; fill: var(--tithi-ink, #13203a); }
+.tithi-num-native { font-size: 10px; text-anchor: middle; fill: var(--tithi-ink, #13203a); opacity: 0.85; }
+.tithi-labels g.lost .tithi-num, .tithi-labels g.lost .tithi-num-native { fill: var(--accent); }
+.sunrise circle { fill: var(--surface); stroke: var(--silver); stroke-width: 1.5; cursor: pointer; }
+.sunrise text { font-size: 8.5px; text-anchor: middle; fill: var(--ink); pointer-events: none; font-weight: 600; }
+.sunrise.current circle { fill: var(--silver); stroke: var(--silver); }
+.sunrise.current text { fill: var(--accent-ink); }
+.sankranti line { stroke: var(--silver); stroke-width: 3; }
+.sankranti-label { font-family: var(--serif); font-size: 13px; font-weight: 600; fill: var(--silver); text-anchor: middle; }
+.tithi-hand line { stroke: var(--hand); stroke-width: 2.5; stroke-linecap: round; }
+.tithi-hand circle { fill: none; stroke: var(--silver); stroke-width: 2.5; }
+.moon-dark { fill: var(--moon-dark); stroke: var(--line); }
+.moon-lit { fill: var(--moon-lit); }
+.tithi-center-main { font-family: var(--serif); font-size: 22px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
+.tithi-center-native { font-size: 16px; fill: var(--accent); text-anchor: middle; }
+.tithi-center-sub { font-size: 12.5px; fill: var(--muted); text-anchor: middle; }
+.paksha-caption { font-size: 12px; letter-spacing: 0.08em; fill: var(--muted); text-anchor: middle; text-transform: uppercase; }
+.lunar-year { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.lunar-month { display: flex; flex-direction: column; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 4px 10px; cursor: pointer; font-size: 0.8rem; line-height: 1.3; }
+.lunar-month .native { font-size: 0.75rem; color: var(--muted); }
+.lunar-month.adhika { border-style: dashed; border-color: var(--silver); }
+.lunar-month[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.lunar-month[aria-current="true"] .native { color: var(--accent-ink); }
+
+.hb-slot image, .hb-center-glyph image { filter: url(#ink-boost); }
+
+/* Sky card */
+.sky-place { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 0.9rem; }
+.sky-place label { color: var(--muted); }
+.sky-place select, .sky-here { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 4px 8px; font: inherit; color: inherit; }
+.sky-here { cursor: pointer; }
+.sky-zone { color: var(--muted); font-size: 0.8rem; flex-basis: 100%; }
+.sky-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+.sky-block h4 { margin: 0 0 6px; font-family: var(--serif); font-size: 1rem; display: flex; align-items: center; gap: 6px; }
+.sky-block .facts { font-size: 0.84rem; }
+.sky-moon-disc .moon-dark { fill: var(--moon-dark); stroke: var(--line); }
+.sky-moon-disc .moon-lit { fill: var(--moon-lit); }
+.sky-planets { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.84rem; }
+.sky-planets caption { text-align: left; font-family: var(--serif); font-weight: 600; font-size: 1rem; padding-bottom: 6px; color: var(--ink); }
+.sky-planets th, .sky-planets td { text-align: left; padding: 4px 6px 4px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+.sky-planets thead th { color: var(--muted); font-weight: 600; font-size: 0.75rem; border-top: 0; }
+.sky-planets td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sky-planets .cycle { min-width: 9.5em; }
+.cycle-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-bottom: 2px; }
+.cycle-fill { height: 100%; background: var(--accent); }
+.cycle-text { font-size: 0.75rem; color: var(--muted); margin-right: 6px; }
+.badge { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; border-radius: 999px; padding: 1px 6px; border: 1px solid var(--line); color: var(--muted); }
+.badge.attested { border-color: var(--silver); color: var(--ink); background: color-mix(in srgb, var(--silver) 22%, transparent); }
+.sky-note { margin: 10px 0 0; font-size: 0.75rem; color: var(--muted); }
+.season-marks line { stroke: var(--silver); stroke-width: 2.5; }
+.season-marks text { font-size: 14px; text-anchor: middle; fill: var(--silver); font-weight: 700; font-family: "Noto Sans Symbols", "Segoe UI Symbol", var(--serif); }
+@media (max-width: 520px) { .sky-grid { grid-template-columns: 1fr; } }
+
+/* Sky section under the dial */
+.left-col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.sky-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 8px; }
+.sky-chart { margin: 0; }
+.sky-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.sky-chart figcaption { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 4px; }
+.body-glyph { font-family: "Noto Sans Symbols", "Noto Sans Symbols 2", "Segoe UI Symbol", var(--serif); text-anchor: middle; fill: var(--ink); font-size: 13px; }
+.helio-map .orbit { fill: none; stroke: var(--line); stroke-width: 1; }
+.helio-map .equinox line { stroke: var(--silver); stroke-dasharray: 3 4; }
+.helio-map .equinox text { font-family: "Noto Sans Symbols", var(--serif); fill: var(--silver); font-size: 14px; }
+.helio-map .sun-mark { font-size: 20px; fill: var(--silver); }
+.helio-map .body circle { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.helio-map .body-earth circle { fill: var(--silver); }
+.helio-map .body text { font-size: 12px; }
+.helio-map .moon-mark { fill: var(--muted); }
+.geo-ring .sign { fill: color-mix(in srgb, var(--accent) 7%, var(--surface)); stroke: var(--line); }
+.geo-ring .sign.odd { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.geo-ring .sign-glyph { font-family: "Noto Sans Symbols", "Noto Sans Symbols 2", var(--serif); font-size: 14px; text-anchor: middle; fill: var(--muted); pointer-events: none; }
+.geo-ring .ring-inner { fill: none; stroke: var(--line); }
+.geo-ring .earth-mark { font-size: 18px; fill: var(--silver); }
+.geo-ring .ray { stroke: var(--line); stroke-width: 1; }
+.geo-ring .ray-sun { stroke: var(--silver); }
+.geo-ring .geo circle { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.geo-ring .geo-sun circle, .geo-ring .geo-moon circle { stroke: var(--silver); stroke-width: 2; }
+.geo-ring .geo .body-glyph { font-size: 11px; }
+.geo-ring .retro { font-size: 10px; fill: var(--accent); font-family: "Noto Sans Symbols", var(--serif); font-weight: 700; }
+.conjunctions { font-size: 0.82rem; color: var(--muted); margin: 0 0 8px; }
+@media (max-width: 600px) { .sky-charts { grid-template-columns: 1fr; } }
+
+/* ------------------------------------------------------------------------
+   Prehistoric calendars (ancient.js) */
+.ancient svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ancient .caption { max-width: 60ch; margin: 4px auto 18px; }
+.ancient text { font-family: var(--sans); fill: var(--ink); }
+
+/* Stonehenge plan, after Fig. 9.6 */
+.stonehenge .ditch { fill: none; stroke: var(--line); stroke-width: 7; }
+.stonehenge .aubrey { fill: color-mix(in srgb, var(--silver) 7%, transparent); stroke: var(--muted); stroke-dasharray: 5 4; }
+.stonehenge .hole { fill: var(--muted); }
+.stonehenge .avenue { stroke: var(--line); stroke-width: 3; }
+.stonehenge .sarsen, .stonehenge .trilithon { fill: var(--ink); }
+.stonehenge .plan-label { font-size: 10px; letter-spacing: 0.14em; fill: var(--muted); text-anchor: middle; }
+.stonehenge .centre { fill: var(--ink); }
+.stonehenge .named-stone circle { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.stonehenge .named-stone .pip { fill: var(--ink); stroke: none; }
+.stonehenge .named-stone text { font-size: 13px; text-anchor: middle; font-weight: 600; }
+.stonehenge .heel text { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.stonehenge .station-rect { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.stonehenge .station-diag { fill: none; stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 2 3; }
+.stonehenge .compass line, .stonehenge .scale path { stroke: var(--ink); fill: none; stroke-width: 1.4; }
+.stonehenge .compass path { fill: var(--ink); }
+.stonehenge .compass text { font-family: var(--serif); font-size: 18px; text-anchor: middle; }
+.stonehenge .scale text { font-size: 12px; text-anchor: middle; fill: var(--muted); }
+.stonehenge .ray line { stroke-width: 1.3; }
+.stonehenge .ray.sun line { stroke: var(--accent); }
+.stonehenge .ray.sun.cross-quarter line { stroke-dasharray: 6 4; }
+.stonehenge .ray.moon line { stroke: var(--silver); stroke-dasharray: 2 3; }
+.stonehenge .ray line.hit { stroke: transparent; stroke-width: 10; stroke-dasharray: none; }
+.stonehenge .ray text { font-size: 13px; fill: var(--muted); }
+.stonehenge .ray.sun text { fill: var(--ink); }
+.stonehenge .ray:hover line:not(.hit) { stroke-width: 2.6; }
+.stonehenge .ray:hover text { fill: var(--accent); font-weight: 600; }
+.stonehenge .today line { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; opacity: 0.85; }
+.stonehenge .today circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.stonehenge .today text { fill: var(--accent-ink); font-size: 13px; text-anchor: middle; }
+.stonehenge .today-moonrise line { stroke: var(--silver); stroke-dasharray: 4 4; }
+.stonehenge .today-moonrise circle { fill: var(--moon-lit); stroke: var(--silver); }
+.stonehenge .today-moonrise text { fill: var(--moon-dark); }
+.stonehenge .body-glyph, .horizon-year .body-glyph, .stick-svg .sign { font-family: "Noto Sans Symbols", "Noto Sans Symbols 2", var(--sans); }
+
+/* The megalithic year on the horizon */
+.horizon-year .band rect { fill: color-mix(in srgb, var(--accent) 4%, transparent); cursor: pointer; }
+.horizon-year .band.even rect { fill: color-mix(in srgb, var(--silver) 12%, transparent); }
+.horizon-year .band.current rect { fill: color-mix(in srgb, var(--accent) 18%, transparent); }
+.horizon-year .band-label { font-size: 10.5px; fill: var(--muted); cursor: pointer; }
+.horizon-year .band.festival .band-label { fill: var(--ink); font-weight: 600; }
+.horizon-year .band.current .band-label { fill: var(--accent); }
+.horizon-year .sun-path { fill: none; stroke: var(--accent); stroke-width: 2; }
+.horizon-year .h-east { stroke: var(--silver); stroke-dasharray: 3 3; }
+.horizon-year .h-axis text { font-size: 10px; fill: var(--muted); }
+.horizon-year .h-axis path, .horizon-year .h-axis line { stroke: var(--line); }
+.horizon-year .h-title { font-size: 10.5px; fill: var(--muted); }
+.horizon-year .sun-now line { stroke: var(--silver); stroke-dasharray: 2 3; }
+.horizon-year .sun-now circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.horizon-year .sun-now text { fill: var(--accent-ink); font-size: 11px; text-anchor: middle; }
+
+/* Lunar tally, after Figs 9.2 and 9.3 */
+.serpentine .serpent { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.serpentine .mark { cursor: pointer; }
+.serpentine .tally-dark { fill: var(--moon-dark); stroke: var(--silver); stroke-width: 0.6; }
+.serpentine .tally-lit { fill: var(--moon-lit); }
+.serpentine .mark.invisible .tally-dark { fill: none; stroke: none; }
+.serpentine .mark.invisible::after { content: ''; }
+.serpentine .mark.invisible .tally-ring { fill: var(--muted); r: 2px; stroke: none; }
+.serpentine .tally-ring { fill: none; stroke: none; }
+.serpentine .mark.other-lunation { opacity: 0.55; }
+.serpentine .mark.selected .tally-ring { stroke: var(--accent); stroke-width: 2.2; }
+.serpentine .mark.invisible.selected .tally-ring { fill: var(--accent); r: 4px; }
+.serpentine .mark.full .tally-dark { stroke: var(--accent); stroke-width: 1.4; }
+.serpentine .row-label { font-size: 10px; fill: var(--muted); }
+.stick-svg .stick { fill: color-mix(in srgb, var(--silver) 22%, var(--surface)); stroke: var(--muted); }
+.stick-svg .notch line { stroke: var(--ink); stroke-width: 1.6; }
+.stick-svg .notch.invisible line { stroke: var(--muted); stroke-dasharray: 2 2; }
+.stick-svg .notch .hit { fill: transparent; cursor: pointer; }
+.stick-svg .notch.selected line { stroke: var(--accent); stroke-width: 3.5; }
+.stick-svg .notch .sign { font-size: 15px; fill: var(--ink); }
+.stick-svg .tens path { fill: none; stroke: var(--muted); }
+.stick-svg .tens text { font-size: 10px; fill: var(--muted); }
+.stick-svg .stick-name { font-family: var(--serif); font-size: 15px; fill: var(--ink); }
+.stonehenge .ray text, .stonehenge .named-stone text, .stonehenge .plan-label { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+
+/* Holidays: one hue family per tradition, within the blue/grey palette. */
+:root {
+  --hol-1: var(--accent);
+  --hol-2: color-mix(in srgb, var(--accent) 55%, var(--ink));
+  --hol-3: var(--silver);
+  --hol-4: color-mix(in srgb, var(--accent) 45%, var(--silver));
+}
+.hol-jewish, .hol-hindu, .hol-roman, .hol-egyptian, [data-tradition="jewish"], [data-tradition="hindu"], [data-tradition="roman"], [data-tradition="egyptian"] { --hol: var(--hol-1); }
+.hol-islamic, .hol-zoroastrian, [data-tradition="islamic"], [data-tradition="zoroastrian"] { --hol: var(--hol-2); }
+.hol-christian, .hol-coptic, .hol-armenian, .hol-wiccan, [data-tradition="christian"], [data-tradition="coptic"], [data-tradition="armenian"], [data-tradition="wiccan"] { --hol: var(--hol-3); }
+.hol-orthodox, .hol-ethiopian, [data-tradition="orthodox"], [data-tradition="ethiopian"] { --hol: var(--hol-4); }
+.holiday-marks .holiday { cursor: pointer; }
+.holiday-marks .holiday circle { fill: var(--hol); stroke: var(--surface); stroke-width: 1.6; }
+.holiday-marks .holiday.multi circle { stroke: var(--ink); stroke-width: 1.2; }
+.month-grid button.holiday { position: relative; }
+.month-grid button.holiday::after {
+  content: ''; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--hol); box-shadow: 0 0 0 1.5px var(--surface);
+}
+.month-holidays { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 2px; }
+.month-holidays:empty { display: none; }
+.month-holidays button {
+  all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  padding: 4px 6px; border-radius: 6px; width: calc(100% - 12px); font-size: 0.92rem;
+}
+.month-holidays button:hover, .month-holidays button:focus-visible { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.month-holidays .hol-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--hol); flex: none; align-self: center; }
+.month-holidays .hol-day { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 1.6em; }
+.month-holidays .hol-trad { color: var(--muted); font-size: 0.8rem; }
+.lunar-month .vedic { display: block; font-size: 0.72rem; color: var(--muted); font-style: italic; }
+#tooltip hr { border: none; border-top: 1px solid var(--line); margin: 6px 0; }
+.month-grid th .wd-roman, .month-grid th .wd-native {
+  display: block; font-weight: 400; font-size: 0.62rem; color: var(--muted); line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.month-grid th .wd-native { font-size: 0.7rem; color: var(--ink); }
+.month-grid th { vertical-align: bottom; max-width: 0; }
+
+/* Seasons band on the wheel, and the Egyptian date in hieroglyphs */
+.season-band .season-arc { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); stroke: var(--surface); }
+.season-band .season.odd .season-arc { fill: color-mix(in srgb, var(--silver) 30%, var(--surface)); }
+.season-band text { font-size: 10.5px; letter-spacing: 0.06em; fill: var(--ink); dominant-baseline: middle; }
+.season-band .season { cursor: default; }
+.hiero-date {
+  margin: 2px 0 6px; font-family: "Noto Sans Egyptian Hieroglyphs", var(--serif);
+  font-size: 2rem; line-height: 1.2; color: var(--accent); letter-spacing: 0.04em;
+}
+.hiero-date[hidden] { display: none; }
+.hiero-date .hiero-sign { display: inline-block; padding: 0 1px; border-radius: 4px; }
+.hiero-date .hiero-sign:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.hiero-date .hiero-sign img { height: 1.3em; vertical-align: middle; }
+
+/* Where each body is in its cycle */
+.sky-cycles { margin-top: 18px; }
+.sky-cycles h4 { font-family: var(--serif); font-size: 1.05rem; margin: 0 0 10px; }
+.cycle-rows { display: grid; gap: 12px; }
+.cycle-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.cycle-head .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--body); align-self: center; flex: none; }
+.cycle-head .badge[hidden] { display: none; }
+.cycle-day { margin-left: auto; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cycle-track { position: relative; height: 9px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.cycle-track .cycle-fill { height: 100%; background: var(--body); border-radius: 5px 0 0 5px; transition: width 0.4s; }
+.cycle-track .tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--surface); opacity: 0.85; }
+.cycle-state { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+.cycle-note { font-size: 0.8rem; color: var(--muted); margin: 12px 0 0; }
+.cycle-row { --body: var(--accent); }
+.cycle-row.body-moon { --body: var(--silver); }
+.cycle-row.body-mercury { --body: color-mix(in srgb, var(--accent) 55%, var(--silver)); }
+.cycle-row.body-venus { --body: var(--accent); }
+.cycle-row.body-mars { --body: color-mix(in srgb, var(--accent) 60%, var(--ink)); }
+.cycle-row.body-jupiter { --body: color-mix(in srgb, var(--accent) 35%, var(--silver)); }
+.cycle-row.body-saturn { --body: color-mix(in srgb, var(--silver) 70%, var(--ink)); }
+.hiero-date .hiero-sign[data-sign="day"] { margin-left: 0.35em; }
+.hiero-date .quadrats { display: block; overflow: visible; }
+.hiero-date .quadrat-hit { fill: transparent; }
+.hiero-date .quadrat:hover .quadrat-hit { fill: color-mix(in srgb, var(--accent) 10%, transparent); }
+.hiero-date .quadrats text { font-family: "Noto Sans Egyptian Hieroglyphs"; fill: var(--accent); }
+
+/* ------------------------------------------------------------------------
+   Planetary calendars (planets.js, script.js) */
+.selector .selector-group { flex-basis: 100%; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 6px 0 -2px; }
+.planetary-wrap[hidden] { display: none; }
+.planet-face { display: block; width: 100%; height: auto; overflow: visible; }
+.planet-face .tick, .planet-face .rule { stroke: var(--muted); stroke-width: 1; }
+.planet-face .hand { stroke: var(--ink); stroke-width: 2; }
+.planet-face .hub { fill: var(--surface); stroke: var(--line); }
+.script-sep { fill: var(--accent); }
+.script-sep.ink-white { fill: #fff; }
+.weight-heavy image { filter: url(#script-heavy); }
+.weight-light image { filter: url(#script-light); }
+.sym-sun circle { fill: var(--silver); stroke: var(--ink); stroke-width: 1.5; }
+.sym-sun .sym-sun-dot { fill: var(--ink); stroke: none; }
+.sym-dawn path { fill: var(--silver); } .sym-dawn line { stroke: var(--ink); stroke-width: 1.5; }
+.sym-meridian line, .sym-meridian path { stroke: var(--ink); stroke-width: 1.8; fill: none; }
+.planet-legend { display: grid; gap: 8px; margin: 12px auto 0; max-width: 640px; font-size: 0.86rem; }
+.planet-legend > div { display: block; }
+.planet-legend dt { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--accent); }
+.planet-legend dd { margin: 0; color: var(--muted); }
+.planetary .caption { max-width: 62ch; margin: 12px auto 0; }
+.script-date[hidden] { display: none; }
+.script-date { margin: 4px 0 8px; }
+.script-line { display: block; overflow: visible; }
+
+/* Mercury */
+.merc-night { fill: color-mix(in srgb, var(--ink) 30%, var(--surface)); }
+.merc-day { fill: color-mix(in srgb, var(--silver) 30%, var(--surface)); }
+/* Venus: pale lettering on a deep navy field, in the site palette */
+.venus-field { fill: #0d2147; }
+.venus-ring { fill: #163266; }
+.venus-light { fill: #8fb4e3; opacity: 0.45; }
+.venus-dark { fill: #050d1f; opacity: 0.75; }
+.venus-tick { stroke: #dfe8f5; stroke-width: 1; opacity: 0.6; }
+.venus-hand { stroke: #dfe8f5; stroke-width: 2; }
+.venus-mark { fill: #ffffff; stroke: #0d2147; stroke-width: 1.5; }
+.venus-hub { fill: #0a1a38; stroke: #8fb4e3; }
+.sym-dawn.venus path { fill: #dfe8f5; } .sym-dawn.venus line { stroke: #dfe8f5; }
+/* Earth */
+.earth-cell rect { fill: var(--surface); stroke: var(--line); }
+.earth-cell.selected rect { fill: color-mix(in srgb, var(--accent) 18%, var(--surface)); stroke: var(--accent); stroke-width: 2; }
+.earth-cell .moon-dark { fill: var(--moon-dark); stroke: var(--silver); stroke-width: 0.6; }
+.earth-cell .moon-lit { fill: var(--moon-lit); }
+/* Mars */
+.mars-sector { fill: color-mix(in srgb, var(--accent) 7%, var(--surface)); stroke: var(--line); }
+.mars-sector.gate-sector { fill: color-mix(in srgb, var(--accent) 15%, var(--surface)); }
+.mars-sector.current { fill: color-mix(in srgb, var(--accent) 32%, var(--surface)); stroke: var(--accent); }
+.mars-sol { stroke: var(--muted); stroke-width: 1; }
+.mars-sol.current { stroke: var(--accent); stroke-width: 3.5; }
+.gate path, .mars-stamp .gate path { stroke: var(--ink); stroke-width: 2.4; fill: none; stroke-linecap: square; }
+.gate-line { stroke: var(--ink); stroke-width: 2.5; }
+.mars-stamp rect { fill: var(--ink); }
+.mars-stamp line { stroke: var(--ink); stroke-width: 2.4; }
+/* Jupiter */
+.jup-disk { fill: var(--silver); stroke: var(--ink); }
+.jup-shadow { fill: color-mix(in srgb, var(--ink) 12%, transparent); }
+.jup-orbit { fill: none; stroke: var(--line); }
+.jup-moon { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.jup-moon.eclipsed { fill: var(--muted); }
+/* Saturn */
+.saturn-ring ellipse { fill: none; stroke: color-mix(in srgb, var(--silver) 70%, var(--surface)); }
+.saturn-ring .ring-a { stroke-width: 26; opacity: 0.55; }
+.saturn-ring .ring-b { stroke-width: 18; opacity: 0.75; }
+.saturn-ring .ring-c { stroke-width: 6; opacity: 0.5; }
+.saturn-mark { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.saturn-mark.equinox { fill: var(--accent); }
+.saturn-globe { fill: var(--surface); stroke: var(--line); }
+.titan-day { fill: none; stroke: var(--muted); }
+.titan-day.current { fill: var(--accent); stroke: var(--accent); }
+.titan-day.partial { stroke-dasharray: 2 2; }
+/* Uranus */
+.uranus-panel { fill: var(--surface); stroke: var(--line); }
+.uranus-panel.current { fill: color-mix(in srgb, var(--accent) 10%, var(--surface)); stroke: var(--accent); stroke-width: 2; }
+.uranus-rule { stroke: var(--line); stroke-width: 2; }
+.uranus-progress { fill: var(--accent); }
+/* Neptune */
+.neptune-arc { fill: none; stroke: var(--line); stroke-width: 14; }
+.triton-cell { fill: none; stroke: var(--line); }
+.triton-fill { fill: color-mix(in srgb, var(--accent) 60%, var(--surface)); }
+.rune-line { display: inline-block; vertical-align: middle; overflow: visible; }
+.rune-dot { fill: var(--accent); }
+.cell-runes { display: block; line-height: 0; margin-top: 2px; }
+.month-grid th .wd-native .rune-line { display: block; margin: 2px auto 0; }
+.native-date .rune-line { display: block; }
+.script-en { fill: var(--muted); font-family: var(--sans); letter-spacing: 0.02em; }
+.script-en.on-color { fill: #dfe8f5; opacity: 0.85; }
+
+/* Extra panels under the planet faces */
+.planet-extras { display: grid; gap: 18px; margin-top: 18px; }
+.planet-extra { display: block; width: 100%; height: auto; overflow: visible; border-top: 1px solid var(--line); padding-top: 10px; }
+.axis-label, .extra-value { font-family: var(--sans); font-size: 11px; fill: var(--muted); }
+.extra-value { font-size: 13px; fill: var(--ink); }
+/* Mars */
+.mars-climate { opacity: 0.5; stroke: var(--surface); }
+.mars-climate.active { opacity: 1; }
+.climate-dust { fill: color-mix(in srgb, var(--accent) 55%, var(--ink)); }
+.climate-clouds { fill: color-mix(in srgb, var(--silver) 80%, var(--surface)); }
+.climate-north-cap, .climate-south-cap { fill: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.apsis { fill: var(--ink); }
+.sky-ground { fill: color-mix(in srgb, var(--ink) 8%, transparent); }
+.horizon { stroke: var(--ink); stroke-width: 1.2; }
+.sky-sun, .sky-phobos, .sky-deimos { fill: none; stroke-width: 2.5; }
+.sky-sun { stroke: var(--silver); stroke-width: 3.5; }
+.sky-phobos { stroke: var(--accent); }
+.sky-deimos { stroke: color-mix(in srgb, var(--accent) 45%, var(--ink)); stroke-dasharray: 5 4; }
+.sky-now { stroke: var(--ink); stroke-dasharray: 2 3; }
+/* Jupiter */
+.gear-ring { fill: none; stroke: var(--line); stroke-width: 2; }
+.gear-tooth { stroke: color-mix(in srgb, var(--accent) 40%, var(--line)); stroke-width: 2; }
+.gear-spoke { stroke: color-mix(in srgb, var(--accent) 35%, transparent); stroke-width: 1; }
+.strip-jupiter { fill: color-mix(in srgb, var(--silver) 40%, transparent); }
+.strip-day { stroke: var(--line); }
+.strip-moon { fill: none; stroke-width: 2; }
+.strip-io { stroke: var(--accent); }
+.strip-europa { stroke: var(--silver); }
+.strip-ganymede { stroke: color-mix(in srgb, var(--accent) 55%, var(--ink)); }
+.strip-callisto { stroke: var(--muted); stroke-dasharray: 6 3; }
+/* Saturn */
+.saturn-globe { fill: color-mix(in srgb, var(--silver) 35%, var(--surface)); stroke: var(--line); }
+.globe-lat { stroke: color-mix(in srgb, var(--ink) 10%, transparent); }
+.ring-shadow { fill: color-mix(in srgb, var(--ink) 55%, transparent); }
+.section-ring-a { fill: color-mix(in srgb, var(--silver) 70%, var(--surface)); }
+.section-ring-b { fill: var(--silver); }
+.section-ring-c { fill: color-mix(in srgb, var(--silver) 45%, var(--surface)); }
+.sun-ray { stroke: color-mix(in srgb, var(--accent) 35%, transparent); stroke-width: 1; }
+.titan-globe { fill: color-mix(in srgb, var(--accent) 12%, var(--surface)); stroke: var(--line); }
+.subsolar { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
+.titan-lake { fill: color-mix(in srgb, var(--accent) 70%, var(--ink)); }
+.galactic-mark { fill: var(--surface); stroke: var(--accent); stroke-width: 1.6; cursor: help; }
+.galactic-mark.holiday { fill: var(--accent); }
+.galactic-mark.festival { fill: var(--silver); }
+.planet-venus .galactic-mark { stroke: #dfe8f5; }
+.double-sunrise { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; cursor: help; }
+.venus-slow { stroke: #8fb4e3; stroke-width: 2; stroke-dasharray: 3 3; }
+.earth-lit { fill: color-mix(in srgb, var(--accent) 45%, var(--moon-lit)); }
+.syn-track { fill: var(--line); }
+.syn-fill { fill: var(--accent); }
+.uranus-globe { fill: color-mix(in srgb, var(--ink) 35%, var(--surface)); stroke: var(--line); }
+.uranus-lit { fill: color-mix(in srgb, var(--accent) 25%, var(--moon-lit)); }
+.uranus-axis { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.lifeline { stroke: var(--line); stroke-width: 6; stroke-linecap: round; }
+.life-event { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.history-mark { fill: var(--silver); stroke: var(--ink); stroke-width: 1.5; cursor: help; }
+.script-mandalorian image, .script-mandalorian.weight-heavy image, .script-mandalorian.weight-light image { filter: url(#mando-bold); }
+
+/* Astrolabe (astrolabe.js) */
+.instrument-wrap[hidden] { display: none; }
+.astro-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.astro-controls input[type=range] { flex: 1; min-width: 160px; accent-color: var(--accent); }
+.astro-time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.9rem; }
+.astrolabe { display: block; width: 100%; height: auto; overflow: visible; }
+.astro-limb path { fill: color-mix(in srgb, var(--silver) 22%, var(--surface)); stroke: var(--line); }
+.astro-limb line { stroke: var(--muted); stroke-width: 1; }
+.astro-hour { font-family: var(--serif); font-size: 13px; fill: var(--ink); }
+.astro-limit { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.astro-tropic, .astro-equator { fill: none; stroke: var(--muted); stroke-width: 1; }
+.astro-equator { stroke-dasharray: 5 3; }
+.astro-almucantar { fill: none; stroke: color-mix(in srgb, var(--accent) 45%, var(--line)); stroke-width: 0.8; }
+.astro-horizon { fill: color-mix(in srgb, var(--accent) 6%, transparent); stroke: var(--accent); stroke-width: 2; }
+.astro-twilight { fill: none; stroke: var(--muted); stroke-dasharray: 3 4; }
+.astro-azimuth { fill: none; stroke: color-mix(in srgb, var(--accent) 25%, var(--line)); stroke-width: 0.7; }
+.astro-meridian { stroke: var(--line); }
+.astro-zenith { fill: var(--accent); }
+.astro-latin { font-family: var(--serif); font-size: 11px; letter-spacing: 0.12em; fill: var(--ink); }
+.astro-en { font-family: var(--sans); font-size: 9px; fill: var(--muted); }
+.astro-rete .astro-ecliptic { fill: none; stroke: var(--silver); stroke-width: 7; opacity: 0.55; }
+.astro-ecl-tick { fill: var(--muted); } .astro-ecl-sign { fill: var(--ink); }
+.astro-sign { font-family: "Noto Sans Symbols", var(--sans); font-size: 12px; fill: var(--ink); }
+.astro-star path { fill: var(--silver); stroke: var(--ink); stroke-width: 0.6; }
+.astro-star circle { fill: var(--accent); }
+.astro-star-name { font-family: var(--sans); font-size: 8.5px; fill: var(--ink); }
+.astro-sun { fill: var(--silver); stroke: var(--ink); stroke-width: 1.5; }
+.astro-moon { fill: var(--moon-lit); stroke: var(--muted); }
+.astro-rule { stroke: var(--accent); stroke-width: 3; opacity: 0.85; }
+.astro-pin { fill: var(--ink); }
+.astrology { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.astrology h3 { font-family: var(--serif); margin: 0 0 4px; }
+.astrology-note { color: var(--muted); font-size: 0.85rem; margin: 0 0 10px; }
+.astrology-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+.sign-strip { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 6px; padding: 0; margin: 14px 0 0; }
+.sign-strip li { border: 1px solid var(--line); border-radius: 8px; padding: 6px; text-align: center; font-size: 0.8rem; }
+.sign-strip li.current { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.sign-strip .sym { display: block; font-family: "Noto Sans Symbols", var(--sans); font-size: 1.2rem; }
+.sign-strip .nm { display: block; color: var(--ink); }
+.sign-strip .dt { display: block; color: var(--muted); }
+
+/* Reading the sky (sky-reading.js): figures after Mapping Time ch. 2 */
+.sky-reading { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
+.sky-reading h3 { font-family: var(--serif); margin: 0 0 4px; }
+.sky-reading-note { color: var(--muted); font-size: 0.88rem; margin: 0 0 12px; }
+.sky-reading-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+.sky-card-fig { margin: 0; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--surface); }
+.sky-card-fig.wide { grid-column: 1 / -1; }
+.sky-card-fig h4 { margin: 0 0 6px; font-family: var(--serif); font-size: 1rem; }
+.sky-card-fig figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+.sky-card-fig figcaption .after { font-style: italic; }
+.sky-fig { display: block; width: 100%; height: auto; overflow: visible; }
+.fig-ground { fill: color-mix(in srgb, var(--ink) 7%, transparent); }
+.fig-sphere { fill: color-mix(in srgb, var(--accent) 5%, transparent); stroke: var(--line); }
+.fig-horizon, .fig-equator, .fig-ecliptic, .fig-meridian, .fig-moon-orbit { fill: none; stroke-width: 1.6; }
+.fig-horizon { stroke: var(--ink); } .fig-equator { stroke: var(--accent); } .fig-ecliptic { stroke: var(--silver); stroke-width: 3; }
+.fig-meridian { stroke: var(--muted); } .fig-moon-orbit { stroke: color-mix(in srgb, var(--accent) 55%, var(--ink)); }
+.back { stroke-dasharray: 3 4; opacity: 0.55; }
+.fig-axis { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 6 3; }
+.fig-ray { stroke: var(--accent); stroke-width: 1.6; } .fig-ray.dashed { stroke-dasharray: 4 3; }
+.fig-arc { fill: none; stroke-width: 2.2; }
+.arc-a { stroke: var(--accent); } .arc-b { stroke: color-mix(in srgb, var(--accent) 50%, var(--ink)); } .arc-c { stroke: var(--silver); }
+.fig-sun { fill: var(--silver); stroke: var(--ink); stroke-width: 1.4; }
+.fig-star, .fig-dot { fill: var(--accent); }
+.fig-dot.month { fill: color-mix(in srgb, var(--accent) 50%, var(--ink)); }
+.fig-moon { fill: var(--moon-lit); stroke: var(--muted); }
+.fig-earth { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.fig-point, .fig-tick { fill: var(--ink); }
+.fig-pole { fill: var(--accent); }
+.fig-trail { fill: none; stroke: color-mix(in srgb, var(--accent) 45%, var(--silver)); stroke-width: 2; stroke-linecap: round; }
+.fig-trail.circumpolar { stroke: var(--accent); }
+.fig-path { stroke-width: 1.6; } .fig-path.above { stroke: var(--accent); } .fig-path.below { stroke: var(--muted); stroke-dasharray: 3 3; }
+.fig-curve { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.fig-grid { stroke: var(--line); }
+.fig-now { stroke: var(--ink); stroke-dasharray: 2 3; }
+.fig-label, .fig-small, .fig-cardinal, .fig-letter, .fig-title { font-family: var(--sans); fill: var(--ink); }
+.fig-label { font-size: 12px; } .fig-small { font-size: 10.5px; fill: var(--muted); }
+.fig-cardinal { font-size: 12px; font-weight: 600; } .fig-letter { font-family: var(--serif); font-size: 15px; font-weight: 600; fill: var(--accent); }
+.fig-title { font-size: 11.5px; font-weight: 600; }
+.fig-table { border-collapse: collapse; width: 100%; font-size: 0.85rem; margin: 6px 0 12px; }
+.fig-table th, .fig-table td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; }
+.fig-table th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+.fig-table td:first-child { font-family: "Noto Sans Symbols", var(--sans); font-size: 1.05rem; }
+.fig-table.houses td:first-child { font-family: inherit; font-size: inherit; }
+.fig-table td.current { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 600; }
+
+/* Balinese Pawukon (pawukon.js) */
+.pawukon { display: block; width: 100%; height: auto; overflow: visible; }
+.pawukon[hidden] { display: none; }
+.paw-week { fill: color-mix(in srgb, var(--silver) 16%, var(--surface)); stroke: var(--line); cursor: help; }
+.paw-week.odd { fill: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.paw-week.current { fill: color-mix(in srgb, var(--accent) 26%, var(--surface)); }
+.paw-week-name { font-family: var(--sans); font-size: 8.5px; fill: var(--ink); text-anchor: middle; pointer-events: none; }
+.paw-day { cursor: pointer; }
+.paw-cell { stroke: var(--surface); stroke-width: 0.4; fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.wd-1 .paw-cell { fill: color-mix(in srgb, var(--accent) 38%, var(--surface)); }
+.wd-7 .paw-cell { fill: color-mix(in srgb, var(--silver) 55%, var(--surface)); }
+.paw-day.selected .paw-cell { fill: var(--accent); }
+.paw-day:hover .paw-cell { fill: color-mix(in srgb, var(--accent) 60%, var(--surface)); }
+.paw-five { fill: var(--line); } .paw-five.p5-5 { fill: var(--accent); }
+.paw-three { fill: color-mix(in srgb, var(--line) 60%, var(--surface)); } .paw-three.p3-3 { fill: var(--ink); }
+.paw-mark { fill: var(--ink); stroke: var(--surface); stroke-width: 1; }
+.paw-day.tumpek .paw-mark { fill: var(--accent); }
+.paw-day.festival .paw-mark { fill: var(--silver); stroke: var(--ink); }
+.paw-festival-label { font-family: var(--serif); font-size: 12px; fill: var(--ink); font-weight: 600; }
+.paw-hub { fill: var(--surface); stroke: var(--line); }
+.paw-center-main { font-family: var(--serif); font-size: 26px; fill: var(--ink); }
+.paw-center-sub { font-family: var(--sans); font-size: 12px; fill: var(--muted); }
+.paw-cycle { font-family: var(--sans); font-size: 11.5px; fill: var(--muted); }
+.paw-value { font-family: var(--serif); font-size: 13px; fill: var(--ink); }
+.paw-value.none { fill: var(--muted); }

@@ -1,0 +1,167 @@
+{
+  "about": "Egyptian hieroglyphs for the viewer’s dates, imported by scripts/import-hieroglyphs.js. Rendered from Noto Sans Egyptian Hieroglyphs 2.002 (SIL Open Font License 1.1, see OFL.txt); cropped to the ink and scaled by 1/4; w and h are the ink box in ems. Keys are characters; a sign missing here is drawn with the web font.",
+  "font": "Noto Sans Egyptian Hieroglyphs 2.002",
+  "source": "https://github.com/google/fonts/tree/main/ofl/notosansegyptianhieroglyphs",
+  "signs": {
+    "𓆷": {
+      "codepoint": "U+131B7",
+      "gardiner": "M008",
+      "light": "light/131b7-m008.png",
+      "w": 0.8945,
+      "h": 0.4766,
+      "dark": "dark/131b7-m008.png"
+    },
+    "𓐍": {
+      "codepoint": "U+1340D",
+      "gardiner": "AA001",
+      "light": "light/1340d-aa001.png",
+      "w": 0.8955,
+      "h": 0.8955,
+      "dark": "dark/1340d-aa001.png"
+    },
+    "𓏏": {
+      "codepoint": "U+133CF",
+      "gardiner": "X001",
+      "light": "light/133cf-x001.png",
+      "w": 0.8955,
+      "h": 0.4502,
+      "dark": "dark/133cf-x001.png"
+    },
+    "𓇳": {
+      "codepoint": "U+131F3",
+      "gardiner": "N005",
+      "light": "light/131f3-n005.png",
+      "w": 0.8955,
+      "h": 0.8955,
+      "dark": "dark/131f3-n005.png"
+    },
+    "𓉐": {
+      "codepoint": "U+13250",
+      "gardiner": "O001",
+      "light": "light/13250-o001.png",
+      "w": 0.8955,
+      "h": 0.4893,
+      "dark": "dark/13250-o001.png"
+    },
+    "𓂋": {
+      "codepoint": "U+1308B",
+      "gardiner": "D021",
+      "light": "light/1308b-d021.png",
+      "w": 0.8955,
+      "h": 0.25,
+      "dark": "dark/1308b-d021.png"
+    },
+    "𓈙": {
+      "codepoint": "U+13219",
+      "gardiner": "N037",
+      "light": "light/13219-n037.png",
+      "w": 0.8945,
+      "h": 0.293,
+      "dark": "dark/13219-n037.png"
+    },
+    "𓈗": {
+      "codepoint": "U+13217",
+      "gardiner": "N035A",
+      "light": "light/13217-n035a.png",
+      "w": 0.8936,
+      "h": 0.7822,
+      "dark": "dark/13217-n035a.png"
+    },
+    "𓇹": {
+      "codepoint": "U+131F9",
+      "gardiner": "N011",
+      "light": "light/131f9-n011.png",
+      "w": 0.8945,
+      "h": 0.3564,
+      "dark": "dark/131f9-n011.png"
+    },
+    "𓇼": {
+      "codepoint": "U+131FC",
+      "gardiner": "N014",
+      "light": "light/131fc-n014.png",
+      "w": 0.8945,
+      "h": 0.8418,
+      "dark": "dark/131fc-n014.png"
+    },
+    "𓏺": {
+      "codepoint": "U+133FA",
+      "gardiner": "Z015",
+      "light": "light/133fa-z015.png",
+      "w": 0.0576,
+      "h": 0.8945,
+      "dark": "dark/133fa-z015.png"
+    },
+    "𓏻": {
+      "codepoint": "U+133FB",
+      "gardiner": "Z015A",
+      "light": "light/133fb-z015a.png",
+      "w": 0.3887,
+      "h": 0.8945,
+      "dark": "dark/133fb-z015a.png"
+    },
+    "𓏼": {
+      "codepoint": "U+133FC",
+      "gardiner": "Z015B",
+      "light": "light/133fc-z015b.png",
+      "w": 0.7207,
+      "h": 0.8945,
+      "dark": "dark/133fc-z015b.png"
+    },
+    "𓏽": {
+      "codepoint": "U+133FD",
+      "gardiner": "Z015C",
+      "light": "light/133fd-z015c.png",
+      "w": 0.8955,
+      "h": 0.7617,
+      "dark": "dark/133fd-z015c.png"
+    },
+    "𓏾": {
+      "codepoint": "U+133FE",
+      "gardiner": "Z015D",
+      "light": "light/133fe-z015d.png",
+      "w": 0.3271,
+      "h": 0.8945,
+      "dark": "dark/133fe-z015d.png"
+    },
+    "𓏿": {
+      "codepoint": "U+133FF",
+      "gardiner": "Z015E",
+      "light": "light/133ff-z015e.png",
+      "w": 0.3271,
+      "h": 0.8945,
+      "dark": "dark/133ff-z015e.png"
+    },
+    "𓐀": {
+      "codepoint": "U+13400",
+      "gardiner": "Z015F",
+      "light": "light/13400-z015f.png",
+      "w": 0.4736,
+      "h": 0.8945,
+      "dark": "dark/13400-z015f.png"
+    },
+    "𓐁": {
+      "codepoint": "U+13401",
+      "gardiner": "Z015G",
+      "light": "light/13401-z015g.png",
+      "w": 0.4736,
+      "h": 0.8945,
+      "dark": "dark/13401-z015g.png"
+    },
+    "𓐂": {
+      "codepoint": "U+13402",
+      "gardiner": "Z015H",
+      "light": "light/13402-z015h.png",
+      "w": 0.2988,
+      "h": 0.8945,
+      "dark": "dark/13402-z015h.png"
+    },
+    "𓎆": {
+      "codepoint": "U+13386",
+      "gardiner": "V020",
+      "light": "light/13386-v020.png",
+      "w": 0.6924,
+      "h": 0.8955,
+      "dark": "dark/13386-v020.png"
+    }
+  }
+}

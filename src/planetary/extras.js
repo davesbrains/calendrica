@@ -1,0 +1,265 @@
+// Richer astronomy for the Mars, Jupiter and Saturn faces.
+//
+// Mars: the climate year by solar longitude, Earth–Mars geometry (distance,
+// signal delay, oppositions, solar conjunctions, launch windows), and the sky
+// over a station with Phobos and Deimos.
+// Jupiter: the Laplace resonance of Io, Europa and Ganymede, and the moons'
+// paths for a strip chart.
+// Saturn: the rings' shadow on the globe, the spoke season, and Titan's seasons.
+//
+// Sources: Mars climate after the Mars Climate Database seasons (dust storm
+// season Lₛ 180°–330°, aphelion cloud belt Lₛ ≈ 40°–140°); Phobos and Deimos from
+// JPL's mean orbital elements (epoch J2000, Laplace plane taken as Mars's
+// equator, so positions are approximate — periods and sky motion are exact);
+// Saturn's ring radii from the Cassini mission (in Saturn equatorial radii).
+
+import { mod } from '../core/math.js';
+import { heliocentricPosition } from '../astronomy/planets.js';
+import { daysTT, ROTATION, sunFromPlanet, angleCrossing, localSolarTime, solarDayLength } from './bodies.js';
+import { galileanMoons } from './jupiter-moons.js';
+import { marsSolDate, momentFromMarsSolDate } from './mars.js';
+
+const D = Math.PI / 180;
+
+// ---------------------------------------------------------------------------
+// Mars
+
+/** The climate year: phenomena by solar longitude (northern-hemisphere names). */
+export const MARS_CLIMATE = Object.freeze([
+  { id: 'clouds', name: 'Aphelion cloud belt', from: 40, to: 140, note: 'water-ice clouds over the tropics, near aphelion (Lₛ 71°)' },
+  { id: 'dust', name: 'Dust storm season', from: 180, to: 330, note: 'regional and global dust storms, around perihelion (Lₛ 251°)' },
+  { id: 'north-cap', name: 'North cap retreats', from: 0, to: 90, note: 'the seasonal CO₂ frost sublimes in northern spring' },
+  { id: 'south-cap', name: 'South cap retreats', from: 180, to: 270, note: 'the seasonal CO₂ frost sublimes in southern spring' },
+].map(Object.freeze));
+export const MARS_PERIHELION_LS = 251;
+export const MARS_APHELION_LS = 71;
+
+/** Phenomena active at solar longitude ls. */
+export const marsClimateAt = (ls) => MARS_CLIMATE.filter((c) => ls >= c.from && ls < c.to);
+
+const vlen = (v) => Math.hypot(v.x, v.y, v.z);
+const lonOf = (p) => mod(Math.atan2(p.y, p.x) / D, 360);
+
+/**
+ * Earth–Mars geometry at moment t: distance (AU), one-way light time
+ * (minutes), the Mars–Earth heliocentric angle, and the next opposition,
+ * solar conjunction and launch window (Mars leading Earth by about 44°, the
+ * Hohmann transfer angle).
+ */
+export function earthMars(t) {
+  const e = heliocentricPosition('earth', t);
+  const m = heliocentricPosition('mars', t);
+  const distance = vlen({ x: m.x - e.x, y: m.y - e.y, z: m.z - e.z });
+  const angle = (x) => mod(lonOf(heliocentricPosition('mars', x)) - lonOf(heliocentricPosition('earth', x)), 360);
+  // The angle decreases by about 0.46° a day (Earth is faster); search with its negative.
+  const neg = (x) => mod(-angle(x), 360);
+  const next = (target) => angleCrossing(neg, mod(-target, 360), t, 779.94);
+  return {
+    distance,
+    lightMinutes: (distance * 149597870.7) / 299792.458 / 60,
+    angle: angle(t),
+    nextOpposition: next(0),
+    nextConjunction: next(180),
+    nextLaunchWindow: next(44),
+  };
+}
+
+/** Phobos and Deimos: JPL mean elements (a in km, period in days, mean longitude at J2000). */
+export const MARS_MOONS = Object.freeze([
+  { id: 'phobos', name: 'Phobos', a: 9376, period: 0.31891023, l0: mod(207.784 + 150.247 + 91.059, 360) },
+  { id: 'deimos', name: 'Deimos', a: 23458, period: 1.263, l0: mod(24.525 + 290.496 + 296.23, 360) },
+].map(Object.freeze));
+export const MARS_RADIUS = 3389.5;
+/** Jezero Crater, Perseverance's landing site. */
+export const JEZERO = Object.freeze({ name: 'Jezero Crater', latitude: 18.38, longitude: 77.58 });
+
+/**
+ * The sky over a Mars site at moment t: altitude (degrees) of the Sun,
+ * Phobos and Deimos, and their east longitudes in the body frame.
+ */
+export function marsSky(t, site = JEZERO) {
+  const d = daysTT(t);
+  const { w } = ROTATION.mars(d, d / 36525);
+  const sun = sunFromPlanet('mars', t);
+  // The Sun's east longitude in the body frame: from local solar time at longitude 0.
+  const sunLon = mod(-(localSolarTime('mars', t) - 12) * 15, 360);
+  const o = { lat: site.latitude * D, lon: site.longitude * D };
+  const zenith = [Math.cos(o.lat) * Math.cos(o.lon), Math.cos(o.lat) * Math.sin(o.lon), Math.sin(o.lat)];
+  const altitude = (v) => {
+    const top = [v[0] - zenith[0] * MARS_RADIUS, v[1] - zenith[1] * MARS_RADIUS, v[2] - zenith[2] * MARS_RADIUS];
+    const n = Math.hypot(...top);
+    return Math.asin((top[0] * zenith[0] + top[1] * zenith[1] + top[2] * zenith[2]) / n) / D;
+  };
+  const far = 2.28e8; // km, the Sun's distance from Mars — effectively infinite
+  const sunVec = [Math.cos(sun.declination * D) * Math.cos(sunLon * D) * far, Math.cos(sun.declination * D) * Math.sin(sunLon * D) * far, Math.sin(sun.declination * D) * far];
+  const moons = MARS_MOONS.map((m) => {
+    const u = m.l0 + (360 / m.period) * d;
+    const lon = mod(u - w, 360);
+    const v = [m.a * Math.cos(lon * D), m.a * Math.sin(lon * D), 0];
+    return { ...m, lon, altitude: altitude(v) };
+  });
+  return { sun: { lon: sunLon, altitude: altitude(sunVec), declination: sun.declination }, moons };
+}
+
+/** Moment of local mean midnight at the site that begins the sol containing t. */
+export function marsLocalSolStart(t, site = JEZERO) {
+  const shift = site.longitude / 360;
+  return momentFromMarsSolDate(Math.floor(marsSolDate(t) + shift) - shift);
+}
+
+/** Altitudes over one sol from moment t0, sampled evenly. */
+export function marsSkyTrack(t0, sol, site = JEZERO, samples = 240) {
+  const out = [];
+  for (let i = 0; i <= samples; i += 1) {
+    const t = t0 + (i / samples) * sol;
+    out.push({ t, ...marsSky(t, site) });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Jupiter
+
+/**
+ * The Laplace argument φ = λ_Io − 3 λ_Europa + 2 λ_Ganymede, which stays
+ * close to 180°: the three can never line up on the same side of Jupiter.
+ */
+export function laplaceArgument(t) {
+  const [io, europa, ganymede] = galileanMoons(t).moons;
+  return mod(io.theta - 3 * europa.theta + 2 * ganymede.theta, 360);
+}
+
+/** Each moon's east–west offset from Jupiter (radii, as seen from the Sun) over [t0, t1]. */
+export function jovianStrip(t0, t1, samples = 400) {
+  const out = [];
+  for (let i = 0; i <= samples; i += 1) {
+    const t = t0 + ((t1 - t0) * i) / samples;
+    out.push({ t, moons: galileanMoons(t).moons.map((m) => ({ id: m.id, x: m.x, behind: m.behind, eclipsed: m.behind && Math.abs(m.x) < 1 })) });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Saturn
+
+/** Ring edges in Saturn equatorial radii (Cassini): C ring inner edge to A ring outer edge, with the Cassini Division. */
+export const SATURN_RINGS = Object.freeze({ cInner: 1.239, bInner: 1.527, bOuter: 1.951, aInner: 2.027, aOuter: 2.269 });
+
+/**
+ * Where the rings' shadow falls at local noon, as a band of planetocentric
+ * latitude, for the Sun at declination `dec` over the ring plane. A point at
+ * latitude φ on the noon meridian is shadowed if its ray toward the Sun crosses
+ * the ring plane within the rings. Returns { from, to } (degrees; on the
+ * hemisphere away from the Sun) or null near equinox.
+ */
+export function ringShadowBand(dec) {
+  if (Math.abs(dec) < 0.05) return null;
+  const cot = 1 / Math.tan(Math.abs(dec) * D);
+  const hits = [];
+  // Only where the Sun is up at noon: polar night begins at 90° − |dec|.
+  for (let phi = 0; phi < 90 - Math.abs(dec); phi += 0.25) {
+    // Latitude on the far hemisphere: the ray rises toward the Sun and meets the ring plane.
+    const x = Math.cos(phi * D) + Math.sin(phi * D) * cot;
+    const r = SATURN_RINGS;
+    if ((x >= r.cInner && x <= r.bOuter) || (x >= r.aInner && x <= r.aOuter)) hits.push(phi);
+  }
+  if (!hits.length) return null;
+  const sign = dec > 0 ? -1 : 1; // the shadow lies on the winter hemisphere
+  return { from: sign * hits[0], to: sign * hits[hits.length - 1], hemisphere: dec > 0 ? 'south' : 'north' };
+}
+
+/** Spokes in the B ring are seen near equinox, when the Sun is low on the rings (|B′| ≲ 17°). */
+export const spokeSeason = (dec) => Math.abs(dec) < 17;
+
+/**
+ * Titan shares Saturn's seasons: its subsolar latitude is Saturn's. Its lakes
+ * and seas lie near the north pole (Kraken, Ligeia and Punga Maria, 70°–80° N);
+ * Ontario Lacus near the south (72° S).
+ */
+export const TITAN_LAKES = Object.freeze([
+  { name: 'Kraken Mare', latitude: 68 }, { name: 'Ligeia Mare', latitude: 79 }, { name: 'Punga Mare', latitude: 85 },
+  { name: 'Ontario Lacus', latitude: -72 },
+].map(Object.freeze));
+
+// ---------------------------------------------------------------------------
+// Mercury
+
+/**
+ * The Sun's altitude for an observer on Mercury's equator at east longitude
+ * `lon`, from the local solar time (an equatorial observer sees the Sun at
+ * altitude 90° − |hour angle|, ignoring Mercury's tiny tilt). Near
+ * perihelion Mercury's orbital motion briefly outpaces its spin, so the Sun
+ * stops and backs up in the sky; at longitudes 90° from the hot poles this
+ * gives a double sunrise (or sunset).
+ */
+export function mercurySunAltitude(t, lon) {
+  const hour = localSolarTime('mercury', t, lon);
+  const hourAngle = (hour - 12) * 15;
+  return 90 - Math.abs(mod(hourAngle + 180, 360) - 180);
+}
+
+/** The Sun's altitude through one solar cycle from t0, at longitude lon. */
+export function mercurySunTrack(t0, lon, samples = 400) {
+  const cycle = solarDayLength('mercury');
+  return Array.from({ length: samples + 1 }, (_, i) => {
+    const t = t0 + (i / samples) * cycle;
+    return { t, altitude: mercurySunAltitude(t, lon) };
+  });
+}
+
+/**
+ * Rough surface temperature (°C) on Mercury's equator for the Sun at
+ * altitude alt and distance r (AU): about 430 °C under a perihelion noon Sun,
+ * falling as the fourth root of insolation, and about −180 °C at night.
+ */
+export function mercuryTemperature(alt, r) {
+  if (alt <= 0) return -180;
+  const kelvin = 700 * Math.sin(alt * D) ** 0.25 * Math.sqrt(0.3075 / r);
+  return Math.max(-180, kelvin - 273);
+}
+
+/** Speed (km/h) of the terminator over Mercury's equator: walkable. */
+export const MERCURY_TERMINATOR_SPEED = (2 * Math.PI * 2439.7) / (solarDayLength('mercury') * 24);
+
+// ---------------------------------------------------------------------------
+// Venus
+
+/**
+ * Earth seen from Venus at moment t: distance (AU), illuminated fraction,
+ * and the next inferior conjunction (Venus between Sun and Earth; Earth full
+ * and closest, every 584 days).
+ */
+export function earthFromVenus(t) {
+  const e = heliocentricPosition('earth', t);
+  const v = heliocentricPosition('venus', t);
+  const toEarth = { x: e.x - v.x, y: e.y - v.y, z: e.z - v.z };
+  const distance = vlen(toEarth);
+  // Phase angle at Earth between the Sun and Venus.
+  const cosI = (-(e.x * -toEarth.x + e.y * -toEarth.y + e.z * -toEarth.z)) / (vlen(e) * distance);
+  const angle = (x) => mod(lonOf(heliocentricPosition('venus', x)) - lonOf(heliocentricPosition('earth', x)), 360);
+  return {
+    distance,
+    illuminated: (1 + cosI) / 2,
+    nextConjunction: angleCrossing(angle, 0, t, 583.92),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Uranus and Neptune
+
+/** Next moment at or after t when a planet's Ls reaches λ. */
+export const nextSeason = (planet, lambda, t, period) => angleCrossing((x) => sunFromPlanet(planet, x).ls, lambda, t, period);
+
+/** Milestones of Neptune's discovery and exploration (dates as R.D.-convertible Gregorian). */
+export const NEPTUNE_HISTORY = Object.freeze([
+  { date: [1846, 9, 23], name: 'Discovered', note: 'found by Galle and d’Arrest from Le Verrier’s prediction' },
+  { date: [1989, 8, 25], name: 'Voyager 2', note: 'the only spacecraft visit; geysers seen on Triton' },
+  { date: [2011, 7, 12], name: 'One orbit since discovery', note: 'back where it was found, 164.8 years later' },
+].map(Object.freeze));
+
+/** Milestones of Uranus. */
+export const URANUS_HISTORY = Object.freeze([
+  { date: [1781, 3, 13], name: 'Discovered', note: 'by William Herschel' },
+  { date: [1986, 1, 24], name: 'Voyager 2', note: 'the south pole faced the Sun' },
+  { date: [2007, 12, 7], name: 'Equinox', note: 'the Sun crossed the equator; the north began 42 years of light' },
+].map(Object.freeze));

@@ -1,0 +1,138 @@
+{
+  "about": "Norse runes for the Pagan calendar, imported by scripts/import-runes.js from the norse-rune-glyphs packs (rendered from Noto Sans Runic, SIL Open Font License 1.1, see OFL.txt). Younger Futhark (long branch) and the calendar signs for Golden Numbers 17–19; cropped to the ink horizontally, 160 px high.",
+  "runes": {
+    "ᚠ": {
+      "file": "younger-long-branch-01-16a0.png",
+      "aspect": 0.7813,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER FEHU FEOH FE F",
+      "value": "f"
+    },
+    "ᚢ": {
+      "file": "younger-long-branch-02-16a2.png",
+      "aspect": 0.6937,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER URUZ UR U",
+      "value": "u"
+    },
+    "ᚦ": {
+      "file": "younger-long-branch-03-16a6.png",
+      "aspect": 0.5437,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER THURISAZ THURS THORN",
+      "value": "þ"
+    },
+    "ᚬ": {
+      "file": "younger-long-branch-04-16ac.png",
+      "aspect": 0.6,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER LONG-BRANCH-OSS O",
+      "value": "ą"
+    },
+    "ᚱ": {
+      "file": "younger-long-branch-05-16b1.png",
+      "aspect": 0.5313,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER RAIDO RAD REID R",
+      "value": "r"
+    },
+    "ᚴ": {
+      "file": "younger-long-branch-06-16b4.png",
+      "aspect": 0.6438,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER KAUN K",
+      "value": "k"
+    },
+    "ᚼ": {
+      "file": "younger-long-branch-07-16bc.png",
+      "aspect": 0.6125,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER LONG-BRANCH-HAGALL H",
+      "value": "h"
+    },
+    "ᚾ": {
+      "file": "younger-long-branch-08-16be.png",
+      "aspect": 0.6062,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER NAUDIZ NYD NAUD N",
+      "value": "n"
+    },
+    "ᛁ": {
+      "file": "younger-long-branch-09-16c1.png",
+      "aspect": 0.1938,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER ISAZ IS ISS I",
+      "value": "i"
+    },
+    "ᛅ": {
+      "file": "younger-long-branch-10-16c5.png",
+      "aspect": 0.6188,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER LONG-BRANCH-AR AE",
+      "value": "a"
+    },
+    "ᛋ": {
+      "file": "younger-long-branch-11-16cb.png",
+      "aspect": 0.6438,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER SIGEL LONG-BRANCH-SOL S",
+      "value": "s"
+    },
+    "ᛏ": {
+      "file": "younger-long-branch-12-16cf.png",
+      "aspect": 0.6125,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER TIWAZ TIR TYR T",
+      "value": "t"
+    },
+    "ᛒ": {
+      "file": "younger-long-branch-13-16d2.png",
+      "aspect": 0.5313,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER BERKANAN BEORC BJARKAN B",
+      "value": "b"
+    },
+    "ᛘ": {
+      "file": "younger-long-branch-14-16d8.png",
+      "aspect": 0.8562,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER LONG-BRANCH-MADR M",
+      "value": "m"
+    },
+    "ᛚ": {
+      "file": "younger-long-branch-15-16da.png",
+      "aspect": 0.4,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER LAUKAZ LAGU LOGR L",
+      "value": "l"
+    },
+    "ᛦ": {
+      "file": "younger-long-branch-16-16e6.png",
+      "aspect": 0.8562,
+      "set": "younger-long-branch",
+      "name": "RUNIC LETTER LONG-BRANCH-YR",
+      "value": "ʀ"
+    },
+    "ᛮ": {
+      "file": "calendar-signs-01-16ee.png",
+      "aspect": 0.6125,
+      "set": "calendar-signs",
+      "name": "RUNIC ARLAUG SYMBOL",
+      "value": "Arlaug"
+    },
+    "ᛯ": {
+      "file": "calendar-signs-02-16ef.png",
+      "aspect": 0.8562,
+      "set": "calendar-signs",
+      "name": "RUNIC TVIMADUR SYMBOL",
+      "value": "Tvimadur"
+    },
+    "ᛰ": {
+      "file": "calendar-signs-03-16f0.png",
+      "aspect": 0.6937,
+      "set": "calendar-signs",
+      "name": "RUNIC BELGTHOR SYMBOL",
+      "value": "Belgthor"
+    }
+  }
+}

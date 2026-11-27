@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+.DS_Store
+screenshots/
+images/
+glyphs/
+
+# Book transcriptions and their rendered preview pages (copyrighted source material; not needed by the site)
+markdowns/
+*_Preview.html

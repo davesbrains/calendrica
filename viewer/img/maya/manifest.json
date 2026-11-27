@@ -1,0 +1,1249 @@
+[
+  {
+    "group": "tzolkin-monumental",
+    "number": 1,
+    "label": "Imix",
+    "file": "tzolkin-monumental/01.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D01-Imix.png",
+    "author": null,
+    "licenses": [],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 2,
+    "label": "Ik’",
+    "file": "tzolkin-monumental/02.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D02-Ik.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 3,
+    "label": "Ak’b’al",
+    "file": "tzolkin-monumental/03.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D03-Akbal.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 4,
+    "label": "K’an",
+    "file": "tzolkin-monumental/04.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D04-Kan.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 5,
+    "label": "Chikchan",
+    "file": "tzolkin-monumental/05.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D05-Chikchan.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 6,
+    "label": "Kimi",
+    "file": "tzolkin-monumental/06.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D06-Kimi.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 7,
+    "label": "Manik’",
+    "file": "tzolkin-monumental/07.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D07-Manik.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 8,
+    "label": "Lamat",
+    "file": "tzolkin-monumental/08.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D08-Lamat.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 9,
+    "label": "Muluk",
+    "file": "tzolkin-monumental/09.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D09-Muluk.png",
+    "author": "",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 10,
+    "label": "Ok",
+    "file": "tzolkin-monumental/10.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D10-Ok.svg",
+    "author": "Original: CJLL Wright Vector: ExtendedPartition",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 11,
+    "label": "Chuwen",
+    "file": "tzolkin-monumental/11.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D11-Chuwen.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 12,
+    "label": "Eb’",
+    "file": "tzolkin-monumental/12.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D12-Eb.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 13,
+    "label": "B’en",
+    "file": "tzolkin-monumental/13.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D13-Ben.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 14,
+    "label": "Ix",
+    "file": "tzolkin-monumental/14.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D14-Ix.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 15,
+    "label": "Men",
+    "file": "tzolkin-monumental/15.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D15-Men.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 16,
+    "label": "Kib",
+    "file": "tzolkin-monumental/16.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D16-Kib.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 17,
+    "label": "Kaban",
+    "file": "tzolkin-monumental/17.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D17-Kaban.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 18,
+    "label": "Etz’nab’",
+    "file": "tzolkin-monumental/18.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D18-Etznab.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 19,
+    "label": "Kawak",
+    "file": "tzolkin-monumental/19.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D19-Kawak.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-monumental",
+    "number": 20,
+    "label": "Ajaw",
+    "file": "tzolkin-monumental/20.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D20-Ajaw.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 1,
+    "label": "Imix",
+    "file": "tzolkin-generic/01.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Imix.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 2,
+    "label": "Ik’",
+    "file": "tzolkin-generic/02.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Ik.svg",
+    "author": null,
+    "licenses": [],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 3,
+    "label": "Ak’b’al",
+    "file": "tzolkin-generic/03.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Akbal.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 4,
+    "label": "K’an",
+    "file": "tzolkin-generic/04.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Kan.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 5,
+    "label": "Chikchan",
+    "file": "tzolkin-generic/05.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Chiccan.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 6,
+    "label": "Kimi",
+    "file": "tzolkin-generic/06.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Cimi.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 7,
+    "label": "Manik’",
+    "file": "tzolkin-generic/07.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Manik.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 8,
+    "label": "Lamat",
+    "file": "tzolkin-generic/08.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Lamat.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 9,
+    "label": "Muluk",
+    "file": "tzolkin-generic/09.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Muluc.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 10,
+    "label": "Ok",
+    "file": "tzolkin-generic/10.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Oc.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 11,
+    "label": "Chuwen",
+    "file": "tzolkin-generic/11.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Chuen.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 12,
+    "label": "Eb’",
+    "file": "tzolkin-generic/12.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Eb.svg",
+    "author": null,
+    "licenses": [],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 13,
+    "label": "B’en",
+    "file": "tzolkin-generic/13.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Ben.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 14,
+    "label": "Ix",
+    "file": "tzolkin-generic/14.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Ix.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 15,
+    "label": "Men",
+    "file": "tzolkin-generic/15.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Men.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 16,
+    "label": "Kib",
+    "file": "tzolkin-generic/16.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Cib.svg",
+    "author": null,
+    "licenses": [],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 17,
+    "label": "Kaban",
+    "file": "tzolkin-generic/17.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Caban.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 18,
+    "label": "Etz’nab’",
+    "file": "tzolkin-generic/18.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Etznab.svg",
+    "author": null,
+    "licenses": [],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 19,
+    "label": "Kawak",
+    "file": "tzolkin-generic/19.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Cauac.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-generic",
+    "number": 20,
+    "label": "Ajaw",
+    "file": "tzolkin-generic/20.png",
+    "source": "https://commons.wikimedia.org/wiki/File:DaySign_Ahau.svg",
+    "author": "Ekwoman",
+    "licenses": [
+      "Public domain"
+    ],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 1,
+    "label": "Imix",
+    "file": "tzolkin-codex/01.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D01-Imix-cdxW.png",
+    "author": null,
+    "licenses": [],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 2,
+    "label": "Ik’",
+    "file": "tzolkin-codex/02.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D02-Ik-cdxW.svg",
+    "author": "Kilom691",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "https://creativecommons.org/licenses/by-sa/3.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 3,
+    "label": "Ak’b’al",
+    "file": "tzolkin-codex/03.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D03-Akbal-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 4,
+    "label": "K’an",
+    "file": "tzolkin-codex/04.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D04-Kan-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 5,
+    "label": "Chikchan",
+    "file": "tzolkin-codex/05.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D05-Chikchan-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 6,
+    "label": "Kimi",
+    "file": "tzolkin-codex/06.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D06-Kimi-cdxW.png",
+    "author": null,
+    "licenses": [],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 7,
+    "label": "Manik’",
+    "file": "tzolkin-codex/07.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D07-Manik-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 8,
+    "label": "Lamat",
+    "file": "tzolkin-codex/08.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D08-Lamat-cdxW.svg",
+    "author": "Kilom691",
+    "licenses": [
+      "CC BY-SA 3.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/3.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 9,
+    "label": "Muluk",
+    "file": "tzolkin-codex/09.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D09-Muluk-cdxW.svg",
+    "author": null,
+    "licenses": [],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 10,
+    "label": "Ok",
+    "file": "tzolkin-codex/10.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D10-Ok-cdxW.png",
+    "author": null,
+    "licenses": [],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 11,
+    "label": "Chuwen",
+    "file": "tzolkin-codex/11.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D11-Chuwen-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 12,
+    "label": "Eb’",
+    "file": "tzolkin-codex/12.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D12-Eb-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 13,
+    "label": "B’en",
+    "file": "tzolkin-codex/13.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D13-Ben-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 14,
+    "label": "Ix",
+    "file": "tzolkin-codex/14.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D14-Ix-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 15,
+    "label": "Men",
+    "file": "tzolkin-codex/15.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D15-Men-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 16,
+    "label": "Kib",
+    "file": "tzolkin-codex/16.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D16-Kib-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 17,
+    "label": "Kaban",
+    "file": "tzolkin-codex/17.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D17-Kaban-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 18,
+    "label": "Etz’nab’",
+    "file": "tzolkin-codex/18.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D18-Etznab-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 19,
+    "label": "Kawak",
+    "file": "tzolkin-codex/19.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D19-Kawak-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "tzolkin-codex",
+    "number": 20,
+    "label": "Ajaw",
+    "file": "tzolkin-codex/20.png",
+    "source": "https://commons.wikimedia.org/wiki/File:MAYA-g-log-cal-D20-Ajaw-cdxW.png",
+    "author": "No machine-readable author provided. CJLL Wright assumed (based on copyright claims).",
+    "licenses": [
+      "GFDL",
+      "CC BY-SA 3.0",
+      "CC BY 2.5"
+    ],
+    "licenseUrls": [
+      "http://www.gnu.org/copyleft/fdl.html",
+      "http://creativecommons.org/licenses/by-sa/3.0/",
+      "https://creativecommons.org/licenses/by/2.5"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 1,
+    "label": "Pop",
+    "file": "haab/01.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya_months_-_0_-_Pop.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 2,
+    "label": "Wo",
+    "file": "haab/02.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya_months_-_1_-_Wo.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 3,
+    "label": "Sip",
+    "file": "haab/03.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya_months_-_2_-_Sip.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 4,
+    "label": "Sotz’",
+    "file": "haab/04.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-03-sotz%27.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 5,
+    "label": "Sek",
+    "file": "haab/05.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya_months_-_4_-_Sek.svg",
+    "author": null,
+    "licenses": [],
+    "licenseUrls": [],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 6,
+    "label": "Xul",
+    "file": "haab/06.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-05-xul.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 7,
+    "label": "Yaxk’in",
+    "file": "haab/07.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya_months_-_6_-_Yaxk%27in.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 8,
+    "label": "Mol",
+    "file": "haab/08.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya_months_-_7_-_Mol.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 9,
+    "label": "Ch’en",
+    "file": "haab/09.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-08-ch%27en.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 10,
+    "label": "Yax",
+    "file": "haab/10.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-09-yax.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 11,
+    "label": "Sak",
+    "file": "haab/11.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-10-sak.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 12,
+    "label": "Kej",
+    "file": "haab/12.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-11-kej.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 13,
+    "label": "Mak",
+    "file": "haab/13.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-12-mak.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 14,
+    "label": "K’ank’in",
+    "file": "haab/14.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-13-k%27ank%27in.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 15,
+    "label": "Muwan",
+    "file": "haab/15.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-14-muwan.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 16,
+    "label": "Pax",
+    "file": "haab/16.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-15-pax.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 17,
+    "label": "K’ayab’",
+    "file": "haab/17.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-16-k%27ayab%27.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 18,
+    "label": "Kumk’u",
+    "file": "haab/18.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-17-kumk%27u.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  },
+  {
+    "group": "haab",
+    "number": 19,
+    "label": "Wayeb’",
+    "file": "haab/19.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Maya-months-18-wayeb%27.svg",
+    "author": "Biajojo",
+    "licenses": [
+      "CC BY-SA 4.0"
+    ],
+    "licenseUrls": [
+      "https://creativecommons.org/licenses/by-sa/4.0"
+    ],
+    "changes": "Rendered as #002663 ink on transparent background. / Rendered as #006FCF ink on transparent background."
+  }
+]

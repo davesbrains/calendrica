@@ -1,0 +1,158 @@
+import { describe, test, expect } from '@jest/globals';
+import { fixedFromGregorian, gregorianFromFixed, planetary as P } from '../src/index.js';
+
+const g = (year, month, day) => fixedFromGregorian({ year, month, day });
+const g0 = g;
+const ymd = (t) => { const d = gregorianFromFixed(Math.floor(t)); return `${d.year}-${d.month}-${d.day}`; };
+
+describe('planetary geometry', () => {
+  test('northern spring equinoxes of Saturn, Uranus, Mars and Earth (Ls = 0°)', () => {
+    const near0 = (planet, t) => Math.abs(((P.sunFromPlanet(planet, t).ls + 180) % 360) - 180);
+    expect(near0('saturn', g(2009, 8, 11))).toBeLessThan(0.5);
+    expect(near0('uranus', g(2007, 12, 7))).toBeLessThan(0.5);
+    expect(near0('earth', g(2025, 3, 20) + 9 / 24)).toBeLessThan(0.05);
+  });
+  test('local solar time at Greenwich agrees with the equation of time', () => {
+    expect(P.localSolarTime('earth', g(2025, 11, 3) + 0.5)).toBeCloseTo(12 + 16.4 / 60, 1);
+  });
+  test('solar days: Mercury 176 Earth days, Venus 117, Mars 24.66 h', () => {
+    expect(P.solarDayLength('mercury')).toBeCloseTo(175.94, 1);
+    expect(P.solarDayLength('venus')).toBeCloseTo(116.75, 1);
+    expect(P.solarDayLength('mars') * 24).toBeCloseTo(24.66, 2);
+  });
+});
+
+describe('Mars calendar (Mars24 / Allison & McEwen)', () => {
+  test('Mars Years 36–38 began on their published dates', () => {
+    expect(ymd(P.MARS_YEAR_1_START)).toBe('1955-4-11');
+    for (const [y, date] of [[36, '2021-2-7'], [37, '2022-12-26'], [38, '2024-11-12']]) {
+      const s = P.marsSolarLongitudeAtOrAfter(0, P.MARS_YEAR_1_START + (y - 1) * P.MARS_YEAR_DAYS - 20);
+      expect(ymd(s)).toBe(date);
+      expect(P.marsYear(s + 1)).toBe(y);
+    }
+  });
+  test('Mars Sol Date at the Mars24 epoch', () => {
+    expect(P.marsSolDate(g(2000, 1, 6) - 64.184 / 86400)).toBeCloseTo(44796.0 - 0.0009626, 3);
+  });
+  test('months span 46–67 sols and sum to the year; the longest near Ls 60°–90°', () => {
+    const months = P.marsYearMonths(38);
+    const sols = months.map((m) => m.sols);
+    expect(Math.min(...sols)).toBeGreaterThanOrEqual(45);
+    expect(Math.max(...sols)).toBeLessThanOrEqual(67);
+    expect(sols.reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(668);
+    expect(sols.indexOf(Math.max(...sols))).toBeLessThanOrEqual(3);
+  });
+  test('dates advance one sol at a time and months begin on the crossing sol', () => {
+    let prev = P.marsDateFromMoment(g(2025, 1, 1));
+    for (let k = 1; k < 120; k += 1) {
+      const d = P.marsDateFromMoment(P.momentFromMarsSolDate(prev.msd + 1.5));
+      expect(d.msd).toBe(prev.msd + 1);
+      expect(d.sol === prev.sol + 1 || (d.sol === 1 && d.month === (prev.month % 12) + 1)).toBe(true);
+      prev = d;
+    }
+  });
+  test('format and stamp', () => {
+    expect(P.formatMarsDate({ year: 42, month: 8, sol: 12 })).toBe('42 · 08 · 12');
+    expect(P.marsStamp({ month: 8, sol: 12 })).toMatchObject({ gate: { name: 'Balance' }, afterGate: 1, bars: 2, notches: 2 });
+  });
+});
+
+describe('Galilean moons (Meeus ch. 44, sun-referenced)', () => {
+  test('Io is eclipsed about once per 1.77 days', () => {
+    const events = P.jovianEvents(g(2026, 1, 1), g(2026, 1, 11)).filter((e) => e.type === 'eclipse' && e.moons[0] === 'io');
+    expect(events.length).toBeGreaterThanOrEqual(5);
+    expect(events.length).toBeLessThanOrEqual(6);
+    for (const e of events.filter((x) => x.start && x.end)) expect((e.end - e.start) * 24).toBeGreaterThan(1.5);
+  });
+});
+
+describe('the eight calendars', () => {
+  test('seven planets (Earth is covered by the Earth calendars); each gives a date for 25 Nov 2026', () => {
+    expect(P.PLANETARY_CALENDARS.map((c) => c.planet)).not.toContain('earth');
+    for (const c of P.PLANETARY_CALENDARS) {
+      const d = c.dateAt(g(2026, 11, 25) + 0.5);
+      expect(c.format(d)).toMatch(/\d/);
+      expect(['aurebesh', 'mandalorian']).toContain(c.script);
+    }
+  });
+  test('script assignments follow the design table', () => {
+    const scripts = Object.fromEntries(P.PLANETARY_CALENDARS.map((c) => [c.planet, c.script]));
+    expect(scripts).toEqual({ mercury: 'mandalorian', venus: 'aurebesh', mars: 'mandalorian', jupiter: 'aurebesh', saturn: 'aurebesh', uranus: 'mandalorian', neptune: 'mandalorian' });
+  });
+  test('years count from 1 C.E.: Saturn year 69 began at the 2009 equinox, Uranus year 24 in December 2007', () => {
+    const sat = P.planetaryCalendar('planet-saturn').dateAt(g(2026, 11, 25));
+    expect(sat.year).toBe(69);
+    // Published equinox: 11 August 2009; approximate elements put Ls 0° within a few days (≈ 0.1° of Ls).
+    expect(Math.abs(Math.floor(sat.yearStart) - g(2009, 8, 11))).toBeLessThanOrEqual(5);
+    const ura = P.planetaryCalendar('planet-uranus').dateAt(g(2026, 11, 25));
+    expect(ura.year).toBe(24);
+    expect(ymd(ura.yearStart)).toMatch(/^2007-12-[4-8]$/);
+  });
+
+  test('common-era years: Mars 1078 (Mars Year 39), Venus 3293, Jupiter 171 on 25 Nov 2026', () => {
+    const t = g(2026, 11, 25) + 0.5;
+    const mars = P.planetaryCalendar('planet-mars').dateAt(t);
+    expect([mars.year, mars.marsYear]).toEqual([1078, 39]);
+    expect(P.planetaryCalendar('planet-venus').dateAt(t).year).toBe(3293);
+    expect(P.planetaryCalendar('planet-jupiter').dateAt(t).year).toBe(171);
+  });
+});
+
+describe('Mars, Jupiter and Saturn extras', () => {
+  test('Earth–Mars: opposition 16 Jan 2025, conjunction 9 Jan 2026, opposition 19 Feb 2027', () => {
+    const a = P.earthMars(g(2025, 1, 1));
+    expect(ymd(a.nextOpposition)).toBe('2025-1-16');
+    expect(ymd(a.nextConjunction)).toBe('2026-1-9');
+    expect(ymd(P.earthMars(g(2026, 11, 25)).nextOpposition)).toBe('2027-2-19');
+    expect(a.lightMinutes).toBeGreaterThan(5);
+  });
+  test('the Laplace argument stays near 180°', () => {
+    for (let k = 0; k < 30; k += 1) {
+      const phi = P.laplaceArgument(g(2000, 1, 1) + k * 333.3);
+      expect(Math.abs(phi - 180)).toBeLessThan(6);
+    }
+  });
+  test('Phobos rises twice a sol', () => {
+    const t0 = P.marsLocalSolStart(g(2026, 11, 25));
+    const track = P.marsSkyTrack(t0, P.solarDayLength('mars'));
+    let rises = 0;
+    for (let i = 1; i < track.length; i += 1) {
+      const a = track[i - 1].moons[0].altitude;
+      const b = track[i].moons[0].altitude;
+      if (a < 0 && b >= 0) rises += 1;
+    }
+    expect(rises).toBe(2);
+  });
+  test('the ring shadow lies on the winter hemisphere and widens toward solstice', () => {
+    const near = P.ringShadowBand(-3);
+    const far = P.ringShadowBand(-26.7);
+    expect(near.hemisphere).toBe('north');
+    expect(Math.abs(far.to)).toBeGreaterThan(Math.abs(near.to));
+    expect(P.ringShadowBand(10).hemisphere).toBe('south');
+  });
+
+  test('Galactic Standard overlay: 368 standard days, festivals stretched over each planet’s year', () => {
+    expect(P.GALACTIC_YEAR_DAYS).toBe(368);
+    expect(P.GALACTIC_SEGMENTS.filter((s) => s.kind === 'month').map((s) => s.name)).toEqual(['Elona', 'Kelona', 'Selona', 'Telona', 'Nelona', 'Helona', 'Melona', 'Yelona', 'Relona', 'Welona']);
+    const g = P.galacticDate(0, 1, 669);
+    expect([g.weekday, g.segment.name, g.dayIn]).toEqual(['Primeday', 'Elona', 1]);
+    const harvest = P.GALACTIC_SEGMENTS.find((s) => s.name === 'Harvest Day');
+    expect(P.galacticDate(harvest.from + 1e-6, 10, 669).festivals.map((f) => f.name)).toContain('Harvest Day');
+    const mars = P.planetaryCalendar('planet-mars').dateAt(g0(2026, 11, 25) + 0.5);
+    expect(mars.galactic.unit).toBe('sol');
+  });
+
+  test('Mercury: a double sunrise at 90° E; the terminator walks at 3.6 km/h', () => {
+    const merc = P.planetaryCalendar('planet-mercury').dateAt(g(2026, 11, 25) + 0.5);
+    const track = P.mercurySunTrack(merc.cycleStart, 90, 2000);
+    let crossings = 0;
+    for (let i = 1; i < track.length; i += 1) if ((track[i - 1].altitude < 0) !== (track[i].altitude < 0)) crossings += 1;
+    expect(crossings).toBeGreaterThan(2);
+    expect(P.MERCURY_TERMINATOR_SPEED).toBeCloseTo(3.63, 1);
+  });
+  test('Venus: Earth is full and closest at inferior conjunction, next 1 June 2028', () => {
+    const ev = P.earthFromVenus(g(2026, 11, 25));
+    expect(ymd(ev.nextConjunction)).toBe('2028-6-1');
+    expect(ev.illuminated).toBeGreaterThan(0.8);
+  });
+});

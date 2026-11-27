@@ -1,0 +1,303 @@
+{
+  "about": "Aurebesh and Mandalorian glyphs for the planetary calendars, imported by scripts/import-scripts.js from the star-wars-script-glyphs packs (fan fonts by AurekFonts, CC0: Aurebesh AF Canon, Mando AF). Each glyph is cropped to its ink and scaled to a common height; aspect = width / height. Inks: light #002663, dark #006FCF, white.",
+  "source": {
+    "aurebesh": "https://aurekfonts.github.io/?font=AurebeshAF",
+    "mandalorian": "https://aurekfonts.github.io/?font=MandoAF",
+    "license": "CC0 1.0"
+  },
+  "height": 160,
+  "scripts": {
+    "aurebesh": {
+      "0": {
+        "file": "0030.png",
+        "aspect": 0.9437
+      },
+      "1": {
+        "file": "0031.png",
+        "aspect": 0.9437
+      },
+      "2": {
+        "file": "0032.png",
+        "aspect": 0.9437
+      },
+      "3": {
+        "file": "0033.png",
+        "aspect": 0.9437
+      },
+      "4": {
+        "file": "0034.png",
+        "aspect": 0.9437
+      },
+      "5": {
+        "file": "0035.png",
+        "aspect": 0.9437
+      },
+      "6": {
+        "file": "0036.png",
+        "aspect": 0.9437
+      },
+      "7": {
+        "file": "0037.png",
+        "aspect": 0.9437
+      },
+      "8": {
+        "file": "0038.png",
+        "aspect": 0.9437
+      },
+      "9": {
+        "file": "0039.png",
+        "aspect": 0.9437
+      },
+      "A": {
+        "file": "0041.png",
+        "aspect": 1.7
+      },
+      "B": {
+        "file": "0042.png",
+        "aspect": 1.675
+      },
+      "C": {
+        "file": "0043.png",
+        "aspect": 0.9
+      },
+      "D": {
+        "file": "0044.png",
+        "aspect": 1.1563
+      },
+      "E": {
+        "file": "0045.png",
+        "aspect": 1.5125
+      },
+      "F": {
+        "file": "0046.png",
+        "aspect": 1.45
+      },
+      "G": {
+        "file": "0047.png",
+        "aspect": 1.45
+      },
+      "H": {
+        "file": "0048.png",
+        "aspect": 1.5562
+      },
+      "I": {
+        "file": "0049.png",
+        "aspect": 0.6
+      },
+      "J": {
+        "file": "004a.png",
+        "aspect": 1.4187
+      },
+      "K": {
+        "file": "004b.png",
+        "aspect": 1.4312
+      },
+      "L": {
+        "file": "004c.png",
+        "aspect": 0.9563
+      },
+      "M": {
+        "file": "004d.png",
+        "aspect": 0.9563
+      },
+      "N": {
+        "file": "004e.png",
+        "aspect": 1.5562
+      },
+      "O": {
+        "file": "004f.png",
+        "aspect": 1.375
+      },
+      "P": {
+        "file": "0050.png",
+        "aspect": 0.9688
+      },
+      "Q": {
+        "file": "0051.png",
+        "aspect": 1.2875
+      },
+      "R": {
+        "file": "0052.png",
+        "aspect": 1.1563
+      },
+      "S": {
+        "file": "0053.png",
+        "aspect": 1.4812
+      },
+      "T": {
+        "file": "0054.png",
+        "aspect": 1.5562
+      },
+      "U": {
+        "file": "0055.png",
+        "aspect": 1.375
+      },
+      "V": {
+        "file": "0056.png",
+        "aspect": 1.2188
+      },
+      "W": {
+        "file": "0057.png",
+        "aspect": 1.4438
+      },
+      "X": {
+        "file": "0058.png",
+        "aspect": 1.2063
+      },
+      "Y": {
+        "file": "0059.png",
+        "aspect": 1.3875
+      },
+      "Z": {
+        "file": "005a.png",
+        "aspect": 1.2625
+      }
+    },
+    "mandalorian": {
+      "0": {
+        "file": "0030.png",
+        "aspect": 0.4
+      },
+      "1": {
+        "file": "0031.png",
+        "aspect": 0.5125
+      },
+      "2": {
+        "file": "0032.png",
+        "aspect": 0.2813
+      },
+      "3": {
+        "file": "0033.png",
+        "aspect": 0.5062
+      },
+      "4": {
+        "file": "0034.png",
+        "aspect": 0.2813
+      },
+      "5": {
+        "file": "0035.png",
+        "aspect": 0.4875
+      },
+      "6": {
+        "file": "0036.png",
+        "aspect": 0.2313
+      },
+      "7": {
+        "file": "0037.png",
+        "aspect": 0.5062
+      },
+      "8": {
+        "file": "0038.png",
+        "aspect": 0.2313
+      },
+      "9": {
+        "file": "0039.png",
+        "aspect": 0.3937
+      },
+      "A": {
+        "file": "0041.png",
+        "aspect": 0.3187
+      },
+      "B": {
+        "file": "0042.png",
+        "aspect": 0.325
+      },
+      "C": {
+        "file": "0043.png",
+        "aspect": 0.325
+      },
+      "D": {
+        "file": "0044.png",
+        "aspect": 0.3812
+      },
+      "E": {
+        "file": "0045.png",
+        "aspect": 0.35
+      },
+      "F": {
+        "file": "0046.png",
+        "aspect": 0.45
+      },
+      "G": {
+        "file": "0047.png",
+        "aspect": 0.3937
+      },
+      "H": {
+        "file": "0048.png",
+        "aspect": 0.3688
+      },
+      "I": {
+        "file": "0049.png",
+        "aspect": 0.3688
+      },
+      "J": {
+        "file": "004a.png",
+        "aspect": 0.2313
+      },
+      "K": {
+        "file": "004b.png",
+        "aspect": 0.3688
+      },
+      "L": {
+        "file": "004c.png",
+        "aspect": 0.4188
+      },
+      "M": {
+        "file": "004d.png",
+        "aspect": 0.3875
+      },
+      "N": {
+        "file": "004e.png",
+        "aspect": 0.3937
+      },
+      "O": {
+        "file": "004f.png",
+        "aspect": 0.4375
+      },
+      "P": {
+        "file": "0050.png",
+        "aspect": 0.4188
+      },
+      "Q": {
+        "file": "0051.png",
+        "aspect": 0.3625
+      },
+      "R": {
+        "file": "0052.png",
+        "aspect": 0.3312
+      },
+      "S": {
+        "file": "0053.png",
+        "aspect": 0.3688
+      },
+      "T": {
+        "file": "0054.png",
+        "aspect": 0.3688
+      },
+      "U": {
+        "file": "0055.png",
+        "aspect": 0.45
+      },
+      "V": {
+        "file": "0056.png",
+        "aspect": 0.4188
+      },
+      "W": {
+        "file": "0057.png",
+        "aspect": 0.3875
+      },
+      "X": {
+        "file": "0058.png",
+        "aspect": 0.425
+      },
+      "Y": {
+        "file": "0059.png",
+        "aspect": 0.225
+      },
+      "Z": {
+        "file": "005a.png",
+        "aspect": 0.375
+      }
+    }
+  }
+}
