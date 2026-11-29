@@ -41,6 +41,10 @@ The Mayan long count gets its own view (`viewer/maya.js`): bar-and-dot numerals 
 
 The old Hindu lunisolar calendar gets a tithi dial (`viewer/tithi.js`). Each lunar month is a ring of 30 tithis, the bright fortnight brightening to the full moon and the dark fortnight darkening back. Each civil day is a sunrise marker outside the ring, labelled with the tithi it takes, and a tithi that no sunrise falls in is hatched as lost (kṣaya). A gold tick marks the saṃkrānti, where a solar month begins; a month without one is leap (adhika). A moon disc shows the mean phase, and a strip lists the lunar year's 12 or 13 months. The geometry comes from `oldHinduLunarMonthModel` and `oldHinduLunarYearMonths` in the package, which are tested.
 
+The Balinese Pawukon gets a circular tika (`viewer/pawukon.js`, `#cal=balinese`). Its 210 days sit in 30 named weeks (wuku), shaded by weekday, with rings for the 5-day and 3-day cycles. Dots mark the conjunctions: Kajeng Keliwon every 15 days and Tumpek every 35, with larger dots for Galungan and Kuningan. The centre names the selected day on all ten cycles. The Pawukon has no years, so the nav buttons step by one 35-day month or a whole 210-day cycle.
+
+The Tibetan wheel uses `tibetanView`, which gives each leap month its own slot in the year. Its grid flags repeated (leap) lunar days and skipped (expunged) ones.
+
 `viewer/model.js` holds the layout logic, with no D3, and is tested in `test/viewer-model.test.js`. `viewer/main.js` does the drawing. D3 7.9.0 loads from jsDelivr. `scripts/serve.js` is a dependency-free static server for `viewer/` and `src/`, because browsers won't load ES modules from `file://`.
 
 ### Original scripts
@@ -57,6 +61,8 @@ Each calendar with its own script has a `native` description: `{ script, lang, d
 | Egyptian | Greek (as Ptolemy wrote it) | not in the book | Greek alphabetic numerals |
 | Armenian | Armenian | not in the book (classical spellings) | Armenian alphabetic numerals |
 | Zoroastrian | Persian, RTL | day names from p. 26; month names not in the book | Persian digits |
+| Persian | Persian, RTL | book, p. 218 | Persian digits, era A.P. |
+| Tibetan | Tibetan | book, pp. 315–316 | Tibetan digits; year named by element and animal (མེ་རྟ, Fire Horse, for 2026) |
 
 The book doesn't give the numeral systems, the era marks, or the "not in the book" names; each `native.source` says so. The Zoroastrian months are named after the matching day names, and the epagomenae are the Andargāh. Mayan glyphs will come with chapter 10.
 
@@ -91,6 +97,9 @@ src/
     iso.js        ISO week dates { year, week, day }                          ch. 5
     islamic.js    arithmetic Islamic; islamic-in-gregorian                    ch. 6
     hebrew.js     Hebrew: molad, postponements, conversions                   §7.1–7.2
+    balinese.js   Balinese Pawukon: ten concurrent cycles, Galungan, Tumpek   ch. 11
+    persian.js    Persian: astronomical (Tehran noon) and arithmetic forms    ch. 14
+    tibetan.js    Tibetan (Phugpa): leap months, leap and expunged days       ch. 19
     index.js      registry: getCalendar, listCalendars, convert, allFromFixed
   holidays/
     gregorian.js  nth-kday, U.S. holidays, Advent, Epiphany, Friday the 13th  §2.5
@@ -119,8 +128,10 @@ Write a module that calls `defineCalendar({ id, name, epoch, fields, toFixed, fr
 | `iso` | done; dates are `{ year, week, day }` | CC ch. 5 |
 | `islamic` | done; arithmetic (civil) calendar, not observation | CC ch. 6 |
 | `hebrew` | done; months numbered from Nisan, year starts at Tishri | CC ch. 7 |
+| `persian` | done; the astronomical calendar, with each year starting on the day the vernal equinox falls before true noon in Tehran; no year 0, years A.P.; the arithmetic 2820-year form of Birashk as `fixedFromArithmeticPersian` / `arithmeticPersianFromFixed`; `nawRuz`, `persianInGregorian`; the four seasons via `seasonOfMonth` | CC ch. 14 |
 | `mayan` | done; long count `{ baktun, katun, tun, uinal, kin }` with haab, tzolkin, year bearer, calendar round | CC §10.1–10.2 |
 | `chinese` | done; `{ cycle, year, month, leap, day }`, the 1645 astronomical rules at Beijing; sexagenary names, 24 solar terms, festivals, Chinese age; Japanese, Korean and Vietnamese rules by location; `chineseView` gives `{ year, month, day }` for the wheel | CC ch. 17 |
+| `tibetan` | done; `{ year, month, leapMonth, day, leapDay }`, Phugpa Kālacakra rules in exact rationals; a leap month comes before its namesake; lunar days can repeat or be expunged; years from 127 B.C.E., named by `tibetanYearName` (element, animal, gender, rabjung); `losar`, `tibetanNewYear`, `tibetanHoliday` (moves a holiday that falls on an expunged day to the day before); `tibetanView` gives `{ year, month, day }` for the wheel | CC ch. 19 |
 | `hindu-solar` | done; Sūrya-Siddhānta true sun, Śaka years, days from sunrise at Ujjain | CC ch. 18 |
 | `hindu-lunar` | done; `{ year, month, leapMonth, day, leapDay }`, amānta, Vikrama years; pūrṇimānta reckoning, astronomical variants (§18.5), holidays and the pañcāṅga | CC ch. 18 |
 | `old-hindu-solar` | done; elapsed Kali Yuga years, exact rationals | CC §9.2 |
@@ -131,13 +142,13 @@ Write a module that calls `defineCalendar({ id, name, epoch, fields, toFixed, fr
 
 ### Holidays catalogue (`src/holidays/catalog.js`)
 
-`holidaysBetween(start, end, { traditions })` lists holidays by fixed date for 11 traditions, each with its name in English and in its own script. `holidaysForCalendar(id, …)` gives the set a calendar's view shows: its own tradition, or the major holidays of every tradition on the Gregorian and ISO wheels.
-- **From the book:** Jewish (ch. 7), Islamic (p. 87, arithmetic calendar; observance by sighting can differ by a day or two), Coptic and Ethiopian (p. 77), Western and Orthodox Christian (ch. 8).
-- **Not from the book:** Old Hindu festivals placed on the old mean calendars (within a day or two of modern dates, which use the astronomical calendar), Roman festivals on the Julian calendar, and the Egyptian, Armenian and Zoroastrian new years and feasts.
+`holidaysBetween(start, end, { traditions })` lists holidays by fixed date for 16 traditions, each with its name in English and in its own script. `holidaysForCalendar(id, …)` gives the set a calendar's view shows: its own tradition, or the major holidays of every tradition on the Gregorian and ISO wheels.
+- **From the book:** Jewish (ch. 7), Islamic (p. 87, arithmetic calendar; observance by sighting can differ by a day or two), Coptic and Ethiopian (p. 77), Western and Orthodox Christian (ch. 8), Persian Nowruz (14.11), Tibetan Losar (19.7), Balinese Galungan, Kuningan and Tumpek (ch. 11).
+- **Not from the book:** Old Hindu festivals placed on the old mean calendars (within a day or two of modern dates, which use the astronomical calendar), Roman festivals on the Julian calendar, and the Egyptian, Armenian and Zoroastrian new years and feasts. Also Sizdah Bedar, Chaharshanbe Suri and Yalda for the Persian calendar, and the four great Tibetan düchen (Chotrul, Saga Dawa, Chökhor, Lhabab).
 
 The viewer marks holidays as dots on the wheel and in the month grid, lists them under the grid, and shows the day's holiday and the next one in the date card.
 
-**Weekday names.** Calendars with a seven-day week name its days in their own tradition, both romanized and in script: Hebrew, Islamic, Coptic, Ethiopic, Old Hindu (book), plus Latin planetary names for the Julian calendar and Armenian names (not in the book). The Egyptian and Zoroastrian calendars had no seven-day week, so they show none. **Vedic months:** `VEDIC_MONTHS` (Table 9.2, with Devanagari and the six ṛtus added) and `vedicOfSolarMonth` / `vedicOfLunarMonth`; the table's “Issa” is read as Iṣa.
+**Weekday names.** Calendars with a seven-day week name its days in their own tradition, both romanized and in script: Hebrew, Islamic, Coptic, Ethiopic, Old Hindu (book), Persian (p. 218) and Tibetan (§19.1), plus Latin planetary names for the Julian calendar and Armenian names (not in the book). The Egyptian and Zoroastrian calendars had no seven-day week, so they show none. **Vedic months:** `VEDIC_MONTHS` (Table 9.2, with Devanagari and the six ṛtus added) and `vedicOfSolarMonth` / `vedicOfLunarMonth`; the table's “Issa” is read as Iṣa.
 
 ### Seasons and the Egyptian date
 
@@ -226,15 +237,19 @@ It also compares against **astronomy-engine** (a dev dependency only) over 1900�
 - sunrise and sunset within 2 minutes, compared at sea level;
 - planets within 0.25°.
 
+The **Balinese Pawukon** (CC ch. 11) is not in the registry, since it counts no years. `baliPawukonFromFixed(date)` gives the day's position on all ten cycles (1 to 10 days long) of the 210-day cycle, and `pawukonNames` gives their names. Also included are `baliOnOrBefore`, `positionsInRange`, `kajengKeliwon`, `tumpek` (with `TUMPEKS`), `galungan`, `kuningan`, `WUKU` and `pawukonEvents`.
+
 Cycle calendars (`CYCLES`) label days but have no year count, so they offer `fromFixed` and `onOrBefore` only: `mayan-tzolkin`, `mayan-haab`, `aztec-tonalpohualli`, `aztec-xihuitl` (CC §10.2–10.3). Easter and the movable feasts are in `src/holidays/christian.js` (CC ch. 8).
 
 Calendars with their own day naming expose `dayLabel(date) → { main, sub, event }`: the Julian Roman countdown (“IV Non.”, “prid. Id.”, *Kalends*), and the Zoroastrian day names. The viewer's grid and wheel use it.
 
-Adapters with their own weekday names expose `weekdayNames` (Sunday first): Coptic, Ethiopic, Islamic, Hebrew. Days on these four calendars begin at sunset (`dayStart: 'sunset'`). A fixed date is the civil day containing that calendar day's noon (Figure 1.1).
+Adapters with their own weekday names expose `weekdayNames` (Sunday first): Coptic, Ethiopic, Islamic, Hebrew, Persian, Tibetan. Days on the first four begin at sunset (`dayStart: 'sunset'`), and Tibetan days at sunrise. A fixed date is the civil day containing that calendar day's noon (Figure 1.1).
 
 ## Source discrepancies
 
 **Chinese (ch. 17) against ICU.** From 1929 to 2100 the two agree except in ten short stretches (about 400 days in 63,000). Each sits beside a new moon or major solar term within 15 minutes of midnight in Beijing, where the two astronomical models fall on opposite sides of midnight. These include the much-discussed eighth month of 2057. We keep the book's result. Before 1929 the book uses Beijing local mean time and ICU uses U.T. + 8, so they differ more.
+
+**Persian (ch. 14) against ICU.** Every Nowruz from 1900 to 2090 agrees with ICU's `persian` calendar. In 2091 and 2092 the equinox falls within minutes of true noon in Tehran, and the two models put it on opposite sides of noon. We keep the book's astronomical rule.
 
 **Mesha saṃkrānti 2000 (p. 304).** The book gives R.D. 3042337758710946759352142472473 / 4166308986365952000000000, which is 13 April 2000 at 17:55:31; our value agrees to 0.06 s. The text then calls it “5:55:58 p.m.”, which does not match its own fraction.
 
