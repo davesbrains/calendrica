@@ -17,7 +17,7 @@ import { mod } from '../core/math.js';
 import { heliocentricPosition, nextSynodicEvent, closestApproach } from '../astronomy/planets.js';
 import { daysTT, ROTATION, sunFromPlanet, angleCrossing, localSolarTime, solarDayLength } from './bodies.js';
 import { galileanMoons } from './jupiter-moons.js';
-import { marsSolDate, momentFromMarsSolDate } from './mars.js';
+import { marsSolDate, momentFromMarsSolDate, marsSolarLongitude } from './mars.js';
 
 const D = Math.PI / 180;
 
@@ -457,3 +457,79 @@ export const URANUS_HISTORY = Object.freeze([
   { date: [1986, 1, 24], name: 'Voyager 2', note: 'the south pole faced the Sun' },
   { date: [2007, 12, 7], name: 'Equinox', note: 'the Sun crossed the equator; the north began 42 years of light' },
 ].map(Object.freeze));
+
+// ---------------------------------------------------------------------------
+// Mars: the air tide and the passing fronts (the Deep Brine's day and week)
+
+/**
+ * The daily air tide at a Mars site, schematic after the Viking and Curiosity
+ * (REMS) pressure records: a diurnal wave peaking near 05:00 local true solar
+ * time and a semidiurnal one peaking near 09:00 and 21:00, so the pressure
+ * swells most in the morning (to about 08:00), ebbs deepest in the afternoon
+ * (about 15:30), swells again to about 22:00 and ebbs a little before dawn. Returns the departure from the sol's
+ * mean as a fraction (about ±6%), stronger in the dusty season.
+ */
+export function marsAirTide(t, site = JEZERO) {
+  const lt = mod(localSolarTime('mars', t) + site.longitude / 15, 24);
+  const ls = marsSolarLongitude(t);
+  const dusty = ls >= 180 && ls < 330 ? 1.5 : 1;
+  return dusty * (0.04 * Math.cos(((lt - 5) * Math.PI) / 12) + 0.035 * Math.cos(((lt - 9) * Math.PI) / 6));
+}
+
+/** The four phases of the tide, by local true solar time: from each turn of the daily pressure to the next. */
+export const MARS_TIDE_PHASES = Object.freeze([
+  { name: 'Great Swell', from: 2.3, to: 8.2, note: 'the air rising to its morning height' },
+  { name: 'Long Ebb', from: 8.2, to: 15.4, note: 'the air falling through the day to its lowest, in the afternoon' },
+  { name: 'Lesser Swell', from: 15.4, to: 22.1, note: 'a smaller rise into the night' },
+  { name: 'Lesser Ebb', from: 22.1, to: 26.3, note: 'a small fall in the small hours' },
+].map(Object.freeze));
+
+/** The tide phase at a Mars site at moment t: { phase, index, localTime, departure }. */
+export function marsTidePhase(t, site = JEZERO) {
+  const lt = mod(localSolarTime('mars', t) + site.longitude / 15, 24);
+  const x = lt < MARS_TIDE_PHASES[0].from ? lt + 24 : lt;
+  const index = MARS_TIDE_PHASES.findIndex((p) => x >= p.from && x < p.to);
+  return { phase: MARS_TIDE_PHASES[index], index: index + 1, localTime: lt, departure: marsAirTide(t, site) };
+}
+
+/**
+ * The Deep Brine's weeks: the fronts, waves of passing weather felt as swells
+ * of pressure every few sols, as Viking Lander 2 recorded in northern autumn
+ * and winter (periods near 2–3, 4–5 and 6–7 sols), quiet in spring and summer
+ * and dropping away in the "solsticial pause" around Lₛ 270°. Real fronts
+ * cannot be predicted sol by sol, so this is a typical sequence: front
+ * lengths drawn, reproducibly for each Mars sol date, from regimes that last
+ * about a month. Returns the fronts over sols [msd0, msd1): each
+ * { start, sols } (Mars Sol Dates), or calm stretches { start, sols, calm: true }.
+ */
+export function marsFronts(msd0, msd1) {
+  const active = (msd) => {
+    const ls = marsSolarLongitude(momentFromMarsSolDate(msd + 0.5));
+    return (ls >= 190 && ls < 255) || (ls >= 290 && ls < 350);
+  };
+  const rand = (n) => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+  const REGIMES = [[2, 3], [4, 5], [6, 7]];
+  const out = [];
+  // Start from a fixed origin so the sequence is the same however the window is chosen.
+  let msd = Math.floor(msd0) - 40;
+  while (msd < msd1) {
+    if (!active(msd)) {
+      let end = msd;
+      while (end < msd1 + 1 && !active(end)) end += 1;
+      out.push({ start: msd, sols: end - msd, calm: true });
+      msd = end;
+      continue;
+    }
+    const [a, b] = REGIMES[Math.floor(rand(Math.floor(msd / 30)) * 3)];
+    const len = a + Math.floor(rand(msd) * (b - a + 1));
+    let n = 0;
+    while (n < len && active(msd + n)) n += 1;
+    // A front cut short at the season's edge to a sol or two joins the one before.
+    const prev = out[out.length - 1];
+    if (n < len && n < 2 && prev && !prev.calm) prev.sols += n;
+    else out.push({ start: msd, sols: n });
+    msd += n;
+  }
+  return out.filter((f) => f.start + f.sols > msd0 && f.start < msd1);
+}
+

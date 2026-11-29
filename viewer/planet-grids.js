@@ -888,37 +888,64 @@ function venusIndigenous(cal, d) {
 
 /** Mars: the Deep Brine live by the planet's breath — the air thickening and thinning — in stretches of the year, ten sols to a cell. */
 function marsIndigenous(cal, d) {
-  // The current breath, the Deep Brine's month, counted in ten-sols, six to a row (sixty sols).
-  const br = P.marsBreathOf(cal.lastRd + 0.5);
+  // The Deep Brine's month is the breath; their week the front, a swell of passing weather (2–7 sols), or in the
+  // calm half of the year a ten-sol; their day the sol, felt as the air tide's four phases.
+  const t = cal.lastRd + 0.5;
+  const br = P.marsBreathOf(t);
   const first = br.startSol;
   const last = br.startSol + br.sols;
-  const items = [];
-  for (let s0 = first, b = 1; s0 < last; s0 += 10, b += 1) {
-    const s1 = Math.min(last, s0 + 10) - 1;
-    const ls = P.marsSolarLongitude(P.momentFromMarsSolDate((s0 + s1 + 1) / 2));
-    const level = P.marsPressureSchematic(ls);
-    const rising = P.marsPressureSchematic(ls + 2) > level;
-    items.push({ b, s0, s1, ls, level, rising });
+  const tide = P.marsTidePhase(t);
+  const SOL_NAMES = ['Swell', 'Crest', 'Ebb']; // and Still, the last sol of a front
+  const weeks = [];
+  let fronts = 0;
+  let tens = 0;
+  for (const f of P.marsFronts(first, last)) {
+    const s0 = Math.max(first, f.start);
+    const s1 = Math.min(last, f.start + f.sols);
+    if (f.calm) {
+      for (let a = s0; a < s1; a += 10) { tens += 1; weeks.push({ calm: true, n: tens, start: a, sols: Math.min(10, s1 - a) }); }
+    } else { fronts += 1; weeks.push({ n: fronts, start: s0, sols: s1 - s0, full: f.sols, offset: s0 - f.start }); }
   }
-  const cells = items.map((it) => ({
-    label: it.b,
-    rd: firstNoon(P.momentFromMarsSolDate(it.s0)),
-    name: `ten-sol ${it.b}`,
-    sub: `${Math.round(it.level * 100)}%`,
-    current: d.msd >= it.s0 && d.msd <= it.s1,
-    title: `${br.breath.name}, ten-sol ${it.b} · sols ${it.s0 - first + 1}–${it.s1 - first + 1} of the breath · Lₛ ${it.ls.toFixed(0)}° · the air ${Math.round(it.level * 100)}% of the way from its thinnest to its fullest, ${it.rising ? 'rising' : 'falling'}`,
-    glyph: { type: 'pressure', level: it.level, rising: it.rising },
-  }));
-  const next = P.MARS_BREATHS[br.index % 4];
+  const rows = weeks.map((w) => {
+    const cells = [];
+    for (let k = 0; k < w.sols; k += 1) {
+      const msd = w.start + k;
+      const ls = P.marsSolarLongitude(P.momentFromMarsSolDate(msd + 0.5));
+      const level = P.marsPressureSchematic(ls);
+      // Through a front the air swells, crests, ebbs and stills; in the calm, every sol is a hush.
+      const x = (k + 0.5) / w.sols;
+      const kk = k + (w.offset ?? 0); // the sol of the whole front, when it began in the breath before
+      const name = w.calm ? (k === 9 ? 'Still' : `sol ${k + 1}`) : kk === w.full - 1 ? 'Still' : SOL_NAMES[Math.min(2, Math.floor((kk * 3) / Math.max(1, w.full - 1)))];
+      const current = msd === d.msd;
+      cells.push({
+        label: msd - first + 1,
+        rd: firstNoon(P.momentFromMarsSolDate(msd)),
+        name: current ? `${name} · ${tide.phase.name} tide` : name,
+        sub: w.calm && k < 9 ? null : name,
+        current,
+        title: `${br.breath.name}, sol ${msd - first + 1} of ${br.sols} · ${w.calm ? `calm, ten-sol ${w.n}, sol ${k + 1}${k === 9 ? ' (Still, the rest)' : ''}: the tides unbroken` : `front ${w.n}, sol ${k + 1} of ${w.sols}: ${name.toLowerCase()}`} · the season’s air ${Math.round(level * 100)}% full · four tides a sol: Great Swell, Long Ebb, Lesser Swell, Lesser Ebb${current ? ` (now ${tide.phase.name}: ${tide.phase.note})` : ''}`,
+        glyph: w.calm ? { type: 'pressure', level, rising: P.marsPressureSchematic(ls + 2) > level } : { type: 'pressure', level: Math.sin(Math.PI * x), rising: x < 0.5 },
+        rest: name === 'Still',
+      });
+    }
+    return {
+      label: w.calm ? `Calm ${w.n}` : `Front ${w.n} · ${w.sols}`,
+      name: w.calm ? `calm ten-sol ${w.n}` : `front ${w.n} of ${w.sols} sols`,
+      title: w.calm ? `Calm, ten-sol ${w.n}: no fronts pass; the Deep Brine count the unbroken tides in tens` : `Front ${w.n}: a swell of passing weather, ${w.sols} sols${w.full !== w.sols ? ` (of ${w.full}, running over the turn of the breath)` : ''}`,
+      cells,
+    };
+  });
+  const at = rows.findIndex((r) => r.cells.some((c) => c.current));
+  const from = Math.max(0, Math.min(at - 4, rows.length - 10));
   return {
     title: `${br.breath.name} · Year ${d.year}`,
     facePrefix: br.breath.name.replace(/^The /, ''),
-    subtitle: `Breath ${br.index} of 4 · ${br.sols} sols, from the ${br.breath.turn} to the ${next.turn}: ${br.breath.note}`,
-    key: 'Each cell ten sols, six to a row. Bar and number: the air, from its thinnest (0%) to its fullest (100%) in the year; ▲ rising, ▼ falling.',
-    rowHead: 'Sols',
-    columns: Array.from({ length: 6 }, (_, i) => ({ label: String(i + 1) })),
-    rows: chunk(cells, 6).map((cs, k) => ({ label: `${k * 60 + 1}–${Math.min(br.sols, (k + 1) * 60)}`, name: `sol ${br.sol} of ${br.sols}`, cells: cs })),
-    note: `The Deep Brine never see the sky; they live by the planet’s breath, the air thickening and thinning by about a quarter as carbon dioxide freezes onto each pole in its winter and returns in spring. The breath turns four times a year — the Lesser Fullness, the Deep Exhale, the Full Breath and the Lesser Exhale — and the stretches between are their months, the four breaths: the Long Exhale, the Great Inhale, the Great Exhale and the Lesser Inhale, of 154 to 191 sols. Twelve equal months would follow the orbit, which they cannot feel. The pressure is a schematic of the Viking record’s shape.`,
+    subtitle: `Breath ${br.index} of 4 · ${br.sols} sols: ${fronts ? `${fronts} fronts` : 'no fronts'}${tens ? `${fronts ? ', and ' : ''}${tens} calm ten-sols` : ''} · now the ${tide.phase.name} tide`,
+    key: 'Rows: fronts, the weeks of passing weather (2–7 sols), or calm ten-sols when no fronts pass. Through a front each sol is Swell, Crest, Ebb or Still (the rest day, shaded), its bar the front’s swell; in the calm, ten-sols ending in Still, the rest, each bar the season’s air (0–100%).',
+    rowHead: 'Week',
+    columns: Array.from({ length: 10 }, (_, i) => ({ label: String(i + 1) })),
+    rows: rows.slice(from, from + 10),
+    note: `The Deep Brine never see the sky; they feel the air through the rock. Their day is the sol as the air tide: the pressure swells in the morning (the Great Swell), falls through the day to its lowest in the afternoon (the Long Ebb), swells a little into the night (the Lesser Swell) and ebbs before dawn (the Lesser Ebb), pumping air in and out of the ground. Their week is the front: in northern autumn and winter weather systems roll past every few sols, as Viking Lander 2 recorded (periods near 2–3, 4–5 and 6–7 sols), each felt as a swell; Still, its last sol, is a rest. Around the northern winter solstice and through spring and summer the fronts stop, and they count the calm in ten-sols, the tenth, Still, a rest. Their months are the four breaths of the year. The tides and the year’s breath are schematics of the Viking and Curiosity records; real fronts cannot be foretold sol by sol, so the fronts here are a typical sequence for the season.`,
   };
 }
 

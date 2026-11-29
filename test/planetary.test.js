@@ -348,3 +348,27 @@ describe('the Deep Brine breaths', () => {
     expect([...seen.values()].reduce((a, b) => a + b, 0)).toBeCloseTo(668.6, -1);
   });
 });
+
+describe('the Deep Brine day and week', () => {
+  test('the air tide turns four times a sol: morning swell, afternoon ebb, night swell, dawn ebb', () => {
+    const t0 = P.momentFromMarsSolDate(52000);
+    const v = Array.from({ length: 481 }, (_, i) => { const t = t0 + (i * 1.0274912517) / 480; return [P.marsTidePhase(t).localTime, P.marsAirTide(t)]; });
+    const turns = [];
+    for (let i = 1; i < 480; i += 1) if ((v[i][1] - v[i - 1][1]) * (v[i + 1][1] - v[i][1]) < 0) turns.push(v[i][0]);
+    expect(turns).toHaveLength(4);
+    const max = v.reduce((a, b) => (b[1] > a[1] ? b : a));
+    const min = v.reduce((a, b) => (b[1] < a[1] ? b : a));
+    expect(max[0]).toBeGreaterThan(7); expect(max[0]).toBeLessThan(9.5);
+    expect(min[0]).toBeGreaterThan(14); expect(min[0]).toBeLessThan(17);
+    expect(P.marsTidePhase(t0).phase.name).toMatch(/Swell|Ebb/);
+  });
+
+  test('fronts of 2 to 9 sols in northern autumn and winter, calm otherwise, covering every sol', () => {
+    const f = P.marsFronts(52000, 52700);
+    for (let i = 1; i < f.length; i += 1) expect(f[i].start).toBe(f[i - 1].start + f[i - 1].sols);
+    for (const x of f.filter((y) => !y.calm)) { expect(x.sols).toBeGreaterThanOrEqual(2); expect(x.sols).toBeLessThanOrEqual(9); }
+    const ls = (msd) => P.marsSolarLongitude(P.momentFromMarsSolDate(msd + 0.5));
+    for (const x of f.filter((y) => !y.calm)) expect(ls(x.start)).toBeGreaterThanOrEqual(189);
+    expect(f.filter((y) => !y.calm).length).toBeGreaterThan(30);
+  });
+});
