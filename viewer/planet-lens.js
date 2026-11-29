@@ -170,7 +170,7 @@ Object.assign(NAMES, {
     },
     indigenous: {
       people: 'the Fallen',
-      marks: months(['QUIET', 'VENTS', 'QUIET', 'GEYSERS']), year: n('DESCENT'), triton: n('THE TIDE'),
+      marks: months(['QUIET', 'VENTS', 'QUIET', 'GEYSERS']), year: n('DESCENT'), triton: n('TRITON DAYS'),
       holidays: { geyser: 'Geyser Season: the summer sun reaches the southern cap and the plumes erupt' },
     },
   },
@@ -184,7 +184,8 @@ Object.assign(NAMES, {
  */
 export const WEEKS = {
   mercury: {
-    settlers: { unit: 'March', days: ['Rise', 'Shoulder', 'Step', 'Stride', 'Haul', 'Ease', 'Rest', 'Camp'], dayWord: 'stride' },
+    // The Dawnwalkers name each day by the pace the terminator sets (km/h over the equator); Standstill and Backstep are halt days.
+    settlers: { unit: 'March', paces: [[5.5, 'Hurry'], [4.5, 'Press'], [2.5, 'Cruise'], [1, 'Ease'], [0, 'Standstill'], [-Infinity, 'Backstep']], dayWord: 'stride' },
     indigenous: { unit: 'Beat', days: ['Still', 'Stir', 'Seep', 'Warm', 'Glow', 'Hold', 'Ebb', 'Sink'], dayWord: 'pulse-day' },
   },
   venus: {

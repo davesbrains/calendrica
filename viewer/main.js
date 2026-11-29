@@ -775,9 +775,11 @@ function renderPlanetGrid(cal, d) {
       const cell = row.cells[i];
       if (!cell) return;
       const btn = td.append('button').attr('type', 'button').attr('aria-current', cell.current ? 'date' : null).attr('title', cell.title)
+        .classed('rest', Boolean(cell.rest)).classed('half-rest', Boolean(cell.half))
         .on('click', () => setState({ rd: cell.rd }));
       btn.append('span').attr('class', 'mars-sol-num').text(cell.label);
       if (cell.glyph) drawGridGlyph(btn, cell.glyph);
+      if (cell.sub) btn.append('span').attr('class', 'cell-pace').text(cell.sub);
     });
   }
   grid.append('p').attr('class', 'mars-grid-note').text(g.note);
@@ -801,6 +803,20 @@ function drawGridGlyph(btn, glyph) {
     svg.append('rect').attr('class', 'gg-track').attr('x', -12).attr('y', -8).attr('width', 17).attr('height', 7).attr('rx', 2);
     svg.append('rect').attr('class', 'gg-level').attr('x', -12).attr('y', -8).attr('width', Math.max(1.5, 17 * f)).attr('height', 7).attr('rx', 2);
     svg.append('path').attr('class', 'gg-dot').attr('d', glyph.rising ? 'M7.5,-1 L12.5,-1 L10,-8 Z' : 'M7.5,-8 L12.5,-8 L10,-1 Z');
+  } else if (glyph.type === 'visitor') {
+    // Earth in the Veil's sky: larger as it nears.
+    svg.append('circle').attr('class', 'gg-dot').attr('cx', 0).attr('cy', -4).attr('r', 1.2 + 4 * glyph.size);
+  } else if (glyph.type === 'pace') {
+    // The terminator's speed: a bar to the right (west) up to 6 km/h, or to the left when it backs east.
+    svg.append('line').attr('class', 'dg-horizon').attr('x1', -11).attr('x2', 11).attr('y1', -1).attr('y2', -1);
+    svg.append('line').attr('class', 'dg-horizon').attr('x1', -4).attr('x2', -4).attr('y1', -8).attr('y2', 0);
+    const w = (Math.max(-1, Math.min(6, glyph.speed)) / 6) * 14;
+    svg.append('rect').attr('class', `gg-pace${glyph.speed < 0 ? ' back' : ''}`).attr('x', w >= 0 ? -4 : -4 + w).attr('y', -7).attr('width', Math.max(0.8, Math.abs(w))).attr('height', 5).attr('rx', 1.5);
+  } else if (glyph.type === 'meeting') {
+    svg.append('path').attr('class', 'gg-mark').attr('d', 'M0,-9 L4,-4.5 L0,0 L-4,-4.5 Z');
+  } else if (glyph.type === 'haze') {
+    // Titan's light under the haze, from the pale Glimmer to the dark Murk.
+    svg.append('rect').attr('class', `gg-haze q${glyph.q}`).attr('x', -9).attr('y', -7).attr('width', 18).attr('height', 6).attr('rx', 2);
   } else if (glyph.type === 'tide') {
     // A wave whose height is the tide.
     const amp = 1 + 4 * glyph.level;

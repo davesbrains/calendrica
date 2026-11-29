@@ -199,3 +199,36 @@ describe('the Deimos week (Mars)', () => {
     expect(160 / rises).toBeLessThan(5.8);
   });
 });
+
+describe('Mercury’s terminator pace', () => {
+  test('averages the mean rate, about 6 km/h at its fastest, and backs up near perihelion', () => {
+    const t0 = fixedFromGregorian({ year: 2026, month: 11, day: 27 }) + 0.5;
+    const v = Array.from({ length: 176 }, (_, k) => P.mercuryTerminatorSpeedAt(t0 + k));
+    const mean = v.reduce((a, b) => a + b) / v.length;
+    expect(mean).toBeCloseTo(P.MERCURY_TERMINATOR_SPEED, 1);
+    expect(Math.max(...v)).toBeGreaterThan(5.8);
+    expect(Math.max(...v)).toBeLessThan(6.2);
+    expect(Math.min(...v)).toBeLessThan(0);
+    // The slowest days fall near perihelion, the fastest near aphelion.
+    const slow = t0 + v.indexOf(Math.min(...v));
+    const fast = t0 + v.indexOf(Math.max(...v));
+    expect(P.sunFromPlanet('mercury', slow).distance).toBeLessThan(0.32);
+    expect(P.sunFromPlanet('mercury', fast).distance).toBeGreaterThan(0.45);
+  });
+});
+
+describe('Triton’s seasons', () => {
+  test('the Sun about 45° south at the Voyager 2 encounter (25 August 1989)', () => {
+    expect(P.tritonSubsolarLatitude(fixedFromGregorian({ year: 1989, month: 8, day: 25 }) + 0.17)).toBeCloseTo(-45.4, 0);
+  });
+  test('southern summer deepest around 2000, about 50°; the Sun crossing the equator in the 2040s', () => {
+    const lat = (y) => P.tritonSubsolarLatitude(fixedFromGregorian({ year: y, month: 7, day: 1 }));
+    const years = Array.from({ length: 41 }, (_, i) => 1980 + i);
+    const deepest = years.reduce((a, b) => (lat(b) < lat(a) ? b : a));
+    expect(deepest).toBeGreaterThanOrEqual(1995);
+    expect(deepest).toBeLessThanOrEqual(2005);
+    expect(lat(deepest)).toBeLessThan(-48);
+    expect(lat(2040)).toBeLessThan(0);
+    expect(lat(2050)).toBeGreaterThan(0);
+  });
+});

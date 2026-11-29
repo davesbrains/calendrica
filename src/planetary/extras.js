@@ -287,6 +287,60 @@ export function mercurySurfaceTemperature(t, lon = 0) {
   return mercuryNightTemperature(lo);
 }
 
+/**
+ * The terminator's ground speed over Mercury's equator at moment t, in km/h,
+ * westward positive: the Sun's apparent motion in Mercury's sky (from local
+ * solar time, over half a day either side) carried to the surface. It
+ * averages about 3.6 km/h but is not steady: near aphelion, where Mercury's
+ * orbital motion is slowest, the Sun crosses the sky fastest (about 6 km/h);
+ * near perihelion the orbital motion briefly outruns the spin, and the Sun
+ * stops and backs up (slightly negative).
+ */
+export function mercuryTerminatorSpeedAt(t) {
+  const half = 0.5;
+  const a = localSolarTime('mercury', t - half) * 15;
+  const b = localSolarTime('mercury', t + half) * 15;
+  const degPerDay = (mod(b - a + 180, 360) - 180) / (2 * half);
+  return (degPerDay * (2 * Math.PI * 2439.7)) / 360 / 24;
+}
+
+/**
+ * Triton's north pole (right ascension and declination, degrees, ICRF) at
+ * moment t, from the IAU 2015 rotation model as given in NAIF's pck00011.tpc
+ * (BODY801_POLE_RA/DEC with BODY801_NUT_PREC_RA/DEC): a constant pole plus
+ * terms in the angle N₇ = 177.85° + 52.316°·T and its multiples (T in Julian
+ * centuries from J2000). N₇ turns once in about 688 years: the precession of
+ * Triton's tilted, backward orbit about Neptune's pole.
+ */
+export function tritonPole(t) {
+  const T = daysTT(t) / 36525;
+  const n7 = (177.85 + 52.316 * T) * D;
+  const raTerms = [-32.35, -6.28, -2.08, -0.74, -0.28, -0.11, -0.07, -0.02, -0.01];
+  const decTerms = [22.55, 2.10, 0.55, 0.16, 0.05, 0.02, 0.01];
+  let ra = 299.36;
+  let dec = 41.17;
+  raTerms.forEach((c, i) => { ra += c * Math.sin((i + 1) * n7); });
+  decTerms.forEach((c, i) => { dec += c * Math.cos((i + 1) * n7); });
+  return { ra: mod(ra, 360), dec };
+}
+
+/**
+ * Latitude of the subsolar point on Triton at moment t (degrees; positive
+ * north of Triton's equator, by its IAU north pole). Triton's seasons follow
+ * from Neptune's 165-year orbit and the 688-year precession of Triton's orbit
+ * together, reaching about 50° either way: Voyager 2 found the Sun about 45°
+ * south in 1989, near the deepest southern summer of the century.
+ */
+export function tritonSubsolarLatitude(t) {
+  const { ra, dec } = tritonPole(t);
+  const eps = 23.4392911 * D;
+  const [x, y, z] = [Math.cos(dec * D) * Math.cos(ra * D), Math.cos(dec * D) * Math.sin(ra * D), Math.sin(dec * D)];
+  const pole = [x, y * Math.cos(eps) + z * Math.sin(eps), -y * Math.sin(eps) + z * Math.cos(eps)]; // to the J2000 ecliptic
+  const n = heliocentricPosition('neptune', t);
+  const r = Math.hypot(n.x, n.y, n.z);
+  return Math.asin(-(pole[0] * n.x + pole[1] * n.y + pole[2] * n.z) / r) / D;
+}
+
 /** Speed (km/h) of the terminator over Mercury's equator: walkable. */
 export const MERCURY_TERMINATOR_SPEED = (2 * Math.PI * 2439.7) / (solarDayLength('mercury') * 24);
 

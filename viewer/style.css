@@ -1139,3 +1139,13 @@ button[aria-current="date"] .gg-mark { fill: var(--accent-ink); }
 .gg-wave { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 .planet-grid thead th { overflow-wrap: anywhere; }
 .planet-grid.cols-8 thead th, .planet-grid.cols-7 thead th { font-size: 0.64rem; }
+.planet-grid button.rest { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.planet-grid button.half-rest { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.planet-grid button.rest[aria-current="date"], .planet-grid button.half-rest[aria-current="date"] { background: var(--accent); }
+.gg-haze { stroke: none; }
+.gg-haze.q0 { fill: #c9d4e2; } .gg-haze.q1 { fill: #8fa6c4; } .gg-haze.q2 { fill: #4f6a92; } .gg-haze.q3 { fill: #1d2b44; }
+.gg-pace { fill: currentColor; fill-opacity: 0.8; }
+.gg-pace.back { fill: var(--accent); fill-opacity: 1; }
+button[aria-current="date"] .gg-pace.back { fill: var(--accent-ink); }
+.planet-grid .cell-pace { font-size: 0.56rem; line-height: 1; color: var(--muted); letter-spacing: -0.01em; }
+.planet-grid button[aria-current="date"] .cell-pace { color: var(--accent-ink); }

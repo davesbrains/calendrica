@@ -349,7 +349,7 @@ The Triton colony is the most remote settlement, and a single Neptune year outla
 - Voyager 2 saw nitrogen geysers there in 1989.
 - Triton is spiralling slowly inward (GB's "tidally decaying satellite").
 
-The Fallen live in Triton's buried ocean. Their myth of origin is true: their world was captured from the outer dark long ago and now orbits backwards. Their clock is Triton's 5.88-day backwards orbit, felt as tide. Their long count is the **geyser seasons**. And they know, through the slow increase of the tide over their history, that they are **falling**. Their story ends in the ring.
+The Fallen live in Triton's buried ocean. Their myth of origin is true: their world was captured from the outer dark long ago and now orbits backwards. Triton's orbit is almost perfectly round, so Neptune's pull on it hardly changes: they feel no short tide. They keep time by Triton's long **seasons**, the Sun's slow swing between its poles (from Neptune's 165-year orbit and the 688-year precession of Triton's tilted orbit), which wakes the southern **geysers**. And they know, through the slow tightening of their orbit over the ages, that they are **falling**. Their story ends in the ring.
 
 *How they see humans:* newcomers to the end of the world, who came to watch a story that has only one ending. The Fallen find this either very rude or very kind, and have not decided which.
 

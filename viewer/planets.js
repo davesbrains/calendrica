@@ -83,7 +83,9 @@ function lensLabel(svg, cal, name, sci, opts, { ring = false } = {}) {
 function weekLine(svg, cal, d, rd, tip, S, x, y) {
   const w = faceWeek(cal, d, rd);
   if (!w) return false;
-  scriptText(svg, w.text, { ...S, h: 11, x, y, en: w.en });
+  // Script lettering is wide: there the face shows the week and day only (the card and the hover give the month too).
+  if (cal.script === 'latin') scriptText(svg, w.text, { ...S, h: 11, x, y, en: w.en });
+  else scriptText(svg, w.short, { ...S, h: 9, x, y, en: w.shortEn });
   svg.append('rect').attr('class', 'hover-target').attr('x', x - 130).attr('y', y - 4).attr('width', 260).attr('height', cal.script === 'latin' ? 22 : 34)
     .on('mousemove', (e) => tip(e, w.tip)).on('mouseleave', () => tip(null));
   return true;
@@ -639,8 +641,9 @@ function drawMars(svg, d, cal, tip, rd, extra) {
     const active = P.marsClimateAt(d.ls);
     if (active.length) scriptText(svg, active[0].name.toUpperCase(), { ...S, h: 11, x: 0, y: 78 });
   }
-  if (story) {
-    // The five-sol week: the settlers' Deimos week, or the Deep Brine's hand; which week of the month, which sol of it, and a five-slot strip.
+  if (lens === 'indigenous') weekLine(svg, cal, d, rd, tip, S, 0, scriptStory ? 70 : 96);
+  if (lens === 'settlers') {
+    // The five-sol Deimos week: which week of the month, which sol of it, and a five-slot strip.
     const dw = P.deimosWeekOf(d.sol);
     const brine = lens === 'indigenous';
     const days = brine ? N.deepDays : N.deimosDays;

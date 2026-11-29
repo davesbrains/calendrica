@@ -242,7 +242,7 @@ const STORIES = {
       name: 'The Fallen',
       where: 'Triton’s buried ocean',
       basis: 'Triton may hold an ocean warmed by the tides of its capture; Voyager 2 saw nitrogen geysers in 1989; and Triton is spiralling slowly inward.',
-      story: 'Their origin myth is true: their world was captured from the outer dark and orbits backwards. Their clock is the backwards orbit, felt as tide; their long count, the geyser seasons. Through the slow strengthening of the tide over their history, they know they are falling. Their story ends in the ring.',
+      story: 'Their origin myth is true: their world was captured from the outer dark and orbits backwards. Triton’s orbit is nearly round, so they feel no short tide; they keep time by Triton’s long seasons, the Sun’s slow swing between its poles that wakes the southern geysers. Through the slow tightening of their orbit over the ages, they know they are falling. Their story ends in the ring.',
       humans: 'Newcomers to the end of the world, who came to watch a story with only one ending. The Fallen find this either very rude or very kind, and have not decided which.',
     },
     meet: 'The Archivists’ vow, “until the ring”, is the Fallen’s phrase, taken up when the Archivists learned the Fallen had been keeping a record far longer than humans have existed. The backward-counting week is borrowed too.',

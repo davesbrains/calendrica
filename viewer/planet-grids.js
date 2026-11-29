@@ -7,7 +7,7 @@
 // subtitle, key, column heads, rows of cells, note) that main.js draws, and
 // faceWeek() gives the same reckoning for the face's centre.
 
-import { planetary as P, gregorianFromFixed, fixedFromGregorian } from '../src/index.js';
+import { planetary as P, astronomy as A, gregorianFromFixed, fixedFromGregorian } from '../src/index.js';
 import { getLens, lensNames, WEEKS } from './planet-lens.js';
 
 const firstNoon = (moment) => Math.ceil(moment - 0.5); // the Earth date whose noon (U.T.) is the first at or after moment
@@ -22,6 +22,8 @@ const heatLevel = (temp) => Math.max(0, Math.min(1, (temp + 180) / 610));
 
 function mercury(cal, d) {
   const lens = getLens();
+  if (lens === 'settlers') return mercurySettlers(cal, d);
+  if (lens === 'indigenous') return mercuryIndigenous(cal, d);
   const N = lensNames('mercury', lens);
   const half = P.solarDayLength('mercury') / 2;
   const W = WEEKS.mercury[lens];
@@ -62,7 +64,61 @@ function mercury(cal, d) {
     rows: chunk(days, 8).map((cells, i) => ({ label: `${W.unit} ${i + 1}`, cells })),
     note: brine
       ? 'The Underfrost never see the sun. Their year is the heat pulse soaking down through the rock, and they count it in beats of eight: Still, Stir, Seep, Warm, Glow, Hold, Ebb, Sink. The pulse arrives weeks late and blurred, so their Glow can fall in the surface’s night.'
-      : 'The Dawnwalkers’ rail habitats creep west at walking pace to stay in the twilight; an Earth day is a stride, and eight strides a march — Rise, Shoulder, Step, Stride, Haul, Ease, Rest, Camp. Eleven marches make an orbit, a Burn; two Burns make a Walk round the world.',
+      : '',
+  };
+}
+
+/**
+ * Mercury (the Dawnwalkers): each day named by the pace the terminator sets.
+ * The rail habitats keep to the twilight, so their speed is the terminator's:
+ * about 6 km/h near aphelion, where the Sun crosses Mercury's sky fastest,
+ * falling to a standstill near perihelion, where the orbital motion outruns
+ * the spin and the Sun stops and backs up. The halt days are their rest and
+ * festival. Rows are eight-day marches, for reading.
+ */
+function mercurySettlers(cal, d) {
+  const N = lensNames('mercury', 'settlers');
+  const W = WEEKS.mercury.settlers;
+  const half = P.solarDayLength('mercury') / 2;
+  const paceOf = (v) => W.paces.find(([min]) => v >= min)[1];
+  // Every day of this Burn with its pace; Standstill and Backstep together make the Halt.
+  const days = [];
+  for (let k = 1; k <= Math.ceil(half); k += 1) {
+    const rd = firstNoon(d.ringStart + k - 1);
+    if (rd + 0.5 >= d.ringStart + half) break;
+    const v = P.mercuryTerminatorSpeedAt(rd + 0.5);
+    const pace = paceOf(v);
+    days.push({ k, rd, v, pace, leg: pace === 'Standstill' || pace === 'Backstep' ? 'Halt' : pace });
+  }
+  // Legs: runs of days at one pace. They are the Dawnwalkers' weeks, as uneven as the orbit.
+  const legs = [];
+  for (const day of days) {
+    if (!legs.length || legs[legs.length - 1].leg !== day.leg) legs.push({ leg: day.leg, days: [] });
+    legs[legs.length - 1].days.push(day);
+  }
+  const rows = [];
+  for (const leg of legs) {
+    const n = leg.days.length;
+    const cells = leg.days.map((day, i) => ({
+      label: i + 1,
+      rd: day.rd,
+      name: `day ${i + 1} of ${n}`,
+      sub: leg.leg === 'Halt' ? day.pace : `${day.v.toFixed(1)}`,
+      current: day.k === d.day,
+      title: `${leg.leg}, day ${i + 1} of ${n} · ${fmtDay(day.rd)} · the terminator ${day.v >= 0 ? `moving west at ${day.v.toFixed(1)} km/h` : `backing east at ${(-day.v).toFixed(1)} km/h`}${leg.leg === 'Halt' ? ` (${day.pace}) · the habitats halt` : ''}`,
+      glyph: { type: 'pace', speed: day.v },
+      rest: leg.leg === 'Halt',
+    }));
+    chunk(cells, 8).forEach((cs, j) => rows.push({ label: j === 0 ? `${leg.leg} · ${n}` : '', name: leg.leg, title: `${leg.leg}: ${n} days`, cells: cs }));
+  }
+  return {
+    title: `${N.rings[d.ring - 1].en} · ${N.cycle.en} ${d.cycle}`,
+    subtitle: 'Legs of the march, each as long as the terminator holds its pace',
+    key: 'Each row a leg, named for its pace, with its length in days. Bar and number: the terminator’s speed that day, km/h west (left when it backs east). Shaded: the Halt.',
+    rowHead: 'Leg',
+    columns: Array.from({ length: 8 }, (_, i) => ({ label: String(i + 1), title: `Day ${i + 1} of the leg (long legs wrap onto further rows)` })),
+    rows,
+    note: `The rail habitats keep to the twilight, so the Dawnwalkers travel at the terminator’s pace, and it changes over the orbit. Their weeks are legs as long as a pace holds: Hurry (5.5 km/h and up) near aphelion, where the Sun crosses Mercury’s sky fastest; Press, Cruise and Ease either side; and near perihelion the Halt, when Mercury’s orbital motion catches its spin and the Sun stands still or slips back east (Standstill, Backstep). The Halt is their rest and their festival, Hot Noon. This Burn: ${legs.map((l) => `${l.leg} ${l.days.length}`).join(', ')} days.`,
   };
 }
 
@@ -71,6 +127,8 @@ function mercury(cal, d) {
 
 function venus(cal, d) {
   const lens = getLens();
+  if (lens === 'settlers') return venusSettlers(cal, d);
+  if (lens === 'indigenous') return venusIndigenous(cal, d);
   const W = WEEKS.venus[lens];
   const span = d.yearEnd - d.yearStart;
   const count = Math.round(span / d.habitat);
@@ -122,6 +180,7 @@ function venus(cal, d) {
 
 function mars(cal, d) {
   const lens = getLens();
+  if (lens === 'indigenous') return marsIndigenous(cal, d);
   const brine = lens === 'indigenous';
   const W = WEEKS.mars[lens];
   const settlers = lensNames('mars', 'settlers');
@@ -144,6 +203,7 @@ function mars(cal, d) {
         current: sol === d.sol,
         title: `Sol ${sol}${W ? ` (${W.days[k]})` : ''} · Deimos at midnight over Jezero: ${a.aspect === 'down' ? 'below the horizon' : `${a.altitude.toFixed(0)}° up, ${a.aspect}`}`,
         glyph: { type: 'deimos', altitude: a.altitude, climbing: a.climbing, down: a.aspect === 'down' },
+        rest: lens === 'settlers' && k === 4, // Watchsol: the Gatekeepers' rest day
       });
     }
   }
@@ -175,6 +235,7 @@ const GANYMEDE = 7.15455296;
 const EUROPA = 3.551181041;
 function jupiter(cal, d) {
   const lens = getLens();
+  if (lens === 'settlers') return jupiterSettlers(cal, d);
   const W = WEEKS.jupiter[lens];
   const week = Math.floor((cal.lastRd + 0.5 - d.yearStart) / GANYMEDE) + 1;
   const rows = [];
@@ -225,6 +286,7 @@ function jupiter(cal, d) {
 const TITAN = 15.945421;
 function saturn(cal, d) {
   const lens = getLens();
+  if (lens === 'settlers') return saturnSettlers(cal, d);
   const W = WEEKS.saturn[lens];
   if (lens === 'indigenous') {
     // The Slow Ones: a Saturn season is a season; an Earth year is a moment of it.
@@ -242,16 +304,21 @@ function saturn(cal, d) {
       const row = rows[q];
       if (row.cells.length >= W.days.length) continue;
       const rd = fixedFromGregorian({ year: y, month: sel.month, day: Math.min(sel.day, 28) });
-      row.cells.push({ label: y, rd, current: y === sel.year, title: `${y} (${W.days[row.cells.length]}) · the rain over the ${sun.declination >= 0 ? 'northern' : 'southern'} lakes; the Sun ${Math.abs(sun.declination).toFixed(0)}° ${sun.declination >= 0 ? 'north' : 'south'}`, glyph: { type: 'dec', dec: sun.declination, max: 27 } });
+      // The moment of the Rain, from where the Sun stands and which way it moves: the rain follows it between the poles.
+      const near = (yy) => Math.abs(P.sunFromPlanet('saturn', fixedFromGregorian({ year: yy, month: 7, day: 1 })).declination);
+      const a = Math.abs(sun.declination);
+      const trend = near(y + 1) - near(y - 1);
+      const moment = a >= 22 && Math.abs(trend) < 2 ? 'Brimming' : trend >= 0 ? (a < 6 ? 'Gathering' : a < 16 ? 'Falling' : 'Pooling') : (a >= 16 ? 'Settling' : a >= 6 ? 'Drying' : 'Waiting');
+      row.cells.push({ label: y, rd, name: moment, sub: moment, current: y === sel.year, title: `${y}: ${moment} · the rain over the ${sun.declination >= 0 ? 'northern' : 'southern'} lakes; the Sun ${a.toFixed(0)}° ${sun.declination >= 0 ? 'north' : 'south'}, ${trend >= 0 ? 'climbing' : 'sinking'}`, glyph: { type: 'dec', dec: sun.declination, max: 27 } });
     }
     return {
       title: `Saturn Year ${d.year} · Rains ${(d.year - 1) * 4 + 1}–${(d.year - 1) * 4 + 4}`,
       subtitle: 'A Saturn year as the Slow Ones live it: four Rains, an Earth year a moment of each',
-      key: 'Bar: where the rain falls — up for the northern lakes, down for the southern — as the Sun moves between the poles.',
+      key: 'Bar: where the rain falls — up for the northern lakes, down for the southern. Each year is named for the moment of its Rain, from where the Sun stands and which way it is moving.',
       rowHead: 'Rain',
-      columns: named(W.days),
+      columns: Array.from({ length: 8 }, (_, i) => ({ label: String(i + 1) })),
       rows,
-      note: 'The Slow Ones’ bodies run so slowly that a 7.4-year Saturn season feels like a season. Each Earth year is a moment of a Rain — Gathering, Falling, Pooling, Brimming, Settling, Drying, Waiting, and sometimes Lingering — as the methane rain crosses from pole to pole.',
+      note: 'The Slow Ones’ bodies run so slowly that a 7.4-year Saturn season feels like a season. Each Earth year is a moment of a Rain, named by where the Sun stands and which way it moves: Gathering as it leaves the equator, Falling, Pooling, Brimming at the solstice, then Settling, Drying, Waiting as it returns.',
     };
   }
   const rows = [];
@@ -286,6 +353,8 @@ function saturn(cal, d) {
 
 function uranus(cal, d) {
   const lens = getLens();
+  if (lens === 'settlers') return uranusSettlers(cal, d);
+  if (lens === 'indigenous') return uranusIndigenous(cal, d);
   const N = lensNames('uranus', lens);
   const W = WEEKS.uranus[lens];
   const g0 = gregorianFromFixed(Math.floor(d.panelStart)).year;
@@ -330,6 +399,8 @@ function uranus(cal, d) {
 const TRITON = 5.876854;
 function neptune(cal, d) {
   const lens = getLens();
+  if (lens === 'settlers') return neptuneSettlers(cal, d);
+  if (lens === 'indigenous') return neptuneIndigenous(cal, d);
   const W = WEEKS.neptune[lens];
   const backward = Boolean(W);
   const rows = [];
@@ -361,13 +432,367 @@ function neptune(cal, d) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// The settlers' working calendars. People keep a day of about 24 hours (their
+// bodies need it; Mars's sol is close enough to use as it is), take the week
+// and the month from something they can see where they live, and absorb the
+// remainder as the Hindu lunar calendars do: a week that does not divide into
+// whole days now and then has one day fewer (or more), and the cell for the
+// skipped day stays empty. Rest days are shaded.
+
+/** Earth days (sleeps) whose noon falls in [start, start + length), placed in n columns by how far through the span they fall. */
+function sleepsIn(start, length, n, label) {
+  const cells = Array(n).fill(null);
+  for (let rd = firstNoon(start); rd + 0.5 < start + length; rd += 1) {
+    const col = Math.min(n - 1, Math.floor(((rd + 0.5 - start) / length) * n));
+    if (!cells[col]) cells[col] = { ...label(rd, col), rd };
+  }
+  return cells;
+}
+
+/** Venus: drift-days of about four sleeps (two in light, two in dark), six to a tack. */
+function venusSettlers(cal, d) {
+  const W = WEEKS.venus.settlers;
+  const tack = Math.floor((d.cycle - 1) / 6) + 1;
+  const cols = ['First light', 'Second light', 'First dark', 'Rest dark'];
+  const rows = [];
+  for (let k = 0; k < 6; k += 1) {
+    const c = (tack - 1) * 6 + k + 1;
+    const start = d.yearStart + (c - 1) * d.habitat;
+    if (start >= d.yearEnd) break;
+    const ground = P.localSolarTime('venus', start + d.habitat / 2);
+    const lit = ground >= 6 && ground < 18;
+    const cells = sleepsIn(start, d.habitat, 4, (rd, col) => ({
+      label: col + 1,
+      title: `${W.days[k]}, ${cols[col].toLowerCase()} sleep · ${fmtDay(rd)} · ${col < 2 ? 'the station in sunlight' : 'the station in the dark'}; the ground below ${lit ? 'in daylight' : 'in night, glowing dull red'}`,
+      glyph: { type: 'ground', lit: col < 2 },
+      rest: col === 3,
+    }));
+    rows.push({ label: W.days[k], title: `Drift day ${c}: one trip round Venus on the 4-day winds`, cells });
+  }
+  return {
+    title: `Tack ${tack} · Year ${d.year}`,
+    facePrefix: `Tack ${tack}`,
+    subtitle: 'A month of six drift-days; each drift-day a week of about four sleeps',
+    key: 'Disc: the station in sunlight (full) or dark (hollow). Shaded: the rest sleep. An empty cell is a sleep the drift-day was too short to hold.',
+    rowHead: 'Drift day',
+    columns: cols.map((c) => ({ label: c, name: c })),
+    rows,
+    note: 'A drift-day lasts about 94 hours: the station rides the 4-day winds once round the planet, about two sleeps in sunlight and two in the dark. The Cloudborne work three sleeps and rest the fourth; because a drift-day is two hours short of four full days, about every twelfth drift-day holds only three sleeps. Six drift-days make a tack, their month of about 23½ days.',
+  };
+}
+
+/** Jupiter (Callisto): Ganymede weeks, seven to a great month of three Callisto days. */
+const CALLISTO = 16.6890184;
+function jupiterSettlers(cal, d) {
+  const W = WEEKS.jupiter.settlers;
+  const week = Math.floor((cal.lastRd + 0.5 - d.yearStart) / GANYMEDE) + 1;
+  const great = Math.floor((week - 1) / 7) + 1;
+  const rows = [];
+  for (let w = (great - 1) * 7 + 1; w <= great * 7; w += 1) {
+    const start = d.yearStart + (w - 1) * GANYMEDE;
+    const cells = [];
+    for (let rd = firstNoon(start); rd + 0.5 < start + GANYMEDE; rd += 1) {
+      const k = cells.length;
+      // Callisto's day at the Jupiter-facing hemisphere: noon when Callisto is behind Jupiter (θ near 0), midnight when it is between Jupiter and the Sun.
+      // θ is measured from the Earth direction, within about 11° of the Sun's as seen from Jupiter: close enough for day and night.
+      const cal4 = P.galileanMoons(rd + 0.5).moons.find((m) => m.id === 'callisto');
+      const lit = Math.cos((cal4.theta * Math.PI) / 180) > 0;
+      cells.push({ label: k + 1, rd, title: `${W.days[k]} · ${fmtDay(rd)} · ${lit ? 'Callisto daylight' : 'Callisto night'} at the Jupiter-facing settlements${k === 6 || k === 7 ? ' · rest' : ''}`, glyph: { type: 'ground', lit }, rest: k >= 6 });
+    }
+    rows.push({ label: `Week ${w}`, cells });
+  }
+  return {
+    title: `Great month ${great} · Jovian Year ${d.year}`,
+    facePrefix: `Great month ${great}`,
+    subtitle: 'Seven Ganymede weeks, three Callisto days: the great month of about 50 days',
+    key: 'Disc: Callisto’s sky — daylight (full) or night (hollow) — at the settlements facing Jupiter. Shaded: Restday (and Leapday).',
+    rowHead: 'Week',
+    columns: W.days.map((n, i) => ({ label: n.replace(/day$/, ''), name: n, sub: `${i + 1}`, title: `${n}${i === 7 ? ': when the week runs to eight' : ''}` })),
+    rows,
+    note: 'Callisto keeps one face to Jupiter, so its day is its 16.7-day orbit: about eight days of light, eight of night. By a near-resonance, three Callisto days (50.07 Earth days) match seven Ganymede weeks (50.08), so the Callistans’ great month resets both. They work six days and rest on Restday; Leapday, when the 7.15-day week runs to eight, is a holiday.',
+  };
+}
+
+/** Saturn (Titan): each long day in four haze weeks of four days, the last a rest day. */
+function saturnSettlers(cal, d) {
+  const W = WEEKS.saturn.settlers;
+  const rows = [];
+  for (const c of [d.titanCycle, d.titanCycle + 1]) {
+    const start = d.yearStart + (c - 1) * TITAN;
+    for (let q = 0; q < 4; q += 1) {
+      const qs = start + (q * TITAN) / 4;
+      const cells = sleepsIn(qs, TITAN / 4, 4, (rd, col) => ({
+        label: col + 1,
+        title: `${W.quarters[q]} week of long day ${c}, day ${col + 1}${col === 3 ? ' · rest' : ''} · ${fmtDay(rd)}`,
+        glyph: { type: 'haze', q },
+        rest: col === 3,
+      }));
+      rows.push({ label: c === d.titanCycle ? W.quarters[q] : `${W.quarters[q]} (${c})`, title: `The ${W.quarters[q]} week of long day ${c}`, cells });
+    }
+  }
+  return {
+    title: `Long day ${d.titanCycle} · Saturn Year ${d.year} (${d.season})`,
+    facePrefix: `Long day ${d.titanCycle}`,
+    subtitle: 'A month of one Titan day: four haze weeks of four days',
+    key: 'Shaded: the rest day closing each week. An empty cell: a week the long day was too short to fill (Titan’s day is 15.95 days, so now and then a week has three).',
+    rowHead: 'Week',
+    columns: ['First', 'Second', 'Third', 'Rest'].map((c) => ({ label: c, name: c })),
+    rows,
+    note: 'Titan keeps one face to Saturn, so its day is its 16-day orbit. The settlers make each long day a month and split it by the light under the orange haze into four weeks — Glimmer, Amber, Rust, Murk — of three working days and a rest. Long days are counted from the start of the Saturn year.',
+  };
+}
+
+/** Uranus (Titania): Titania weeks of about nine sleeps; months of the Titania–Oberon meeting. */
+const TITANIA = 8.706234;
+const OBERON = 13.463234;
+const MEETING = 1 / (1 / TITANIA - 1 / OBERON); // ≈ 24.64 days
+function uranusSettlers(cal, d) {
+  const t = cal.lastRd + 0.5;
+  const week = Math.floor((t - d.panelStart) / TITANIA) + 1;
+  const names = ['Rise', 'Haul', 'Rig', 'Mend', 'Tend', 'Drill', 'Ship', 'Rest', 'Hearth'];
+  const rows = [];
+  for (let w = week - 2; w <= week + 3; w += 1) {
+    if (w < 1) continue;
+    const start = d.panelStart + (w - 1) * TITANIA;
+    const cells = sleepsIn(start, TITANIA, 9, (rd, col) => {
+      const x = rd + 0.5 - d.panelStart;
+      const meeting = Math.floor(x / MEETING) !== Math.floor((x - 1) / MEETING); // a meeting fell in the day before this noon
+      return { label: col + 1, title: `${names[col]} · Titania week ${w} · ${fmtDay(rd)}${col >= 7 ? ' · rest' : ''}${meeting ? ' · a Meeting begins: Titania passes Oberon' : ''}`, glyph: meeting ? { type: 'meeting' } : null, rest: col >= 7 };
+    });
+    rows.push({ label: `Week ${w}`, cells });
+  }
+  const meetingNo = Math.floor((t - d.panelStart) / MEETING) + 1;
+  return {
+    title: `Meeting ${meetingNo} · ${lensNames('uranus', 'settlers').panels[d.panel - 1].en}`,
+    facePrefix: `Meeting ${meetingNo}`,
+    subtitle: 'Titania weeks of nine sleeps; months from one meeting of Titania and Oberon to the next',
+    key: 'Shaded: Rest and Hearth, the two rest days. ◆ a Meeting, the start of a month. An empty cell: a week one sleep short (Titania’s orbit is 8.7 days).',
+    rowHead: 'Week',
+    columns: names.map((n, i) => ({ label: n, name: n, sub: `${i + 1}` })),
+    rows,
+    note: 'The Generations live on Titania, which keeps one face to Uranus and goes round it in 8.7 days: their week, nine sleeps with Rest and Hearth off (eight sleeps about one week in three). Their month runs from one meeting of Titania and Oberon to the next, every 24.6 days. Weeks and meetings are counted from the start of the panel, at mean rates.',
+  };
+}
+
+/** Neptune (Triton): backward weeks of six sleeps, five to a quintet. */
+function neptuneSettlers(cal, d) {
+  const W = WEEKS.neptune.settlers;
+  const quintet = Math.floor((d.tritonCycle - 1) / 5) + 1;
+  const rows = [];
+  for (let c = (quintet - 1) * 5 + 1; c <= quintet * 5; c += 1) {
+    const start = d.yearStart + (c - 1) * TRITON;
+    const cells = sleepsIn(start, TRITON, 6, (rd, col) => ({
+      label: 6 - col,
+      title: `${W.days[col]} · ${6 - col} to the feast · Triton week ${c} · ${fmtDay(rd)}${col === 5 ? ' · the feast: rest' : ''}`,
+      glyph: { type: 'orbit', phase: (rd + 0.5 - start) / TRITON, retrograde: true },
+      rest: col === 5,
+    }));
+    rows.push({ label: `Week ${c}`, cells });
+  }
+  return {
+    title: `Quintet ${quintet} · Volume ${d.year}`,
+    facePrefix: `Quintet ${quintet}`,
+    subtitle: 'Backward weeks of six sleeps, five to a quintet of about 29 days',
+    key: 'Dial: Triton on its backward orbit. Shaded: the feast, the day of rest. An empty cell: a week one sleep short (Triton’s day is 5.88 days).',
+    rowHead: 'Week',
+    columns: W.days.map((n, i) => ({ label: n, name: n, sub: `${6 - i}` })),
+    rows,
+    note: 'Triton keeps one face to Neptune, so its day is its 5.88-day backward orbit: the Archivists’ week, counted down from Ledger to the Feast, their rest day; about one week in eight is a sleep short. Five weeks make a quintet, about 29 days, close enough to an Earth month for keeping in touch with Earth.',
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The indigenous calendars. None of these peoples sees the sky the settlers
+// see; each keeps time by something it senses. Their "weeks" are stretches
+// in which that sense holds steady, of whatever length the planet gives,
+// numbered within each stretch.
+
+/** Rows of stretches: consecutive items sharing a state, wrapped at maxCols, each cell numbered within its stretch. */
+function stretchRows(items, maxCols, cellOf, labelOf = (state, n) => `${state} · ${n}`) {
+  const runs = [];
+  for (const it of items) {
+    if (!runs.length || runs[runs.length - 1].state !== it.state) runs.push({ state: it.state, items: [] });
+    runs[runs.length - 1].items.push(it);
+  }
+  const rows = [];
+  for (const run of runs) {
+    const n = run.items.length;
+    const cells = run.items.map((it, i) => cellOf(it, i, n));
+    chunk(cells, maxCols).forEach((cs, j) => rows.push({ label: j === 0 ? labelOf(run.state, n) : '', name: run.state, title: `${run.state}: ${n}`, cells: cs }));
+  }
+  return { rows, runs };
+}
+
+/** Mercury: the Underfrost feel the heat pulse in the crater ice, weeks late and blurred, as stretches of cold, stirring, warming, glow and cooling. */
+function mercuryIndigenous(cal, d) {
+  const N = lensNames('mercury', 'indigenous');
+  const lag = N.lag ?? 21;
+  const half = P.solarDayLength('mercury') / 2;
+  const base = Math.floor(d.ringStart) - 40;
+  const surface = Array.from({ length: 140 }, (_, i) => P.mercurySurfaceTemperature(base + i + 0.5, 0));
+  // The warmth felt in the ice: the surface temperature about three weeks before, blurred over nineteen days.
+  const felt = (rd) => { const c = rd - base; let sum = 0; let n = 0; for (let j = lag - 9; j <= lag + 9; j += 1) { const i = c - j; if (i >= 0 && i < surface.length) { sum += surface[i]; n += 1; } } return sum / n; };
+  const items = [];
+  for (let k = 1; k <= Math.ceil(half); k += 1) {
+    const rd = firstNoon(d.ringStart + k - 1);
+    if (rd + 0.5 >= d.ringStart + half) break;
+    const f = felt(rd);
+    const trend = (felt(rd + 1) - felt(rd - 1)) / 2;
+    const level = heatLevel(f);
+    const state = level >= 0.62 && Math.abs(trend) < 4 ? 'Glow' : trend > 1.5 ? (level < 0.35 ? 'Stirring' : 'Warming') : trend < -1.5 ? 'Cooling' : level < 0.3 ? 'Deep cold' : 'Glow';
+    items.push({ k, rd, f, level, trend, state });
+  }
+  const { rows, runs } = stretchRows(items, 8, (it, i, n) => ({
+    label: i + 1, rd: it.rd, name: `pulse-day ${i + 1} of ${n}`, sub: `${Math.round(it.f)}°`, current: it.k === d.day,
+    title: `${it.state}, pulse-day ${i + 1} of ${n} · ${fmtDay(it.rd)} · the warmth reaching the ice ≈ ${Math.round(it.f)} °C (${it.trend >= 0 ? 'rising' : 'falling'})`,
+    glyph: { type: 'heat', level: it.level },
+  }));
+  return {
+    title: `${N.rings[d.ring - 1].en} · ${N.cycle.en} ${d.cycle}`,
+    subtitle: 'Stretches of the felt pulse, as the Underfrost know them in the ice',
+    key: 'Each row a stretch of the pulse, with its length in days. Shade and number: the warmth reaching the ice that day (°C, blurred and about three weeks late).',
+    rowHead: 'Pulse',
+    columns: Array.from({ length: 8 }, (_, i) => ({ label: String(i + 1) })),
+    rows,
+    note: `The Underfrost never see the sun. The heat of each Mercury noon soaks down through the rock and reaches the crater ice weeks late and blurred, and they live by its stretches: Deep cold, Stirring, Warming, Glow, Cooling. The felt warmth here is a story model — the surface temperature about ${lag} days before, averaged over nineteen days — not a calculation of heat flow. This orbit: ${runs.map((r) => `${r.state} ${r.items.length}`).join(', ')} days.`,
+  };
+}
+
+/** Venus: the Veil sense the Visitor — Earth, brightening and fading as it nears and leaves over 584 days. */
+function venusIndigenous(cal, d) {
+  const span = d.yearEnd - d.yearStart;
+  const count = Math.round(span / d.habitat);
+  const dist = (t) => { const e = A.heliocentricPosition('earth', t); const v = A.heliocentricPosition('venus', t); return Math.hypot(e.x - v.x, e.y - v.y, e.z - v.z); };
+  const items = [];
+  for (let c = 1; c <= count; c += 1) {
+    const mid = d.yearStart + (c - 0.5) * d.habitat;
+    const r = dist(mid);
+    const trend = dist(mid + 5) - dist(mid - 5);
+    const state = r < 0.6 ? 'Near' : r > 1.5 ? 'Far' : trend < 0 ? 'Approaching' : 'Leaving';
+    items.push({ c, rd: firstNoon(mid - d.habitat / 2), r, state });
+  }
+  const { rows, runs } = stretchRows(items, 10, (it, i, n) => ({
+    label: i + 1, rd: it.rd, name: `turn ${i + 1} of ${n}`, sub: it.r.toFixed(2), current: it.c === d.cycle,
+    title: `The Visitor ${it.state.toLowerCase()}, turn ${i + 1} of ${n} · from ${fmtDay(it.rd)} · Earth ${it.r.toFixed(2)} AU away`,
+    glyph: { type: 'visitor', size: Math.min(1, 0.3 / it.r) },
+  }), (state, n) => `${state} · ${n}`);
+  return {
+    title: `Turns of the Veil · Year ${d.year}`,
+    subtitle: 'Stretches of the Visitor, as the Veil sense Earth come and go',
+    key: 'Each row a stretch of the Visitor, with its length in turns (drift-days). Disc and number: Earth’s distance that turn, in AU — larger when near.',
+    rowHead: 'Visitor',
+    columns: Array.from({ length: 10 }, (_, i) => ({ label: String(i + 1) })),
+    rows,
+    note: `Venus has no seasons to speak of: its axis is nearly upright and its orbit nearly round. The one slow change the Veil can sense is the Visitor — Earth — swelling to the brightest thing in their sky when it passes closest every 584 days, then shrinking away. They live by its stretches: Approaching, Near, Leaving, Far. This year: ${runs.map((r) => `${r.state} ${r.items.length}`).join(', ')} turns.`,
+  };
+}
+
+/** Mars: the Deep Brine live by the planet's breath — the air thickening and thinning — in stretches of the year, ten sols to a cell. */
+function marsIndigenous(cal, d) {
+  const months = cal.months(d.year);
+  const first = months[0].startSol;
+  const last = months[11].startSol + months[11].sols;
+  const items = [];
+  for (let s0 = first, b = 1; s0 < last; s0 += 10, b += 1) {
+    const mid = Math.min(last, s0 + 5);
+    const ls = P.marsSolarLongitude(P.momentFromMarsSolDate(mid));
+    const level = P.marsPressureSchematic(ls);
+    const slope = P.marsPressureSchematic(ls + 3) - P.marsPressureSchematic(ls - 3);
+    const state = level >= 0.88 ? 'Full' : level <= 0.12 ? 'Hush' : slope > 0.012 ? 'Swelling' : slope < -0.012 ? 'Ebbing' : 'Lull';
+    items.push({ b, s0, s1: Math.min(last, s0 + 10) - 1, ls, level, state });
+  }
+  const { rows, runs } = stretchRows(items, 8, (it, i, n) => ({
+    label: i + 1, rd: firstNoon(P.momentFromMarsSolDate(it.s0)), name: `ten-sol ${i + 1} of ${n}`, sub: `${Math.round(it.level * 100)}%`,
+    current: d.msd >= it.s0 && d.msd <= it.s1,
+    title: `${it.state}, ten-sol ${i + 1} of ${n} · sols ${it.s0 - first + 1}–${it.s1 - first + 1} of the year · Lₛ ${it.ls.toFixed(0)}° · the air ${Math.round(it.level * 100)}% of the way from its thinnest to its fullest`,
+    glyph: { type: 'pressure', level: it.level, rising: P.marsPressureSchematic(it.ls + 2) > it.level },
+  }));
+  return {
+    title: `Year ${d.year} · the breath`,
+    subtitle: 'Stretches of the breath, as the Deep Brine feel the air through the rock',
+    key: 'Each row a stretch of the breath; each cell ten sols. Bar and number: the air, from its thinnest (0%) to its fullest (100%) in the year; ▲ rising, ▼ falling.',
+    rowHead: 'Breath',
+    columns: Array.from({ length: 8 }, (_, i) => ({ label: String(i + 1) })),
+    rows,
+    note: `The Deep Brine never see the sky; they live by the planet’s breath, the air thickening and thinning by about a quarter as carbon dioxide freezes onto each pole in its winter and returns in spring. Their stretches are its moods — Swelling, Full, Ebbing, Hush, and the Lulls between — each as long as the breath holds. The pressure is a schematic of the Viking record’s shape. This year: ${runs.map((r) => `${r.state} ${r.items.length * 10}`).join(', ')} sols.`,
+  };
+}
+
+/** Uranus: the Migrants follow the light under the ice, in stretches of how fast it moves between the poles. */
+function uranusIndigenous(cal, d) {
+  const N = lensNames('uranus', 'indigenous');
+  const g0 = gregorianFromFixed(Math.floor(d.panelStart)).year;
+  const end = d.yearStart + ((d.yearEnd - d.yearStart) * d.panel) / 4;
+  const g1 = gregorianFromFixed(Math.floor(end)).year;
+  const sel = gregorianFromFixed(cal.lastRd);
+  const dec = (y) => P.sunFromPlanet('uranus', fixedFromGregorian({ year: y, month: 7, day: 1 })).declination;
+  const items = [];
+  for (let y = g0; y <= g1; y += 1) {
+    const rate = (dec(y + 1) - dec(y - 1)) / 2;
+    const a = Math.abs(rate);
+    const pace = a >= 6 ? 'Sprint' : a >= 3 ? 'March' : a >= 1 ? 'Slow' : 'Linger';
+    const way = pace === 'Linger' ? (dec(y) >= 0 ? 'in the north' : 'in the south') : rate >= 0 ? 'north' : 'south';
+    items.push({ y, d0: dec(y), rate, state: `${pace} ${way}` });
+  }
+  const { rows, runs } = stretchRows(items, 7, (it, i, n) => ({
+    label: it.y, rd: fixedFromGregorian({ year: it.y, month: sel.month, day: Math.min(sel.day, 28) }), name: `year ${i + 1} of ${n}`,
+    sub: `${it.rate >= 0 ? '↑' : '↓'}${Math.abs(it.rate).toFixed(1)}°`, current: it.y === sel.year,
+    title: `${it.state}, year ${i + 1} of ${n} · ${it.y}: the light ${Math.abs(it.d0).toFixed(0)}° ${it.d0 >= 0 ? 'north' : 'south'}, moving ${Math.abs(it.rate).toFixed(1)}° a year ${it.rate >= 0 ? 'north' : 'south'}`,
+    glyph: { type: 'dec', dec: it.d0 },
+  }));
+  return {
+    title: `${N.panels[d.panel - 1].en} · ${N.year.en} ${d.year}`,
+    subtitle: 'Legs of the march, as fast as the light moves, as the Migrants travel them',
+    key: 'Each row a leg, with its length in years. Bar: where the light stands (up north); number: how fast it moves, degrees of latitude a year.',
+    rowHead: 'Leg',
+    columns: Array.from({ length: 7 }, (_, i) => ({ label: String(i + 1) })),
+    rows,
+    note: `The Migrants follow the warmth under Titania’s ice as the light moves between Uranus’s poles, and its pace sets theirs: a Sprint near the equinoxes, when the light crosses latitudes fastest, a March and a Slow between, and a Linger at the solstices, when it stands over a pole. This panel: ${runs.map((r) => `${r.state} ${r.items.length}`).join(', ')} years.`,
+  };
+}
+
+/** Neptune: the Fallen live by Triton's own seasons — the Sun's slow swing between its poles, which wakes the southern geysers. */
+function neptuneIndigenous(cal, d) {
+  const y0 = gregorianFromFixed(Math.floor(d.yearStart)).year;
+  const y1 = gregorianFromFixed(Math.floor(d.yearEnd)).year;
+  const sel = gregorianFromFixed(cal.lastRd);
+  const lat = (y) => P.tritonSubsolarLatitude(fixedFromGregorian({ year: y, month: 7, day: 1 }));
+  const items = [];
+  for (let y = y0 - (y0 % 5); y <= y1; y += 5) {
+    const l = lat(y + 2);
+    const trend = lat(y + 4) - lat(y);
+    const state = l <= -30 ? 'Geysers' : l < -8 ? (trend < 0 ? 'Waking vents' : 'Waning vents') : l <= 8 ? 'Quiet' : l < 30 ? 'North light' : 'Deep north light';
+    items.push({ y, l, state });
+  }
+  const { rows, runs } = stretchRows(items, 6, (it, i, n) => ({
+    label: it.y, rd: fixedFromGregorian({ year: it.y, month: sel.month, day: Math.min(sel.day, 28) }), name: `${it.y}–${it.y + 4}`,
+    sub: `${it.l >= 0 ? '+' : '−'}${Math.abs(it.l).toFixed(0)}°`, current: sel.year >= it.y && sel.year < it.y + 5,
+    title: `${it.state} · ${it.y}–${it.y + 4}: the Sun about ${Math.abs(it.l).toFixed(0)}° ${it.l >= 0 ? 'north' : 'south'} on Triton`,
+    glyph: { type: 'dec', dec: it.l, max: 52 },
+  }), (state, n) => `${state} · ${n * 5} yr`);
+  return {
+    title: `${lensNames('neptune', 'indigenous').year.en} ${d.year} · Triton’s seasons`,
+    subtitle: 'Seasons of Triton, as the Fallen feel the geysers wake and sleep',
+    key: 'Each row a season, with its length in years; each cell five years. Bar and number: where the Sun stands on Triton, up for north, to ±52°.',
+    rowHead: 'Season',
+    columns: Array.from({ length: 6 }, (_, i) => ({ label: String(i + 1) })),
+    rows,
+    note: `Triton’s orbit is almost perfectly round, so Neptune’s pull on it hardly changes: the Fallen feel no short tide. What they feel is Triton’s long seasons, from Neptune’s 165-year orbit and the 688-year swing of Triton’s tilted, backward orbit: when the Sun stands deep in the south, the southern cap warms and the nitrogen geysers erupt, as Voyager 2 saw in 1989. Triton’s pole from the IAU rotation model. This Neptune year: ${runs.map((r) => `${r.state} ${r.items.length * 5}`).join(', ')} years.`,
+  };
+}
+
 const PROVIDERS = { mercury, venus, mars, jupiter, saturn, uranus, neptune };
 
 /** The calendar card for a planetary calendar at date d (selected Earth date rd). */
 export function planetGrid(cal, d, rd) {
   const g = PROVIDERS[cal.planet]?.({ ...cal, lastRd: rd }, d);
   if (!g) return null;
-  for (const row of g.rows) for (const c of row.cells) if (!c.keep && c.rd === rd) c.current = true;
+  for (const row of g.rows) for (const c of row.cells) if (c && !c.keep && c.rd === rd) c.current = true;
+  // A row label that repeats the row heading ("Week 282" under "Week") shows just its number; the full name stays for the face.
+  for (const row of g.rows) {
+    if (g.rowHead && row.label.startsWith(`${g.rowHead} `)) { row.name = row.label; row.label = row.label.slice(g.rowHead.length + 1); }
+  }
   return g;
 }
 
@@ -379,15 +804,18 @@ export function planetGrid(cal, d, rd) {
  */
 export function faceWeek(cal, d, rd) {
   const lens = getLens();
-  if (lens === 'science' || cal.planet === 'mars') return null;
+  if (lens === 'science' || (cal.planet === 'mars' && lens !== 'indigenous')) return null;
   const g = planetGrid(cal, d, rd);
   if (!g) return null;
   let row = null;
   let col = -1;
-  for (const r of g.rows) { const i = r.cells.findIndex((c) => c.current); if (i >= 0) { row = r; col = i; break; } }
+  for (const r of g.rows) { const i = r.cells.findIndex((c) => c?.current); if (i >= 0) { row = r; col = i; break; } }
   if (!row) return null;
-  const quarter = g.columnGroups ? g.columnGroups[Math.floor(col / 4)]?.label : null;
-  const dayName = quarter ?? g.columns[col]?.name ?? g.columns[col]?.label ?? '';
-  const en = `${row.label}${dayName && !/^Year \d/.test(dayName) ? ` · ${dayName}` : dayName ? ` · ${dayName.toLowerCase()}` : ''}`;
-  return { text: en.toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/ +/g, ' ').trim(), en, tip: `${en}. ${g.subtitle ? `${g.subtitle}. ` : ''}${g.note}` };
+  const quarter = g.columnGroups ? g.columnGroups[Math.floor(col / 4)]?.label : null; // (Titan's long day in sixteen columns)
+  const dayName = row.cells[col]?.name ?? quarter ?? g.columns[col]?.name ?? g.columns[col]?.label ?? '';
+  const core = `${row.name ?? row.label}${dayName && !/^Year \d/.test(dayName) ? ` · ${dayName}` : dayName ? ` · ${dayName.toLowerCase()}` : ''}`;
+  const rest = row.cells[col]?.rest && !/rest|feast|hearth/i.test(dayName) ? ' (rest)' : '';
+  const en = `${g.facePrefix ? `${g.facePrefix} · ` : ''}${core}${rest}`;
+  const script = (x) => x.toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/ +/g, ' ').trim();
+  return { text: script(en), short: script(core), shortEn: core, en, tip: `${en}. ${g.subtitle ? `${g.subtitle}. ` : ''}${g.note}` };
 }
