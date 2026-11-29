@@ -74,6 +74,7 @@ export function lunationDays(lunation) {
 export const lunarTally = defineCalendar({
   id: 'lunar-tally',
   name: 'Lunar tally (palaeolithic)',
+  status: 'Modern tally inspired by historical evidence',
   epoch: newMoonDay(toIndex(1)),
   fields: ['lunation', 'day'],
   family: 'prehistoric',

@@ -7,6 +7,7 @@
 
 import { mod } from '../core/math.js';
 import { sinDeg, cosDeg, julianCenturies } from './basics.js';
+import { fixedFromGregorian } from '../calendars/gregorian.js';
 
 // [a (AU), e, I (°), L (°), ϖ (°), Ω (°)] and their rates per Julian century.
 const ELEMENTS = {
@@ -86,6 +87,68 @@ export const MAYA_CYCLES = Object.freeze({
   jupiter: { maya: 399, mean: 398.88, status: 'debated' },
   saturn: { maya: 378, mean: 378.09, status: 'debated' },
 });
+
+/** The interval the JPL approximate elements (Standish, Table 1) were fitted to, in Gregorian years. */
+export const PLANET_MODEL_RANGE = Object.freeze({ from: 1800, to: 2050, source: 'JPL approximate elements (Standish, Table 1)' });
+const MODEL_START = fixedFromGregorian({ year: 1800, month: 1, day: 1 });
+const MODEL_END = fixedFromGregorian({ year: 2051, month: 1, day: 1 });
+/** True when moment t lies outside the fitted interval, so planet positions there are extrapolated. */
+export const isExtrapolated = (t) => t < MODEL_START || t >= MODEL_END;
+
+/**
+ * Synodic phase (0–1) of a planet against Earth from heliocentric longitudes:
+ * 0 at conjunction with the sun (inferior conjunction for Mercury and Venus),
+ * 0.5 at opposition (superior conjunction for Mercury and Venus).
+ */
+export function synodicPhase(planet, t) {
+  const p = lonOf(heliocentricPosition(planet, t));
+  const e = lonOf(heliocentricPosition('earth', t));
+  return INFERIOR.has(planet) ? mod(p - e, 360) / 360 : mod(e - p - 180, 360) / 360;
+}
+
+/**
+ * The next moment after t when the planet reaches synodic phase `target`
+ * (0 conjunction, 0.5 opposition or superior conjunction), found on the real
+ * orbits, not by the mean cycle: the two differ by weeks for eccentric Mars.
+ */
+export function nextSynodicEvent(planet, t, target) {
+  const period = MAYA_CYCLES[planet].mean;
+  const gap = (x) => mod(target - synodicPhase(planet, x), 1); // falls to 0 at the event
+  const step = period / 90;
+  let a = t;
+  let ga = gap(a);
+  for (let i = 0; i < 200; i += 1) {
+    const b = a + step;
+    const gb = gap(b);
+    if (gb > ga + 0.5) { // wrapped: the event lies between a and b
+      let [lo, hi] = [a, b];
+      for (let k = 0; k < 50; k += 1) {
+        const mid = (lo + hi) / 2;
+        if (gap(mid) > 0.5) hi = mid; else lo = mid;
+      }
+      return hi;
+    }
+    [a, ga] = [b, gb];
+  }
+  return null;
+}
+
+/** The moment of closest approach to Earth within `window` days of moment t (by golden-section search). */
+export function closestApproach(planet, t, window = 30) {
+  const dist = (x) => {
+    const p = heliocentricPosition(planet, x);
+    const e = heliocentricPosition('earth', x);
+    return Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z);
+  };
+  let [lo, hi] = [t - window, t + window];
+  for (let k = 0; k < 60; k += 1) {
+    const m1 = lo + (hi - lo) / 3;
+    const m2 = hi - (hi - lo) / 3;
+    if (dist(m1) < dist(m2)) hi = m2; else lo = m1;
+  }
+  const at = (lo + hi) / 2;
+  return { moment: at, distance: dist(at) };
+}
 
 /**
  * Geocentric view of a planet at moment t: ecliptic longitude of date and

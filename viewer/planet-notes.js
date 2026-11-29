@@ -39,7 +39,7 @@ const WHY = {
   mars: {
     problem: 'Mars is the easy one. A sol is 24 h 39 m 35 s, and its 25° tilt gives real seasons, just as Earth’s 23½° does. But the orbit is eccentric (0.093), so the planet hurries near perihelion and dawdles near aphelion: northern spring lasts about 50 sols longer than northern autumn.',
     design: 'Equal months of days would drift against the seasons. Instead each month is 30° of solar longitude (Lₛ), the scientists’ convention, so months stay pinned to the seasons and simply vary in length — about 46 sols near perihelion, 67 near aphelion. Four gates mark the equinoxes and solstices; the sol count at the Airy-0 meridian names the date.',
-    sky: 'Perihelion falls in southern spring (Lₛ 251°), so southern summers are short and hot, and that is when the great dust storms rise. The diagram shows why: the planet covers the near side of its orbit far faster.',
+    sky: 'Perihelion falls in late southern spring (Lₛ 251°), just before southern summer begins at Lₛ 270°, so southern summers are short and hot, and that is when the great dust storms rise. The diagram shows why: the planet covers the near side of its orbit far faster.',
   },
   jupiter: {
     problem: 'Jupiter spins in under ten hours, about 10,500 times a year, and its 3° tilt gives it no seasons worth the name. A calendar of Jovian days would be a long row of nearly identical numbers.',

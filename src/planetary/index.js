@@ -5,3 +5,4 @@ export * from './jupiter-moons.js';
 export * from './calendars.js';
 export * from './extras.js';
 export * from './galactic.js';
+export { PLANET_MODEL_RANGE, isExtrapolated } from '../astronomy/planets.js';

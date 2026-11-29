@@ -156,3 +156,25 @@ describe('Mars, Jupiter and Saturn extras', () => {
     expect(ev.illuminated).toBeGreaterThan(0.8);
   });
 });
+
+describe('Mercury surface temperature', () => {
+  test('the night cools fast, then slowly, toward about −173 °C', () => {
+    const T = P.mercuryNightTemperature;
+    expect(T(0)).toBeCloseTo(-23, 0);
+    expect(T(10)).toBeLessThan(-120);
+    expect(T(88)).toBeGreaterThan(-175);
+    for (let d = 0; d < 88; d += 1) expect(T(d + 1)).toBeLessThan(T(d));
+    expect(T(1) - T(2)).toBeGreaterThan(T(80) - T(81)); // fast first, slow later
+  });
+
+  test('the night is a cooling curve, not a flat −180 °C', () => {
+    const cycle = P.solarDayLength('mercury');
+    const t0 = 739567.5;
+    const temps = Array.from({ length: 176 }, (_, k) => P.mercurySurfaceTemperature(t0 + ((k + 0.5) * cycle) / 176, 0));
+    const night = temps.filter((_, k) => P.mercurySunAltitude(t0 + ((k + 0.5) * cycle) / 176, 0) <= 0);
+    expect(night.length).toBeGreaterThan(80);
+    expect(Math.max(...night) - Math.min(...night)).toBeGreaterThan(100);
+    expect(Math.min(...temps)).toBeGreaterThan(-180);
+    expect(Math.max(...temps)).toBeGreaterThan(400);
+  });
+});

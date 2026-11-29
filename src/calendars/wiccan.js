@@ -188,6 +188,7 @@ const labelOf = (date) => {
 export const pagan = defineCalendar({
   id: 'pagan',
   name: 'Pagan (Wheel of the Year)',
+  status: 'Modern tradition',
   epoch: sabbatDate(1, 1),
   fields: ['year', 'month', 'day'],
   family: 'modern-pagan',

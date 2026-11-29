@@ -14,7 +14,7 @@
 // Saturn's ring radii from the Cassini mission (in Saturn equatorial radii).
 
 import { mod } from '../core/math.js';
-import { heliocentricPosition } from '../astronomy/planets.js';
+import { heliocentricPosition, nextSynodicEvent, closestApproach } from '../astronomy/planets.js';
 import { daysTT, ROTATION, sunFromPlanet, angleCrossing, localSolarTime, solarDayLength } from './bodies.js';
 import { galileanMoons } from './jupiter-moons.js';
 import { marsSolDate, momentFromMarsSolDate } from './mars.js';
@@ -42,25 +42,31 @@ const lonOf = (p) => mod(Math.atan2(p.y, p.x) / D, 360);
 
 /**
  * Earth–Mars geometry at moment t: distance (AU), one-way light time
- * (minutes), the Mars–Earth heliocentric angle, and the next opposition,
- * solar conjunction and launch window (Mars leading Earth by about 44°, the
- * Hohmann transfer angle).
+ * (minutes), the Mars–Earth heliocentric angle, the next opposition and the
+ * closest approach that follows within days of it, the next solar
+ * conjunction, and an idealized transfer marker: the moment Mars leads Earth
+ * by about 44°, the phase angle of a Hohmann transfer on circular orbits (a
+ * rule of thumb; real launch periods are planned from full trajectories).
+ * Opposition and conjunction come from the shared synodic-event search, so
+ * every view that reports them agrees.
  */
 export function earthMars(t) {
   const e = heliocentricPosition('earth', t);
   const m = heliocentricPosition('mars', t);
   const distance = vlen({ x: m.x - e.x, y: m.y - e.y, z: m.z - e.z });
   const angle = (x) => mod(lonOf(heliocentricPosition('mars', x)) - lonOf(heliocentricPosition('earth', x)), 360);
-  // The angle decreases by about 0.46° a day (Earth is faster); search with its negative.
-  const neg = (x) => mod(-angle(x), 360);
-  const next = (target) => angleCrossing(neg, mod(-target, 360), t, 779.94);
+  const nextOpposition = nextSynodicEvent('mars', t, 0.5);
+  const closest = closestApproach('mars', nextOpposition);
   return {
     distance,
     lightMinutes: (distance * 149597870.7) / 299792.458 / 60,
     angle: angle(t),
-    nextOpposition: next(0),
-    nextConjunction: next(180),
-    nextLaunchWindow: next(44),
+    nextOpposition,
+    nextClosestApproach: closest.moment,
+    closestDistance: closest.distance,
+    nextConjunction: nextSynodicEvent('mars', t, 0),
+    // Mars 44° ahead of Earth: synodic phase (Earth − Mars − 180°) = (−44 − 180) mod 360 = 136°.
+    nextTransferMarker: nextSynodicEvent('mars', t, 136 / 360),
   };
 }
 
@@ -216,6 +222,34 @@ export function mercuryTemperature(alt, r) {
   if (alt <= 0) return -180;
   const kelvin = 700 * Math.sin(alt * D) ** 0.25 * Math.sqrt(0.3075 / r);
   return Math.max(-180, kelvin - 273);
+}
+
+/**
+ * Night-side surface temperature (°C) the given number of Earth days after
+ * sunset. The regolith does not drop to its minimum at once: it falls fast
+ * for the first few days and then slowly, to about −173 °C (100 K) by the end
+ * of the 88-day night. A smooth cooling curve shaped after published models
+ * of Mercury's equatorial night (about 250 K at sunset, near 100 K before
+ * dawn), not a fit to data.
+ */
+export function mercuryNightTemperature(daysSinceSunset) {
+  const kelvin = 100 + 150 * (1 + Math.max(0, daysSinceSunset) / 2) ** -0.75;
+  return kelvin - 273;
+}
+
+/** Surface temperature (°C) at east longitude lon at moment t: the day-side equilibrium, or night-side cooling since sunset. */
+export function mercurySurfaceTemperature(t, lon = 0) {
+  const alt = mercurySunAltitude(t, lon);
+  if (alt > 0) return Math.max(mercuryTemperature(alt, sunFromPlanet('mercury', t).distance), mercuryNightTemperature(0));
+  let back = 0;
+  while (back < 100 && mercurySunAltitude(t - back - 1, lon) <= 0) back += 1;
+  let lo = back;
+  let hi = back + 1;
+  for (let k = 0; k < 20; k += 1) {
+    const mid = (lo + hi) / 2;
+    if (mercurySunAltitude(t - mid, lon) <= 0) lo = mid; else hi = mid;
+  }
+  return mercuryNightTemperature(lo);
 }
 
 /** Speed (km/h) of the terminator over Mercury's equator: walkable. */

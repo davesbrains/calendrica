@@ -83,12 +83,17 @@ function holidayMark(svg, tip, x, y, text, people) {
   const lens = getLens();
   if (lens === 'science' || !text) return;
   svg.append('path').attr('class', `lens-holiday ${lens}`).attr('d', d3.symbol(d3.symbolDiamond, 70)()).attr('transform', `translate(${x},${y})`)
-    .on('mousemove', (e) => tip(e, `${text} — kept by ${people}`)).on('mouseleave', () => tip(null));
+    .on('mousemove', (e) => tip(e, `${text} — a fictional holiday, kept by ${people}`)).on('mouseleave', () => tip(null));
 }
 
 
 // ---------------------------------------------------------------------------
 // Mercury: two concentric orbit rings make one solar cycle.
+
+/** Mercury's heat scale: navy at the coldest predawn, steel blue around dusk, silver at the hottest noon. */
+const heatColor = (level) => (level < 0.25
+  ? `color-mix(in srgb, var(--merc-cool) ${Math.round((level / 0.25) * 100)}%, var(--merc-night))`
+  : `color-mix(in srgb, var(--merc-hot) ${Math.round(((level - 0.25) / 0.75) * 100)}%, var(--merc-cool))`);
 
 function drawMercury(svg, d, cal, tip, rd, extra) {
   const S = { script: cal.script, style: cal.style };
@@ -107,7 +112,7 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
   const heat = d3.range(2 * days).map((g) => {
     const t = dayAt(g);
     const alt = P.mercurySunAltitude(t, 0);
-    const temp = P.mercuryTemperature(alt, P.sunFromPlanet('mercury', t).distance);
+    const temp = P.mercurySurfaceTemperature(t, 0);
     return { t, alt, temp, level: Math.max(0, Math.min(1, (temp + 180) / 610)) };
   });
   // The heat pulse as the Underfrost feel it: smoothed and delayed as it soaks into the rock (a story value).
@@ -122,8 +127,8 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
       const g = (R.ring - 1) * days + k;
       const h = heat[g];
       const split = lens === 'indigenous';
-      svg.append('path').attr('class', `merc-heat${h.alt > 0 ? '' : ' night'}`)
-        .style('fill', h.alt > 0 ? `color-mix(in srgb, var(--merc-hot) ${Math.round(h.level * 100)}%, var(--merc-cool))` : null)
+      svg.append('path').attr('class', 'merc-heat')
+        .style('fill', heatColor(h.level))
         .attr('d', band(R.r, k, split ? -6 : -22, 22))
         .on('mousemove', (e) => tip(e, `${N.rings[R.ring - 1].en}, day ${k + 1}: ${P.fmtUT(h.t)} · sun ${h.alt > 0 ? `${Math.round(h.alt)}° high` : 'below the horizon'} · about ${Math.round(h.temp)} °C at the reference meridian`))
         .on('mouseleave', () => tip(null));
@@ -193,7 +198,7 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
       // A holiday mark on the ring, with who keeps it.
       const [hx, hy] = at(a, lens === 'indigenous' ? R.r - 22 : R.r + 22);
       svg.append('path').attr('class', `lens-holiday ${lens}`).attr('d', d3.symbol(d3.symbolDiamond, 70)()).attr('transform', `translate(${hx},${hy})`)
-        .on('mousemove', (e) => tip(e, `${N.holidays[m.kind]} — kept by ${N.people}`)).on('mouseleave', () => tip(null));
+        .on('mousemove', (e) => tip(e, `${N.holidays[m.kind]} — a fictional holiday, kept by ${N.people}`)).on('mouseleave', () => tip(null));
     }
     const el = label(name, lens === 'indigenous' ? { s: '', en: `${sci.en} +${lag} d` } : sci, { ...S, h: 10, x: lx, y: ly - (tall ? 10 : 6) - (story && !tall ? 5 : 0) });
     if (!tall) el.classed('label-halo', true);
@@ -208,7 +213,7 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
   const part = N.parts[d.part] ?? SCI.parts[d.part];
   scriptText(svg, part.s, { ...S, h: 13, x: 0, y: 40, en: part.en });
   const nowSun = P.sunFromPlanet('mercury', rd + 0.5);
-  const nowTemp = P.mercuryTemperature(P.mercurySunAltitude(rd + 0.5, 0), nowSun.distance);
+  const nowTemp = P.mercurySurfaceTemperature(rd + 0.5, 0);
   svg.append('text').attr('class', 'merc-hub-fact').attr('y', 82).attr('text-anchor', 'middle')
     .text(`${Math.round(nowTemp)} °C · sun ${(1 / nowSun.distance).toFixed(1)}× wider than from Earth`);
   drawMercurySun(extra, d, cal, tip, rd);
@@ -216,7 +221,7 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
   const legend = [
     ['ORBIT 1 / ORBIT 2', 'first orbit (midnight → noon) and second orbit (noon → midnight) of the 176-day solar cycle'],
     ['MIDNIGHT · DAWN · NOON · DUSK', 'the four marks of local solar time at the reference meridian'],
-    ['Heat ring', 'each day shaded by the surface temperature at the reference meridian: dark is night (about −180 °C), silver the perihelion noon (about 430 °C); hover for each day'],
+    ['Heat ring', 'each day shaded by the surface temperature at the reference meridian, on one scale from navy (about −175 °C, just before dawn) through steel blue (dusk, about −20 °C) to silver (the perihelion noon, about 430 °C). The ground heats fast after dawn and cools fast after dusk, then slowly through the long night; hover for each day'],
     ['PERIHELION · APHELION', 'closest to and farthest from the sun, once in each orbit; at the reference meridian (a “hot pole”) perihelion comes at noon every other orbit'],
     [`${d.cycle} ${d.ring} ${pad2(d.day)}`, `solar cycle ${d.cycle}, orbit ${d.ring}, habitat day ${d.day}`],
   ];
@@ -224,7 +229,7 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
     legend.unshift(
       [`${N.rings[0].en} / ${N.rings[1].en}`, `as ${N.people} name the two orbits: ${N.ringNotes.join('; ')}`],
       [`${N.cycle.en} ${d.cycle}`, N.cycleNote],
-      ['◆', `holidays of ${N.people}; hover for each`],
+      ['◆', `fictional holidays of ${N.people}; hover for each`],
     );
     if (lens === 'indigenous') legend.unshift(['Inner band', `the heat pulse in the crater ice: the surface heat, smoothed and delayed about ${lag} days (a story value)`]);
   }
@@ -323,7 +328,7 @@ function drawMercurySun(extra, d, cal, tip, rd) {
   for (let k = 0; k <= 175; k += 25) svg.append('text').attr('class', 'axis-label').attr('x', x(k)).attr('y', H - 44).attr('text-anchor', 'middle').text(`${k}`);
   wrapped(svg, 'Earth days into this 176-day Mercury day. Grey: the prime meridian (a hot pole); blue: 90° E (a warm pole); dots: double sunrise or sunset.', { x: W / 2, y: H - 28, chars: 100, anchor: 'middle' });
   const alt = P.mercurySunAltitude(rd + 0.5, 0);
-  const temp = P.mercuryTemperature(alt, P.sunFromPlanet('mercury', rd + 0.5).distance);
+  const temp = P.mercurySurfaceTemperature(rd + 0.5, 0);
   svg.attr('viewBox', `0 0 ${W} ${H + 40}`);
   wrapped(svg, `At the prime meridian now: about ${Math.round(temp)} °C. The terminator crawls at ${P.MERCURY_TERMINATOR_SPEED.toFixed(1)} km/h — you could walk ahead of the sunset.`, { x: W / 2, y: H + 2, chars: 80, cls: 'extra-value', anchor: 'middle', lh: 17 });
 }
@@ -455,7 +460,7 @@ function drawVenus(svg, d, cal, tip, rd, extra) {
     legend.unshift(
       [`${N.orbit.en} · ${N.year.en}`, `as ${N.people} name it: ${N.notes.orbit}`],
       [`${N.light.en} · ${N.dark.en}`, N.notes.light],
-      ['◆', `holidays of ${N.people}; hover for each`],
+      ['◆', `fictional holidays of ${N.people}; hover for each`],
     );
   }
   return legend;
@@ -612,7 +617,7 @@ function drawMars(svg, d, cal, tip, rd, extra) {
   drawMarsSky(extra, d, cal, tip, rd);
   drawEarthMars(extra, cal, tip, rd);
   const legend = [
-    [cal.short(d), `year ${d.year} (counted from 1 C.E.; Mars Year ${d.marsYear} in the scientific count from 1955) · month ${d.month} · sol ${d.sol}`],
+    [cal.short(d), `civil year ${d.year} (a proposed count from 1 C.E.) · month ${d.month} · sol ${d.sol}. Scientific Mars Year ${d.marsYear} is a separate count, from 11 April 1955`],
     ['01 … 12', 'months: 30° sectors of solar longitude (Lₛ); ticks are sols'],
     ['FIRST LIGHT · HIGH SUN · BALANCE · LONG NIGHT', 'the seasonal gates at Lₛ 0°, 90°, 180°, 270° (northern seasons)'],
     ['inner rings', 'the climate year: aphelion cloud belt and dust storm season (outer lane), the polar caps retreating (inner lane)'],
@@ -622,14 +627,14 @@ function drawMars(svg, d, cal, tip, rd, extra) {
     legend.unshift(
       ['Thaw … Clear Sky', 'the twelve months as the Gatekeepers name them, from the farming year and the dust season'],
       [`Deimos week ${d.stamp.bars + 1}`, 'each bar of five sols in the tally is a Deimos week: Deimos returns to the same place in the sky every ~5.3 sols'],
-      ['◆', 'holidays of the Gatekeepers; hover for each'],
+      ['◆', 'fictional holidays of the Gatekeepers; hover for each'],
     );
   }
   if (lens === 'indigenous') {
     legend.unshift(
       ['Breath band', 'the inner band shows Mars’s air pressure through the year, which rises and falls by about 25–30% as carbon dioxide freezes onto each pole (schematic, after Viking). The Deep Brine sense the sky only as this breath'],
       ['Deep Exhale · Full Breath · Lesser Exhale', 'the Deep Brine’s holy days, at the turns of the breath'],
-      ['◆', 'holidays of the Deep Brine; hover for each'],
+      ['◆', 'fictional holidays of the Deep Brine; hover for each'],
     );
   }
   return legend;
@@ -666,25 +671,37 @@ function drawMarsSky(extra, d, cal, tip, rd) {
   svg.on('mousemove', (e) => tip(e, 'Phobos orbits faster than Mars turns, so it rises in the west about every 11 hours; Deimos drifts slowly and stays up for more than two sols. (Moon positions from mean orbital elements, approximate.)')).on('mouseleave', () => tip(null));
 }
 
-/** Earth and Mars: signal delay, oppositions, conjunctions, launch windows. */
+/** Earth and Mars: signal delay, opposition and closest approach, conjunction, and an idealized transfer marker. */
 function drawEarthMars(extra, cal, tip, rd) {
   const S = { script: cal.script, style: cal.style };
   const em = P.earthMars(rd + 0.5);
   const W = 680;
-  const svg = extra.append('svg').attr('class', 'planet-extra earth-mars').attr('viewBox', `0 0 ${W} 190`);
-  scriptText(svg, 'EARTH LINK', { ...S, h: 14, x: W / 2, y: 2 });
-  const days = (t) => Math.round(t - (rd + 0.5));
   const rows = [
-    ['SIGNAL', `${em.lightMinutes.toFixed(1)} min one way · ${em.distance.toFixed(2)} AU`],
-    ['OPPOSITION', `${P.fmtUT(em.nextOpposition).replace(/, .*/, '')} · in ${days(em.nextOpposition)} days (closest, brightest)`],
-    ['LAUNCH', `${P.fmtUT(em.nextLaunchWindow).replace(/, .*/, '')} · in ${days(em.nextLaunchWindow)} days (Mars leads Earth by 44°)`],
-    ['CONJUNCTION', `${P.fmtUT(em.nextConjunction).replace(/, .*/, '')} · in ${days(em.nextConjunction)} days (Sun between: radio blackout)`],
+    ['SIGNAL', 'Signal', `${em.lightMinutes.toFixed(1)} min one way · ${em.distance.toFixed(2)} AU`],
+    ['OPPOSITION', 'Opposition', `${P.fmtUT(em.nextOpposition).replace(/, .*/, '')} · in ${Math.round(em.nextOpposition - (rd + 0.5))} days (Earth between the Sun and Mars)`],
+    ['CLOSEST', 'Closest approach', `${P.fmtUT(em.nextClosestApproach).replace(/, .*/, '')} · ${em.closestDistance.toFixed(3)} AU (near, but not at, opposition)`],
+    ['TRANSFER', 'Idealized transfer marker', `${P.fmtUT(em.nextTransferMarker).replace(/, .*/, '')} · in ${Math.round(em.nextTransferMarker - (rd + 0.5))} days (Mars 44° ahead)`],
+    ['CONJUNCTION', 'Conjunction', `${P.fmtUT(em.nextConjunction).replace(/, .*/, '')} · in ${Math.round(em.nextConjunction - (rd + 0.5))} days (Sun between: radio blackout)`],
   ];
-  rows.forEach(([label, text], i) => {
+  const H = 72 + rows.length * 36 + 40;
+  const svg = extra.append('svg').attr('class', 'planet-extra earth-mars').attr('viewBox', `0 0 ${W} ${H}`);
+  scriptText(svg, 'EARTH LINK', { ...S, h: 14, x: W / 2, y: 2 });
+  rows.forEach(([label, english, text], i) => {
     const yy = 42 + i * 36;
     scriptText(svg, label, { ...S, h: 13, x: 20, y: yy, anchor: 'start', en: false });
-    svg.append('text').attr('class', 'extra-value').attr('x', 200).attr('y', yy + 11).text(`${label[0]}${label.slice(1).toLowerCase()}: ${text}`);
+    svg.append('text').attr('class', 'extra-value').attr('x', 200).attr('y', yy + 11).text(`${english}: ${text}`);
   });
+  const y = 42 + rows.length * 36 + 4;
+  wrapped(svg, 'The transfer marker is the 44° phase angle of a Hohmann transfer between circular orbits: a rule of thumb for an idealized Earth–Mars trip, not a mission launch period.', { x: 20, y, chars: 104 });
+  wrapped(svg, modelNote(rd + 0.5), { x: 20, y: y + 32, chars: 104, cls: `axis-label${P.isExtrapolated(rd + 0.5) ? ' extrapolated' : ''}` });
+}
+
+/** The fitted range of the planet position model, and whether this date is outside it. */
+function modelNote(t) {
+  const { from, to, source } = P.PLANET_MODEL_RANGE;
+  return P.isExtrapolated(t)
+    ? `Extrapolated: this date is outside ${from}–${to}, the range the ${source} were fitted to; positions and event dates are less accurate.`
+    : `Positions from the ${source}, fitted to ${from}–${to}.`;
 }
 
 // ---------------------------------------------------------------------------
@@ -752,14 +769,14 @@ function drawJupiter(svg, d, cal, tip, rd, extra) {
     legend.unshift(
       [N.moons.map((x) => x.en).join(' · '), 'the moons as the Callistans use them: Ganymede’s 7.15-day orbit is the civil week, Europa’s the half-week, Io’s the work shift; Callisto is home'],
       ['Ledger year', 'Jupiter’s 3° tilt gives it almost no seasons: “only paperwork”'],
-      ['◆', 'holidays of the Callistans; hover for each'],
+      ['◆', 'fictional holidays of the Callistans; hover for each'],
     );
   }
   if (lens === 'indigenous') {
     legend.unshift(
       [N.moons.map((x) => x.en).join(' · '), 'the moons as the Tideborn feel them, from under Europa’s ice: Io the Burner, Europa home, Ganymede the slow pull; Callisto, outside the resonance, the silent one'],
       ['Squeeze', 'Europa’s tide, every 3.55 days; the ripples mark the Tideborn’s ocean'],
-      ['◆', 'holidays of the Tideborn; hover for each'],
+      ['◆', 'fictional holidays of the Tideborn; hover for each'],
     );
   }
   return legend;
@@ -894,7 +911,7 @@ function drawSaturn(svg, d, cal, tip, rd, extra) {
   if (lens === 'settlers') {
     legend.unshift(
       ['Thin Day · Wide Rings', 'as the ring stations name the year: the Thin Day, when the rings vanish edge-on, comes about every 14.7 years'],
-      ['◆', 'holidays of the ring stations; hover for each'],
+      ['◆', 'fictional holidays of the ring stations; hover for each'],
     );
   }
   if (lens === 'indigenous') {
@@ -902,7 +919,7 @@ function drawSaturn(svg, d, cal, tip, rd, extra) {
       [`Rain ${yearNo}`, `the Slow Ones count Saturn’s seasons, each 7.4 Earth years, as we count seasons: this is the ${yearNo}th since the count began (four to a Saturn year)`],
       ['Eye Closing · North Rains · South Rains', 'the equinoxes are “the ring closing its eye”; the solstices bring the long rains to one pole or the other'],
       ['Rain', 'the dashes on the globe: the summer hemisphere, where the rain falls now'],
-      ['◆', 'holidays of the Slow Ones; hover for each'],
+      ['◆', 'fictional holidays of the Slow Ones; hover for each'],
     );
   }
   return legend;
@@ -1029,7 +1046,7 @@ function drawUranus(svg, d, cal, tip, rd, extra) {
   if (lens === 'settlers') {
     legend.unshift(
       [N.panels.map((x) => x.en).join(' · '), 'the panels as generations: you belong to the panel you were born in, and contracts, land and debts are written in panels'],
-      ['◆', 'holidays of the Generations: the Turning at each equinox, Midsummer at each solstice; hover for each'],
+      ['◆', 'fictional holidays of the Generations: the Turning at each equinox, Midsummer at each solstice; hover for each'],
     );
   }
   if (lens === 'indigenous') {

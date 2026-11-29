@@ -210,6 +210,11 @@ export function renderSky(container, rd, { calendarName, dayStart, onChange, too
     const period = maya ? r.maya : r.mean;
     const day = r.phase * period;
     const next = [...r.events, [1, r.events[0][1]]].find(([f]) => f > r.phase + 1e-9);
+    // Planets: the event found on the real orbits (as on the planet pages); the Moon: from the mean month.
+    if (r.id !== 'moon') {
+      const at = A.nextSynodicEvent(r.id, noonUT, next[0] % 1);
+      return { ...r, period, day, next: { name: next[1], days: at - noonUT, exact: true, at } };
+    }
     return { ...r, period, day, next: { name: next[1], days: (next[0] - r.phase) * r.mean } };
   });
 
@@ -222,7 +227,7 @@ export function renderSky(container, rd, { calendarName, dayStart, onChange, too
   });
   box.select('.cycle-note').text(maya
     ? 'Bar = fraction of the synodic cycle since conjunction (new moon for the Moon), against the cycle length in the Maya almanacs. Venus 584 and Mars 780 days are attested in the Dresden Codex, as is the lunar count of 405 lunations in 11,960 days; the Mercury, Jupiter and Saturn periods are debated. Step by 584 days to watch Venus return to the same place.'
-    : 'Bar = fraction of the synodic cycle (from one conjunction with the sun to the next; new moon to new moon for the Moon). Ticks mark the quarter moons, superior conjunction (Mercury, Venus) and opposition (outer planets).');
+    : `Bar = fraction of the synodic cycle (from one conjunction with the sun to the next; new moon to new moon for the Moon). Ticks mark the quarter moons, superior conjunction (Mercury, Venus) and opposition (outer planets). Planet event dates are found on the real orbits; the Moon’s from the mean month. ${A.isExtrapolated(noonUT) ? `Extrapolated: planet positions use the ${A.PLANET_MODEL_RANGE.source}, fitted to ${A.PLANET_MODEL_RANGE.from}–${A.PLANET_MODEL_RANGE.to}; this date is outside that range.` : `Planet positions: ${A.PLANET_MODEL_RANGE.source}, fitted to ${A.PLANET_MODEL_RANGE.from}–${A.PLANET_MODEL_RANGE.to}.`}`);
   const fmt = (x, period) => (period < 100 ? x.toFixed(1) : Math.round(x).toLocaleString('en-US'));
   box.select('.cycle-rows').selectAll('div.cycle-row').data(rows, (r) => r.id)
     .join((e) => {
@@ -244,7 +249,7 @@ export function renderSky(container, rd, { calendarName, dayStart, onChange, too
       row.select('.cycle-fill').style('width', (r) => `${(r.phase * 100).toFixed(1)}%`);
       row.select('.cycle-track').selectAll('span.tick').data((r) => r.events.filter(([f]) => f > 0))
         .join('span').attr('class', 'tick').style('left', ([f]) => `${f * 100}%`).attr('title', null);
-      row.select('.cycle-state').text((r) => `${r.state} · ${r.next.name} in about ${Math.max(1, Math.round(r.next.days))} days${maya ? ` · real mean cycle ${r.mean} d` : ''}`);
+      row.select('.cycle-state').text((r) => `${r.state} · ${r.next.name} ${r.next.exact ? `in ${Math.max(1, Math.round(r.next.days))} days (${dateText(Math.floor(r.next.at))})` : `in about ${Math.max(1, Math.round(r.next.days))} days`}${maya ? ` · real mean cycle ${r.mean} d` : ''}`);
     })
     .on('mousemove', (event, r) => tooltip?.(event, `${r.name}: ${(r.phase * 100).toFixed(0)}% through its ${maya ? `Maya ${r.period < 100 ? r.period.toFixed(2) : r.period}-day` : `${r.mean}-day synodic`} cycle${maya && r.note ? ` · ${r.note}` : ''}`))
     .on('mouseleave', () => tooltip?.(null));

@@ -102,7 +102,7 @@ Object.assign(NAMES, {
       holidays: [
         [0, 'First Light: the New Year, at the northern spring equinox'],
         [180, 'Stormclose: the dust season opens; domes sealed, seed counted, grudges settled'],
-        [251, 'The Southern Burn: perihelion, the south’s short fierce summer; the north keeps it in mourning'],
+        [251, 'The Southern Burn: perihelion (Lₛ 251°), late southern spring, when the sun burns fiercest just before southern summer begins at Lₛ 270°; the north keeps it in mourning'],
         [330, 'Clear Sky: the dust season ends; the most joyful festival'],
       ],
     },

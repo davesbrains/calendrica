@@ -157,7 +157,7 @@ The Deep Brine are a people of the aquifers, slow-moving, many-bodied, and livin
 - **Stormclose:** the first sol of the dust season (Lₛ 180°). Domes are sealed, seed stores counted, and grudges settled before the long confinement.
 - **Clear Sky:** the end of the dust season (Lₛ 330°). People go outside for the first time in months. It is the most joyful festival.
 - **Phobos Night:** Phobos passes in front of the sun several times a year, but too small to darken it fully. It's a minor folk festival with luck charms.
-- **The Southern Burn:** perihelion (Lₛ 251°). The southern summer is short and fierce, and the north treats it as a time of mourning for the south.
+- **The Southern Burn:** perihelion (Lₛ 251°), in late southern spring. The sun is at its fiercest just before southern summer begins at Lₛ 270°, and that summer is short and hot. The north treats the day as a time of mourning for the south.
 
 **Deep time** *(GB: tilt that drifts without a big moon)*
 

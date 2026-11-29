@@ -45,11 +45,16 @@ const planetEntry = (c, starWars) => Object.freeze({
   kind: 'planetary',
   edition: starWars ? 'star-wars' : 'english',
   planetary: Object.freeze(starWars ? { ...c, galactic: true } : { ...c, script: 'latin', galactic: false }),
-  epoch: Math.floor(planetary.RD_J2000),
+  // Epoch and year rule come from the same definitions that compute the dates.
+  get epoch() { return Math.floor(c.firstCountStart()); },
   dayStart: 'midnight',
+  status: 'Proposed civil calendar · fictional names and holidays',
   fromFixed: (rd) => c.dateAt(rd + 0.5),
   format: c.format,
-  notes: `${c.design} Natural clocks: ${c.clocks}. A design proposal on real astronomy: years begin at the northern spring equinox (Mars Years after Piqueux 2015; Mercury from perihelion), with year 1 containing 1 January 2000; dates are for noon U.T. of the selected Earth day.`,
+  get notes() {
+    const { from, to, source } = planetary.PLANET_MODEL_RANGE;
+    return `${c.design} Natural clocks: ${c.clocks}. A design proposal on real astronomy. ${c.yearRule()} Dates are for noon U.T. of the selected Earth day. Positions use the ${source}, fitted to ${from}–${to}; outside that range, including the early years of the count, they are extrapolated.`;
+  },
   source: { book: 'markdowns/Planetary_Calendars_Transcription.md (design proposal)' },
 });
 const PLANET_CALENDARS = [
@@ -517,6 +522,7 @@ function renderWheel(cal, model) {
 function renderPanel(cal, model, maya, tithi, ancient = {}) {
   const { date, text, extra, native } = describe(cal, state.rd);
   d3.select('#cal-name').text(`${cal.name} calendar`);
+  d3.select('#cal-status').attr('hidden', cal.status ? null : true).text(cal.status ?? '');
   d3.select('#date-main').text(text);
   // Original script: the date, preceded by the weekday's own name where the book gives one.
   const nativeLine = native ? [nativeWeekdayScript(cal, state.rd), native].filter(Boolean).join(' · ') : '';
@@ -595,6 +601,7 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
       ['Distance from sun', `${sun.distance.toFixed(3)} AU`],
       ['Solar day', solar < 2 ? `${(solar * 24).toFixed(2)} Earth hours` : `${solar.toFixed(2)} Earth days`],
       ['Year', `${(planetary.PERIODS[pc.planet].orbit / 365.25).toFixed(pc.planet === 'mercury' || pc.planet === 'venus' ? 3 : 2)} Earth years`],
+      ['Position model', `${planetary.PLANET_MODEL_RANGE.source}, fitted to ${planetary.PLANET_MODEL_RANGE.from}–${planetary.PLANET_MODEL_RANGE.to}${planetary.isExtrapolated(state.rd + 0.5) ? ' · extrapolated for this date' : ''}`],
     );
     if (pd.galactic && pc.galactic) {
       const G = pd.galactic;
@@ -602,7 +609,8 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
     }
     if (pc.planet === 'mars') {
       facts.push(
-        ['Mars Year (scientific)', `${pd.marsYear} (from 11 April 1955)`],
+        ['Civil year (proposed)', `${pd.year}, counted from 1 C.E.`],
+        ['Mars Year (scientific)', `${pd.marsYear}, counted from 11 April 1955 (Clancy et al.; Piqueux et al.)`],
         ['Coordinated Mars Time', pc.time(pd)],
         ['Month began', `${planetary.fmtUT(pd.monthStart.crossing)} (Lₛ ${(pd.month - 1) * 30}°), sol ${pd.monthStart.sol} at Airy-0`],
         ['Mars Sol Date', pd.msd.toLocaleString('en-US')],

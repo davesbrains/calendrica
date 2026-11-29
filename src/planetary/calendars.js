@@ -67,6 +67,9 @@ const seasonOfLs = (x) => SEASONS[Math.floor(mod(x, 360) / 90)];
 
 // ---------------------------------------------------------------------------
 
+/** Start of Mercury's solar cycle 1: the first local midnight at the prime meridian on or after the epoch. */
+const mercuryCycleOne = () => memo('mercury-cycle1', () => angleCrossing((x) => localSolarTime('mercury', x) * 15, 0, PLANETARY_EPOCH, solarDayLength('mercury')));
+
 function mercury(t) {
   // The solar cycle: local midnight to midnight at the prime meridian, two orbits.
   const lst = (x) => localSolarTime('mercury', x) * 15; // degrees of the solar day
@@ -75,7 +78,7 @@ function mercury(t) {
   const noon = angleCrossing(lst, 180, cycleStart, solarDay);
   const ring = t < noon ? 1 : 2;
   const ringStart = ring === 1 ? cycleStart : noon;
-  const y1 = memo('mercury-cycle1', () => angleCrossing(lst, 0, PLANETARY_EPOCH, solarDay));
+  const y1 = mercuryCycleOne();
   const hour = lst(t) / 15;
   const phases = [[0, 'before dawn'], [6, 'morning'], [12, 'afternoon'], [18, 'evening']];
   const year = yearOf('mercury-peri', (x) => mod(heliocentricLongitude('mercury', x) - 77.4578, 360), PERIODS.mercury.orbit, t);
@@ -237,7 +240,37 @@ export const PLANETARY_CALENDARS = Object.freeze([
     format: (d) => `Neptune Year ${d.year} · Triton cycle ${d.tritonCycle} · Station day ${d.stationDay}`,
     short: (d) => `${d.year} ${d.tritonCycle} ${d.stationDay}`,
   },
-].map(Object.freeze));
+].map((c) => Object.freeze({ ...c, firstCountStart: () => FIRST_COUNT[c.planet](), yearRule: () => yearRule(c.planet) })));
+
+// ---------------------------------------------------------------------------
+// The year counts, described from the same definitions that compute them.
+
+const dayText = (t) => {
+  const g = gregorianFromFixed(Math.floor(t));
+  return `${g.day} ${gregorian.monthName(g.month)} ${g.year < 1 ? `${1 - g.year} B.C.E.` : `${g.year}${g.year < 1000 ? ' C.E.' : ''}`}`;
+};
+/** The shared epoch, in words. */
+export const PLANETARY_EPOCH_TEXT = dayText(PLANETARY_EPOCH);
+
+/** Moment at which count 1 begins, per planet: Mercury's solar cycle 1, the others' year 1. */
+const FIRST_COUNT = {
+  mercury: mercuryCycleOne,
+  mars: () => memo('mars-y1', () => marsSolarLongitudeAtOrAfter(0, PLANETARY_EPOCH)),
+  ...Object.fromEntries(['venus', 'jupiter', 'saturn', 'uranus', 'neptune'].map((p) => [p, () => yearOneStart(p, ls(p), PERIODS[p].orbit)])),
+};
+
+/** How a planet's count is numbered, generated from the epoch and year-start rule above. */
+export function yearRule(planet) {
+  const first = dayText(FIRST_COUNT[planet]());
+  if (planet === 'mercury') {
+    return `Solar cycles run from local midnight to midnight at the prime meridian; cycle 1 is the first to begin on or after ${PLANETARY_EPOCH_TEXT} (it began ${first}, proleptic Gregorian). Mercury’s years, perihelion to perihelion, are counted from the same epoch.`;
+  }
+  const base = `Civil year 1, a proposed count, begins at the first northern spring equinox (Lₛ 0°) on or after ${PLANETARY_EPOCH_TEXT} (it began ${first}, proleptic Gregorian).`;
+  if (planet === 'mars') {
+    return `${base} The scientific Mars Year is a separate count (Clancy et al. 2000, extended by Piqueux et al. 2015) in which Mars Year 1 began on 11 April 1955; civil year = Mars Year + ${marsEraOffset()}.`;
+  }
+  return base;
+}
 
 export const planetaryCalendar = (id) => PLANETARY_CALENDARS.find((c) => c.id === id);
 export { marsSolarLongitude };

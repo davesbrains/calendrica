@@ -153,7 +153,7 @@ export const tibetan = defineCalendar({
   dayStart: 'sunrise',
   yearNumbering: 'astronomical',
   source: { book: 'Calendrical Calculations, 3rd ed.', chapter: 19, pages: '315–322' },
-  notes: 'The official Phugpa version of the Kālacakra (“Wheel of Time”) calendar, used by most Tibetans and sanctioned by the Dalai Lama. Lunar months of 29 or 30 civil days; a leap month precedes its ordinary namesake, 24 years in 65 having one; lunar days can repeat (leap days) or be expunged. Years counted from Nyatri Tsenpo, 127 B.C.E., and named by element and animal.',
+  notes: 'The official Phugpa version of the Kālacakra (“Wheel of Time”) calendar, used by most Tibetans and sanctioned by the Dalai Lama. Lunar months of 29 or 30 civil days; a leap month precedes its ordinary namesake, 24 years in 65 having one; lunar days can repeat (leap days) or be expunged. Years counted from the enthronement of Nyatri Tsenpo: the epoch is astronomical year −127, which is 128 B.C.E. (Gregorian; there is no year 0 in B.C.E. counting). Years are named by element and animal.',
   supportedRange: { minFixed: fixedFromGregorian({ year: 1000, month: 1, day: 1 }), maxFixed: fixedFromGregorian({ year: 3000, month: 1, day: 1 }) },
   toFixed: fixedFromTibetan,
   fromFixed: tibetanFromFixed,

@@ -54,6 +54,7 @@ export const megalithicMonthName = (month) => (THOM_EVENTS[month] ? `${month} ·
 export const megalithic = defineCalendar({
   id: 'megalithic',
   name: 'Megalithic (Thom)',
+  status: 'Hypothetical reconstruction',
   epoch: megalithicMonthStart(1, 1),
   fields: ['year', 'month', 'day'],
   family: 'prehistoric',

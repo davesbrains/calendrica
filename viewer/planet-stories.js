@@ -152,7 +152,7 @@ const STORIES = {
       { name: 'First Light (New Year)', people: 'Gatekeepers', when: 'Lₛ 0°, the northern spring equinox', next: (t) => nextLs('mars', t, 0) },
       { name: 'The Deep Exhale', people: 'Deep Brine', when: 'the thinnest air of the year, near Lₛ 150°', next: (t) => nextLs('mars', t, 150) },
       { name: 'Stormclose', people: 'Gatekeepers', when: 'Lₛ 180°: the dust season opens; domes sealed, seed counted', next: (t) => nextLs('mars', t, 180) },
-      { name: 'The Southern Burn', people: 'Gatekeepers', when: 'perihelion, near Lₛ 251°: the south’s short, fierce summer', next: (t) => nextApsis('mars', t, 1) },
+      { name: 'The Southern Burn', people: 'Gatekeepers', when: 'perihelion, near Lₛ 251°: late southern spring, the sun at its fiercest just before southern summer begins (Lₛ 270°)', next: (t) => nextApsis('mars', t, 1) },
       { name: 'Clear Sky', people: 'Gatekeepers', when: 'Lₛ 330°: the dust season ends; the most joyful festival', next: (t) => nextLs('mars', t, 330) },
     ],
     deep: 'With no large moon to steady it, Mars’s tilt has swung between roughly 15° and 45° over the last ten million years. Both peoples remember the Great Winters, when polar ice spread to the middle latitudes, and the Bland Years, when the seasons nearly vanished.',
@@ -299,7 +299,7 @@ export function drawStory(extra, cal, rd) {
   peopleCard(pair, s.native, 'indigenous', c);
   section.append('h4').attr('class', 'story-sub').text('Where the reckonings meet');
   section.append('p').text(s.meet);
-  section.append('h4').attr('class', 'story-sub').text('Holidays from real cycles');
+  section.append('h4').attr('class', 'story-sub').text('Fictional holidays on real cycles');
   const table = section.append('table').attr('class', 'why-table story-holidays');
   table.append('thead').append('tr').selectAll('th').data(['Holiday', 'Kept by', 'When', 'Next']).join('th').text((x) => x);
   table.append('tbody').selectAll('tr').data(s.holidays).join('tr').each(function row(h) {
