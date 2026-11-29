@@ -3,6 +3,7 @@ export * from './bodies.js';
 export * from './mars.js';
 export * from './jupiter-moons.js';
 export * from './calendars.js';
+export { MOONS, moonById, moonPosition, moonSky, moonDayLength, eclipseSeason } from './moons.js';
 export * from './extras.js';
 export * from './galactic.js';
 export { PLANET_MODEL_RANGE, isExtrapolated } from '../astronomy/planets.js';

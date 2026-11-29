@@ -1230,3 +1230,23 @@ button[aria-current="date"] .gg-pace.back { fill: var(--accent-ink); }
 .people-chart .pc-layer.ice { fill: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 .people-chart .pc-layer.water { fill: color-mix(in srgb, var(--accent) 45%, var(--surface)); }
 .story-pair.one { grid-template-columns: 1fr; }
+
+/* Moon faces (moons.js). */
+.moon-year { fill: color-mix(in srgb, var(--accent) 8%, var(--surface)); stroke: var(--line); }
+.moon-year.alt { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.moon-year-label { font: 12px var(--sans); fill: var(--ink); }
+.moon-eclipse-season { fill: var(--silver); }
+.moon-year-now { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.moon-day.lit { fill: color-mix(in srgb, var(--accent) 16%, var(--surface)); stroke: var(--line); }
+.moon-day.dark { fill: color-mix(in srgb, var(--ink) 70%, var(--surface)); stroke: var(--line); }
+.moon-tick { stroke: var(--muted); stroke-width: 1; }
+.moon-mark { font: 600 11px var(--sans); fill: var(--ink); letter-spacing: 0.06em; }
+.moon-mini-planet { fill: var(--moon-lit); }
+.moon-mini-ring { fill: none; stroke: var(--muted); stroke-width: 1; }
+.moon-hand-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.moon-hub-title { font: 600 15px var(--sans); letter-spacing: 0.14em; fill: var(--muted); }
+.moon-hub-date { font: 600 22px var(--sans); fill: var(--ink); }
+.moon-hub-time { font: 30px var(--sans); fill: var(--ink); }
+.moon-hub-note { font: 12px var(--sans); fill: var(--muted); }
+.moon-face .moon-lit.eclipsed { fill: var(--silver); opacity: 0.35; }
+.grid-glyph .gg-eclipse { fill: none; stroke: var(--silver); stroke-width: 2; }

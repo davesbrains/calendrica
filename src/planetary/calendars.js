@@ -18,6 +18,7 @@
 
 import { mod } from '../core/math.js';
 import { gregorianFromFixed, gregorian } from '../calendars/gregorian.js';
+import { makeMoonCalendars } from './moons.js';
 import { sunFromPlanet, localSolarTime, solarDayLength, PERIODS, angleCrossing, heliocentricLongitude } from './bodies.js';
 import {
   marsDateFromMoment, marsYearMonths, formatMarsDate, formatMarsTime, marsStamp, MARS_MONTH_GATES, marsSolarLongitude,
@@ -299,3 +300,7 @@ export function yearRule(planet) {
 
 export const planetaryCalendar = (id) => PLANETARY_CALENDARS.find((c) => c.id === id);
 export { marsSolarLongitude };
+
+/** The moon calendars (moons.js), sharing each planet's year. */
+export const MOON_CALENDARS = makeMoonCalendars(planetaryCalendar);
+export const moonCalendar = (id) => MOON_CALENDARS.find((c) => c.id === id);

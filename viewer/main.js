@@ -10,7 +10,7 @@ import {
 } from '../src/index.js';
 import { yearModel, yearDays, monthGrid, shiftDate, todayFixed, supportsYearWheel } from './model.js';
 import { renderMaya, TZOLKIN_STYLES, setTzolkinStyle, getTzolkinStyle } from './maya.js';
-import { renderTithi, renderLunarYear } from './tithi.js';
+import { renderTithi, renderLunarYear, moonPath } from './tithi.js';
 import { renderSky, seasonMarkers, getPlace, setPlaceFromLink } from './sky.js';
 import { planetGrid } from './planet-grids.js';
 import { renderStarWheel, applyLink as applyStarWheelLink, linkParams as starWheelParams, sw as starWheel } from './star-wheel.js';
@@ -20,6 +20,7 @@ import { renderQuadrats } from './egypt.js';
 import { renderPlanetary } from './planets.js';
 import { scriptLine } from './script.js';
 import { setNativeScript } from './native-script.js';
+import { renderMoonView, moonGrid, moonFacts } from './moons.js';
 import { getLens } from './planet-lens.js';
 import { renderAstrolabe } from './astrolabe.js';
 import { renderPawukon } from './pawukon.js';
@@ -67,6 +68,21 @@ const PLANET_CALENDARS = [
   ...planetary.PLANETARY_CALENDARS.map((c) => planetEntry(c, true)),
 ];
 const isPlanetary = (cal) => cal.kind === 'planetary';
+// The moon calendars (src/planetary/moons.js): each moon's day and its planet's year.
+const MOON_CALENDARS = planetary.MOON_CALENDARS.map((c) => Object.freeze({
+  id: c.id,
+  name: c.name,
+  kind: 'moon',
+  moon: c,
+  epoch: 730120,
+  dayStart: 'midnight',
+  status: 'Proposed calendar on real orbits',
+  fromFixed: (rd) => c.dateAt(rd + 0.5),
+  format: c.format,
+  notes: `${c.design} Natural clocks: ${c.clocks}. Dates are for noon U.T. of the selected Earth day.`,
+  source: { book: 'JPL planetary satellite mean elements (ssd.jpl.nasa.gov/sats/elem)' },
+}));
+const isMoon = (cal) => cal.kind === 'moon';
 // Instruments: the astrolabe, with its astrology calendar.
 const INSTRUMENTS = [Object.freeze({
   id: 'astrolabe',
@@ -110,7 +126,7 @@ const PAWUKON = Object.freeze({
   source: { book: 'Calendrical Calculations, 3rd ed.', chapter: 11, pages: '153–161' },
 });
 const isPawukon = (cal) => cal.kind === 'pawukon';
-const viewCalendar = (id) => VIEWS[id] ?? (id === 'balinese' ? PAWUKON : null) ?? PLANET_CALENDARS.find((c) => c.id === id) ?? INSTRUMENTS.find((c) => c.id === id) ?? getCalendar(id);
+const viewCalendar = (id) => VIEWS[id] ?? (id === 'balinese' ? PAWUKON : null) ?? PLANET_CALENDARS.find((c) => c.id === id) ?? MOON_CALENDARS.find((c) => c.id === id) ?? INSTRUMENTS.find((c) => c.id === id) ?? getCalendar(id);
 const isHinduSolar = (cal) => cal.id === 'old-hindu-solar' || cal.id === 'hindu-solar';
 const isHindu = (cal) => cal.family === 'hindu' || cal.id.startsWith('old-hindu');
 const isTithiDial = (cal) => cal.id === 'old-hindu-lunar' || cal.id === 'hindu-lunar';
@@ -124,6 +140,7 @@ const calendars = [
   ...Object.values(CALENDARS).map((c) => VIEWS[c.id] ?? c).filter((c) => supportsYearWheel(c) || isLongCount(c) || isTithiDial(c) || isTally(c)),
   PAWUKON,
   ...PLANET_CALENDARS,
+  ...MOON_CALENDARS,
   ...INSTRUMENTS,
 ];
 const state = { calId: 'gregorian', rd: todayFixed(), lastCalId: 'gregorian' };
@@ -134,7 +151,7 @@ function readHash() {
   const params = new URLSearchParams(location.hash.slice(1));
   const cal = params.get('cal');
   const rd = Number(params.get('rd'));
-  if (cal && (CALENDARS[cal] || cal.startsWith('planet-') || cal === 'astrolabe' || cal === 'star-wheel' || cal === 'balinese')) state.calId = cal;
+  if (cal && (CALENDARS[cal] || cal.startsWith('planet-') || MOON_CALENDARS.some((c) => c.id === cal) || cal === 'astrolabe' || cal === 'star-wheel' || cal === 'balinese')) state.calId = cal;
   // The Star Wheel's link: observing time, place and latitude override.
   if (cal === 'star-wheel') {
     const parsed = parseStarWheelParams(params);
@@ -256,13 +273,13 @@ function renderSelector() {
     .join((enter) => enter.append('button')
       .attr('type', 'button')
       .attr('role', 'radio')
-      .attr('class', (c) => (isPlanetary(c) ? (c.edition === 'star-wars' ? 'planet-sw' : 'planet') : isInstrument(c) ? 'instrument' : null))
+      .attr('class', (c) => (isPlanetary(c) ? (c.edition === 'star-wars' ? 'planet-sw' : 'planet') : isMoon(c) ? 'moon' : isInstrument(c) ? 'instrument' : null))
       .text((c) => c.name.replace(/ \(.*\)$/, ''))
       .attr('title', (c) => c.name)
       .on('click', (_, c) => setState({ calId: c.id })))
     .attr('aria-checked', (c) => String(c.id === state.calId));
   // A label before the planetary group.
-  for (const [cls, label] of [['planet', 'Planets'], ['planet-sw', 'Planets · native scripts'], ['instrument', 'Instruments']]) {
+  for (const [cls, label] of [['planet', 'Planets'], ['planet-sw', 'Planets · native scripts'], ['moon', 'Moons'], ['instrument', 'Instruments']]) {
     if (selector.select(`.selector-group.group-${cls}`).empty()) {
       const first = selector.select(`button.${cls}`).node();
       if (first) selector.insert('span', () => first).attr('class', `selector-group group-${cls}`).text(label);
@@ -615,6 +632,7 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
       );
     }
   }
+  if (ancient.moon) facts.push(...moonFacts(cal.moon, ancient.moon, state.rd));
   if (ancient.planet) {
     const pd = ancient.planet;
     const pc = cal.planetary;
@@ -738,6 +756,7 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
   d3.select('#month-card').attr('hidden', model ? null : true);
   if (model) renderGrid(cal, model, date);
   else if (ancient.planet) renderPlanetGrid(cal, ancient.planet);
+  else if (ancient.moon) renderPlanetGrid(cal, ancient.moon, moonGrid(cal.moon, ancient.moon, state.rd));
   renderElsewhere(cal);
 
   const epoch = gregorian.format(gregorianFromFixed(cal.epoch));
@@ -745,8 +764,8 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
 }
 
 /** The planet's own calendar card: its natural days and weeks (planet-grids.js), drawn as a grid. */
-function renderPlanetGrid(cal, d) {
-  const g = planetGrid(cal.planetary, d, state.rd);
+function renderPlanetGrid(cal, d, given) {
+  const g = given ?? planetGrid(cal.planetary, d, state.rd);
   d3.select('#month-card').attr('hidden', g ? null : true);
   if (!g) return;
   d3.select('#month-title').text(g.title);
@@ -839,6 +858,12 @@ function drawGridGlyph(btn, glyph) {
     svg.append('line').attr('class', 'dg-horizon').attr('x1', -7).attr('x2', 7).attr('y1', 0).attr('y2', 0);
     const h = (glyph.dec / (glyph.max ?? 90)) * 10; // scaled to the planet's own tilt when given
     svg.append('rect').attr('class', 'gg-dec').attr('x', -2.5).attr('y', h >= 0 ? -h : 0).attr('width', 5).attr('height', Math.max(0.8, Math.abs(h)));
+  } else if (glyph.type === 'planet') {
+    // A moon's planet as it looks from the near side: a disc lit to its phase; a silver ring in an eclipse.
+    svg.attr('viewBox', '-12 -12 24 24').style('height', '20px');
+    svg.append('circle').attr('class', 'moon-dark').attr('r', 7);
+    svg.append('path').attr('class', 'moon-lit').attr('d', moonPath(7, glyph.phase));
+    if (glyph.eclipse) svg.append('circle').attr('class', 'gg-eclipse').attr('r', 9.5);
   } else if (glyph.type === 'phase' || glyph.type === 'orbit') {
     svg.append('circle').attr('class', 'gg-orbit').attr('cx', 0).attr('cy', -4).attr('r', 4.5);
     const a = 2 * Math.PI * glyph.phase * (glyph.retrograde ? -1 : 1) - Math.PI / 2;
@@ -999,7 +1024,12 @@ function step(unit, amount) {
   // Planetary calendars: months step 30 Earth days; years a planetary year for the inner planets, else an Earth year.
   else if (isPawukon(cal)) setState({ rd: state.rd + amount * (unit === 'month' ? 35 : 210) });
   else if (isInstrument(cal)) setState({ rd: state.rd + amount * (unit === 'month' ? 30 : 365) });
-  else if (isPlanetary(cal)) {
+  else if (isMoon(cal)) {
+    // A month steps one of the moon's days; a year its planet's year (an Earth year for the giants).
+    const S = planetary.moonDayLength(cal.moon.moon);
+    const orbit = planetary.PERIODS[cal.moon.planet].orbit;
+    setState({ rd: state.rd + amount * (unit === 'month' ? Math.max(1, Math.round(S)) : Math.round(orbit < 1000 ? orbit : 365)) });
+  } else if (isPlanetary(cal)) {
     const orbit = planetary.PERIODS[cal.planetary.planet].orbit;
     setState({ rd: state.rd + amount * (unit === 'month' ? 30 : Math.round(orbit < 1000 ? orbit : 365)) });
   } else if (isTithiDial(cal)) setState({ rd: unit === 'month' ? stepLunarMonth(state.rd, amount, DIAL_MODELS[cal.id].month) : state.rd + amount * 365 });
@@ -1107,7 +1137,8 @@ function render() {
   const maya = isLongCount(cal);
   const tithiDial = isTithiDial(cal);
   const ancient = isMegalithic(cal) || isTally(cal);
-  const planet = isPlanetary(cal);
+  const moon = isMoon(cal);
+  const planet = isPlanetary(cal) || moon;
   const instrument = isInstrument(cal);
   const pawukon = isPawukon(cal);
   d3.select('#wheel').attr('hidden', maya || tithiDial || ancient || planet || instrument || pawukon ? true : null);
@@ -1170,6 +1201,11 @@ function render() {
     const place = getPlace();
     renderAstrolabe(d3.select('#instrument'), state.rd, { locale: place.location, placeName: place.name, tooltip });
     renderPanel(cal, null, null, null, {});
+  } else if (moon) {
+    d3.select('#wheel-caption').text('');
+    const tooltip = (event, text) => (event ? showTooltip(event, escapeHtml(text)) : hideTooltip());
+    const d = renderMoonView(d3.select('#planetary'), state.rd, cal.moon, { tooltip });
+    renderPanel(cal, null, null, null, { moon: d });
   } else if (planet) {
     d3.select('#wheel-caption').text('');
     const tooltip = (event, text) => (event ? showTooltip(event, escapeHtml(text)) : hideTooltip());
