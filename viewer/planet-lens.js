@@ -189,7 +189,7 @@ export const WEEKS = {
     indigenous: { unit: 'Beat', days: ['Still', 'Stir', 'Seep', 'Warm', 'Glow', 'Hold', 'Ebb', 'Sink'], dayWord: 'pulse-day' },
   },
   venus: {
-    settlers: { unit: 'Tack', days: ['Westrise', 'Sail', 'Canopy', 'Gleam', 'Lantern', 'Ballast'], dayWord: 'drift-day' },
+    settlers: { unit: 'Door', dayWord: 'drift-day' }, // months are the five Doors of the orbit; weeks are drift-days (planet-grids.js)
     indigenous: { unit: 'Swell', days: ['Open', 'Bask', 'Drink', 'Fold', 'Dream', 'Wake'], dayWord: 'turn' },
   },
   mars: {
@@ -216,6 +216,13 @@ export const WEEKS = {
 
 /** The next n Earth–Venus alignments (inferior conjunctions, mean cycle) from t. */
 const VENUS_ALIGN = 739333; // 23 March 2025 (R.D.)
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+/**
+ * The door (I–V) where the Earth–Venus alignment at moment ta happens,
+ * numbered in the order Earth visits them: Door I is that of 23 March 2025,
+ * II the next visit, and so on, Door I again eight years (five visits) later.
+ */
+export const doorOfVisit = (ta) => ROMAN[(((Math.round((ta - VENUS_ALIGN) / 583.924)) % 5) + 5) % 5];
 export const venusAlignments = (t, count = 5) => {
   const first = VENUS_ALIGN + Math.ceil((t - VENUS_ALIGN) / 583.924) * 583.924;
   return Array.from({ length: count }, (_, k) => first + k * 583.924);

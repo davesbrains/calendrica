@@ -3,7 +3,7 @@
 // script with English beneath, plus the Galactic Standard overlay (cal.galactic).
 
 import * as d3 from 'https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm';
-import { planetary as P, gregorianFromFixed, fixedFromGregorian } from '../src/index.js';
+import { planetary as P, astronomy as A, gregorianFromFixed, fixedFromGregorian } from '../src/index.js';
 
 const rdOf = ([year, month, day]) => fixedFromGregorian({ year, month, day }) + 0.5;
 
@@ -23,7 +23,7 @@ import { scriptText, scriptOnArc, scriptsReady } from './script.js';
 import { moonPath } from './tithi.js';
 import { drawWhy, drawLore } from './planet-notes.js';
 import { drawStory } from './planet-stories.js';
-import { getLens, lensNames, lensBar, venusAlignments } from './planet-lens.js';
+import { getLens, lensNames, lensBar, venusAlignments, doorOfVisit } from './planet-lens.js';
 import { faceWeek } from './planet-grids.js';
 
 const TAU = Math.PI * 2;
@@ -426,9 +426,27 @@ function drawVenus(svg, d, cal, tip, rd, extra) {
     const pts = venusAlignments(rd + 0.5).map((t) => ({ t, ls: P.sunFromPlanet('venus', t).ls }));
     svg.append('path').attr('class', `venus-pentagram ${lens}`).attr('d', `M${pts.map((p) => at(p.ls, 262).join(',')).join(' L')} Z`);
     for (const p of pts) holidayMark(svg, tip, ...at(p.ls, 262), `${N.holidays.align}, about ${P.fmtUT(p.t).replace(/ \d\d:\d\d.*$/, '')}`, N.people);
+    if (story) {
+      // The year in five months, the arcs between the points where Earth passes: the Cloudborne's Doors, the Veil's Embraces.
+      const word = lens === 'settlers' ? 'Door' : 'Embrace';
+      // The Cloudborne's year: five months, the Doors — the arcs between the points where Earth passes.
+      // Numbered in the order Earth visits them (Door I that of March 2025), so Venus meets them in the pentagram's order.
+      const doors = pts.map((p) => ({ ...p, door: doorOfVisit(p.t), when: P.fmtUT(p.t).replace(/^\d+ /, '').replace(/,.*$/, '') })).sort((a, b) => a.ls - b.ls);
+      const here = doors.findIndex((p, i) => { const next = doors[(i + 1) % 5].ls; return next > p.ls ? d.ls >= p.ls && d.ls < next : d.ls >= p.ls || d.ls < next; });
+      doors.forEach((p, i) => {
+        const l0 = p.ls;
+        const l1 = doors[(i + 1) % 5].ls + (i === 4 ? 360 : 0);
+        const current = i === here;
+        const days = ((l1 - l0) / 360) * P.PERIODS.venus.orbit;
+        svg.append('path').attr('class', `venus-station${i % 2 ? ' alt' : ''}${current ? ' current' : ''}`)
+          .attr('d', d3.arc()({ innerRadius: 270, outerRadius: 312, startAngle: (l0 / 360) * TAU, endAngle: (l1 / 360) * TAU }))
+          .on('mousemove', (e) => tip(e, `${word} ${p.door}: the arc of the orbit from the point where ${lens === 'settlers' ? 'Earth' : 'the Visitor'} next passes, in ${p.when}, to the next · about ${Math.round(days)} days`)).on('mouseleave', () => tip(null));
+        scriptOnArc(svg, `${word.toUpperCase()} ${p.door}`, { ...S, h: 12, r: 291, at: (l0 + l1) / 2, en: `${word} ${p.door} · ${p.when}` });
+      });
+    }
   }
-  scriptOnArc(svg, N.orbit.s, { ...S, h: 13, r: 291, at: 45, en: N.orbit.en });
-  scriptOnArc(svg, `${N.year.s} ${d.year}`, { ...S, h: 13, r: 291, at: 225, en: `${N.year.en} ${d.year}` });
+  if (!story) scriptOnArc(svg, N.orbit.s, { ...S, h: 13, r: 291, at: 45, en: N.orbit.en });
+  if (!story) scriptOnArc(svg, `${N.year.s} ${d.year}`, { ...S, h: 13, r: 291, at: 225, en: `${N.year.en} ${d.year}` });
   const [ox, oy] = at(d.ls, 291);
   svg.append('circle').attr('class', 'venus-mark').attr('cx', ox).attr('cy', oy).attr('r', 9)
     .on('mousemove', (e) => tip(e, `Venus at Ls ${d.ls.toFixed(1)}° · year ${d.year}`)).on('mouseleave', () => tip(null));
@@ -779,17 +797,51 @@ function modelNote(t) {
 function drawJupiter(svg, d, cal, tip, rd, extra) {
   const S = { script: cal.script, style: cal.style };
   const { lens, N, SCI, story } = lensOf('jupiter');
-  if (story) svg.attr('viewBox', `-340 -340 680 ${cal.script === 'latin' ? 720 : 740}`); // room for the week line below
+  const yearRing = lens === 'settlers'; // the Callistans' year of Earth passings, round the outside
+  const top = yearRing ? -400 : -340;
+  if (story) svg.attr('viewBox', `-340 ${top} 680 ${(cal.script === 'latin' ? 720 : 740) + (yearRing ? 80 : 0)}`); // room for the week line below
   // The face: the moons as nested rings turning in the 1 : 2 : 4 Laplace resonance, sunlight from the left.
-  scriptText(svg, `${N.year.s} ${d.year}`, { ...S, h: 24, x: 0, y: -330, en: `${N.year.en} ${d.year}` });
+  scriptText(svg, `${N.year.s} ${d.year}`, { ...S, h: 24, x: 0, y: yearRing ? -392 : -330, en: `${N.year.en} ${d.year}` });
   const radii = [120, 175, 230, 290];
   const theta = (m) => m.theta;
   const t = rd + 0.5;
   svg.append('rect').attr('class', 'jup-shadow').attr('x', 0).attr('y', -40).attr('width', 320).attr('height', 80);
-  sunSymbol(svg, -320, -300, 10);
-  svg.append('text').attr('class', 'axis-label').attr('x', -300).attr('y', -296).text('sunlight');
-  emblem(svg, 'jupiter', lens, 300, -300);
-  if (story) weekLine(svg, cal, d, rd, tip, S, 0, cal.script === 'latin' ? 320 : 340);
+  const cornerY = yearRing ? -362 : -300;
+  sunSymbol(svg, -320, cornerY, 10);
+  svg.append('text').attr('class', 'axis-label').attr('x', -300).attr('y', cornerY + 4).text('sunlight');
+  emblem(svg, 'jupiter', lens, 300, cornerY);
+  if (yearRing) {
+    // Earth passes between Jupiter and the Sun about eleven times a Jovian year: the Callistans' stations of the year,
+    // the seasons of the shortest signal and the easiest supply runs. Placed by Jupiter's solar longitude.
+    const passes = [];
+    let from = d.yearStart - 420;
+    for (let k = 0; k < 16; k += 1) {
+      const tp = A.nextSynodicEvent('jupiter', from, 0.5);
+      if (tp > d.yearEnd + 420) break;
+      passes.push({ t: tp, ls: P.sunFromPlanet('jupiter', tp).ls });
+      from = tp + 1;
+    }
+    const inYear = passes.filter((p) => p.t >= d.yearStart && p.t < d.yearEnd);
+    passes.forEach((p, i) => {
+      const next = passes[i + 1];
+      if (!next || next.t < d.yearStart || p.t >= d.yearEnd) return;
+      const n = inYear.indexOf(p) + 1; // 0 for the station carried over from last year
+      const current = p.t <= t && t < next.t;
+      const l1 = next.ls < p.ls ? next.ls + 360 : next.ls;
+      const e = A.heliocentricPosition('earth', p.t);
+      const j = A.heliocentricPosition('jupiter', p.t);
+      const au = Math.hypot(j.x - e.x, j.y - e.y, j.z - e.z);
+      svg.append('path').attr('class', `jup-station${n % 2 ? ' alt' : ''}${current ? ' current' : ''}`)
+        .attr('d', d3.arc()({ innerRadius: 300, outerRadius: 318, startAngle: (p.ls / 360) * TAU, endAngle: (l1 / 360) * TAU }))
+        .on('mousemove', (e2) => tip(e2, `${n ? `Passing ${n} of Jovian year ${d.year}` : `The last passing of year ${d.year - 1}`}: Earth between Jupiter and the Sun on ${P.fmtUT(p.t).replace(/,.*$/, '')}, ${au.toFixed(2)} AU away (signals ${Math.round((au * 499) / 60)} minutes each way), until the next passing on ${P.fmtUT(next.t).replace(/,.*$/, '')}`))
+        .on('mouseleave', () => tip(null));
+      if (n) scriptOnArc(svg, `PASSING ${n}`, { ...S, h: 9, r: 309, at: (p.ls + l1) / 2, en: false });
+    });
+    const [jx, jy] = at(d.ls, 309);
+    svg.append('circle').attr('class', 'jup-year-mark').attr('cx', jx).attr('cy', jy).attr('r', 5)
+      .on('mousemove', (e2) => tip(e2, `Jupiter now, at Lₛ ${d.ls.toFixed(1)}° in Jovian year ${d.year}`)).on('mouseleave', () => tip(null));
+  }
+  if (story) weekLine(svg, cal, d, rd, tip, S, 0, (cal.script === 'latin' ? 320 : 340) + (yearRing ? 38 : 0));
   d.moons.forEach((m, i) => {
     const r = radii[i];
     svg.append('circle').attr('class', `gear-ring gear-${m.id}`).attr('r', r);
@@ -815,8 +867,8 @@ function drawJupiter(svg, d, cal, tip, rd, extra) {
   holidayMark(svg, tip, radii[2], 0, N.holidays?.shadow, N.people);
   svg.append('ellipse').attr('class', 'jup-disk').attr('rx', 46).attr('ry', 43);
   const phi = P.laplaceArgument(t);
-  scriptText(svg, `${N.laplace.s} ${Math.round(phi)}`, { ...S, h: 13, x: 0, y: 296, en: `${N.laplace.en} ${Math.round(phi)}°` });
-  holidayMark(svg, tip, -110, 304, N.holidays?.never, N.people);
+  scriptText(svg, `${N.laplace.s} ${Math.round(phi)}`, { ...S, h: 13, x: 0, y: yearRing ? 330 : 296, en: `${N.laplace.en} ${Math.round(phi)}°` });
+  holidayMark(svg, tip, -110, yearRing ? 338 : 304, N.holidays?.never, N.people);
 
   drawJovianStrip(extra, d, cal, tip, rd);
   drawJovianAlmanac(extra, d, cal, tip, rd);
@@ -924,6 +976,40 @@ function drawSaturn(svg, d, cal, tip, rd, extra) {
     else holidayMark(svg, tip, -78, ly + 9, N.holidays?.[l], N.people);
   });
   festivalMarks(svg, d, cal, tip, (ls) => pos(ls, 1.0));
+  // The ring stations: the settlers' year by how open the rings look — Thin (edge-on, within 5°), Opening, Wide (18° and more), Closing — once on each face.
+  let station = null;
+  if (lens === 'settlers') {
+    const stateAt = (t) => {
+      const b = P.sunFromPlanet('saturn', t).declination;
+      const a = Math.abs(b);
+      const next = Math.abs(P.sunFromPlanet('saturn', t + 30).declination);
+      const face = b >= 0 ? 'north face' : 'south face';
+      return a < 5 ? 'Thin' : a >= 18 ? `Wide, ${face}` : next > a ? `Opening, ${face}` : `Closing, ${face}`;
+    };
+    const span = d.yearEnd - d.yearStart;
+    const marks = [];
+    let prev = stateAt(d.yearStart);
+    let start = d.yearStart;
+    for (let k = 1; k <= 360; k += 1) {
+      const tk = d.yearStart + (span * k) / 360;
+      const sk = k === 360 ? null : stateAt(tk);
+      if (sk !== prev) { marks.push({ name: prev, from: start, to: tk }); prev = sk; start = tk; }
+    }
+    const tNow = rd + 0.5;
+    station = marks.find((m) => tNow >= m.from && tNow < m.to) ?? marks[marks.length - 1];
+    marks.forEach((m, i) => {
+      const l0 = P.sunFromPlanet('saturn', m.from).ls;
+      let l1 = P.sunFromPlanet('saturn', m.to - 1).ls;
+      if (l1 < l0) l1 += 360;
+      const pts = d3.range(l0, l1 + 0.5, 2).map((l) => pos(l, 1.1));
+      const current = m === station;
+      svg.append('path').attr('class', `saturn-station${i % 2 ? ' alt' : ''}${current ? ' current' : ''}`).attr('d', d3.line()(pts))
+        .on('mousemove', (e) => tip(e, `${m.name}: ${P.fmtUT(m.from).replace(/,.*$/, '')} to ${P.fmtUT(m.to).replace(/,.*$/, '')}, about ${((m.to - m.from) / 365.25).toFixed(1)} Earth years`))
+        .on('mouseleave', () => tip(null));
+      const [bx, by] = pos(l0, 1.1);
+      svg.append('circle').attr('class', 'saturn-station-edge').attr('cx', bx).attr('cy', by).attr('r', 2.5);
+    });
+  }
   const [sx, sy] = pos(d.ls);
   sunSymbol(svg, sx, sy, 9).on('mousemove', (e) => tip(e, `Ls ${d.ls.toFixed(1)}° · sunlight ${Math.abs(B).toFixed(1)}° ${B >= 0 ? 'north' : 'south'} of the ring plane`)).on('mouseleave', () => tip(null));
   // The globe with the rings' shadow across it, sunlit from above or below the ring plane.
@@ -958,7 +1044,8 @@ function drawSaturn(svg, d, cal, tip, rd, extra) {
   const quarter = Math.floor(d.ls / 90) + 1;
   const yearNo = lens === 'indigenous' ? (d.year - 1) * 4 + quarter : d.year;
   scriptText(svg, `${N.year.s} ${yearNo}`, { ...S, h: 18, x: 0, y: -70, en: `${N.year.en} ${yearNo}` });
-  scriptText(svg, d.season.toUpperCase(), { ...S, h: 13, x: 0, y: 24 });
+  if (station) scriptText(svg, station.name.toUpperCase().replace(/,/g, ''), { ...S, h: 13, x: 0, y: 24, en: station.name });
+  else scriptText(svg, d.season.toUpperCase(), { ...S, h: 13, x: 0, y: 24 });
   if (P.spokeSeason(B)) scriptText(svg, 'SPOKE SEASON', { ...S, h: 11, x: 0, y: 66 });
   weekLine(svg, cal, d, rd, tip, S, 0, cal.script === 'latin' ? 92 : 100);
 
@@ -1186,9 +1273,49 @@ function drawNeptune(svg, d, cal, tip, rd) {
   [0, 90, 180, 270].forEach((l, i) => {
     const [x, y] = at(l, 250);
     svg.append('circle').attr('class', 'saturn-mark').attr('cx', at(l, 280)[0]).attr('cy', at(l, 280)[1]).attr('r', 4);
-    lensLabel(svg, cal, N.marks[i], SCI.marks[i], { ...S, h: 10, x, y: y - 5 - (story && l === 180 && cal.script === 'latin' ? 12 : 0) });
+    // With the Witness band round the arc, the side labels move inward to clear it.
+    const inset = lens === 'settlers' && (l === 90 || l === 270) ? (l === 90 ? -16 : 16) : 0;
+    lensLabel(svg, cal, N.marks[i], SCI.marks[i], { ...S, h: 10, x: x + inset, y: y - 5 - (story && l === 180 && cal.script === 'latin' ? 12 : 0) });
   });
   festivalMarks(svg, d, cal, tip, (ls) => at(ls, 280));
+  // The Archivists' year: stations of the volume set by Pluto, the Witness — Far, Near, and Within (inside Neptune's own orbit) —
+  // the one world that keeps time with Neptune, twice round for every three volumes.
+  let witness = null;
+  if (lens === 'settlers') {
+    const lonOf = (p) => (Math.atan2(p.y, p.x) * 180) / Math.PI;
+    const plutoAt = (t) => { const p = P.plutoPosition(t); return { r: Math.hypot(p.x, p.y, p.z), lon: lonOf(p) }; };
+    const stateOf = (r) => (r < 30.1 ? 'Within' : r < 40 ? 'Near' : 'Far');
+    const span = d.yearEnd - d.yearStart;
+    const runs = [];
+    for (let k = 0; k <= 330; k += 1) {
+      const tk = d.yearStart + (span * k) / 330;
+      const st = stateOf(plutoAt(tk).r);
+      if (!runs.length || runs[runs.length - 1].state !== st) runs.push({ state: st, from: tk, to: tk });
+      runs[runs.length - 1].to = tk;
+    }
+    const tNow = rd + 0.5;
+    runs.forEach((run, i) => {
+      const l0 = P.sunFromPlanet('neptune', run.from).ls;
+      let l1 = P.sunFromPlanet('neptune', run.to).ls;
+      if (l1 < l0) l1 += 360;
+      const current = tNow >= run.from && tNow <= run.to;
+      const y0 = gregorianFromFixed(Math.floor(run.from)).year;
+      const y1 = gregorianFromFixed(Math.floor(run.to)).year;
+      svg.append('path').attr('class', `witness-station ${run.state.toLowerCase()}${current ? ' current' : ''}`)
+        .attr('d', d3.arc()({ innerRadius: 284, outerRadius: 296, startAngle: (l0 / 360) * TAU, endAngle: (l1 / 360) * TAU }))
+        .on('mousemove', (e) => tip(e, `Witness ${run.state.toLowerCase()}, ${y0}–${y1}: Pluto ${run.state === 'Within' ? 'inside Neptune’s orbit' : run.state === 'Near' ? 'nearer the Sun than 40 AU' : 'out toward its aphelion, beyond 40 AU'}`)).on('mouseleave', () => tip(null));
+      if (current) witness = { ...run, y0, y1 };
+    });
+    const pl = plutoAt(tNow);
+    const nl = lonOf(A.heliocentricPosition('neptune', tNow));
+    const ang = d.ls + (pl.lon - nl);
+    const pn = P.plutoPosition(tNow);
+    const ne = A.heliocentricPosition('neptune', tNow);
+    const apart = Math.hypot(pn.x - ne.x, pn.y - ne.y, pn.z - ne.z);
+    const [wx, wy] = at(ang, 290);
+    svg.append('circle').attr('class', 'witness-mark').attr('cx', wx).attr('cy', wy).attr('r', 6)
+      .on('mousemove', (e) => tip(e, `Pluto, the Witness: ${pl.r.toFixed(1)} AU from the Sun, ${apart.toFixed(1)} AU from Neptune. Its direction from the Sun, on Neptune’s year. Orbit from JPL’s small-body database, good to about half a degree 1900–2100.`)).on('mouseleave', () => tip(null));
+  }
   // History on the arc, by where Neptune was: discovery (1846) and one full orbit later (2011) land together.
   P.NEPTUNE_HISTORY.forEach((h, i) => {
     const t = rdOf(h.date);
@@ -1211,6 +1338,14 @@ function drawNeptune(svg, d, cal, tip, rd) {
   emblem(svg, 'neptune', lens, 0, -178);
   scriptText(svg, `${N.year.s} ${d.year}`, { ...S, h: 22, x: 0, y: -150, en: `${N.year.en} ${d.year}` });
   scriptText(svg, `${d.tritonCycle} ${d.stationDay}`, { ...S, h: 30, x: 0, y: -105 });
+  if (witness) {
+    const shelf = Math.ceil(d.year / 3);
+    const place = ((d.year - 1) % 3) + 1;
+    const text = `Witness ${witness.state.toLowerCase()} · volume ${place} of shelf ${shelf}`;
+    scriptText(svg, text.toUpperCase().replace(/ · /g, ' '), { ...S, h: 10, x: 0, y: cal.script === 'latin' ? -62 : -68, en: text });
+    svg.append('rect').attr('class', 'hover-target').attr('x', -150).attr('y', -66).attr('width', 300).attr('height', 22)
+      .on('mousemove', (e) => tip(e, `${text}. The Archivists number Neptune years as volumes and shelve them in threes: in three volumes Pluto goes round twice (the 3 : 2 resonance), so every shelf the two worlds return to the same arrangement, about 492 years. Within a volume, the stations follow the Witness: Far, Near, and Within, when Pluto passes inside Neptune’s orbit (${witness.state === 'Within' ? 'now' : 'last 1979–1999'}).`)).on('mouseleave', () => tip(null));
+  }
   // The Triton track: the last 12 cycles of 5.88 days, the current one filling (draining, counted down, for the Archivists).
   lensLabel(svg, cal, N.triton, SCI.triton, { ...S, h: 13, x: 0, y: -36 });
   const backward = story;

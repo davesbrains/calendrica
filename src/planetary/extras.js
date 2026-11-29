@@ -341,6 +341,37 @@ export function tritonSubsolarLatitude(t) {
   return Math.asin(-(pole[0] * n.x + pole[1] * n.y + pole[2] * n.z) / r) / D;
 }
 
+/**
+ * Pluto's heliocentric osculating orbit from JPL's Small-Body Database
+ * (134340 Pluto, solution by R. S. Park on DE441; epoch JD 2457588.5 TDB,
+ * 19 July 2016; J2000 ecliptic). Pluto is not in the JPL approximate-element
+ * tables (it was removed), so this fixed orbit is used instead: against
+ * astronomy-engine it stays within about 0.5° of longitude from 1900 to 2100,
+ * growing to about 2° by 1800 and 2200, as the giant planets perturb it.
+ */
+export const PLUTO_ELEMENTS = Object.freeze({
+  a: 39.58862938517124, e: 0.2518378778576892, i: 17.14771140999114, node: 110.2923840543057,
+  peri: 113.7090015158565, meanAnomaly: 38.68366347318184, epochJD: 2457588.5, motion: 0.003956838955553025,
+  source: 'JPL Small-Body Database, osculating elements at 2016 July 19 (DE441)', fitted: { from: 1900, to: 2100 },
+});
+
+/** Pluto's heliocentric position at moment t (R.D.), J2000 ecliptic, AU, from PLUTO_ELEMENTS (two-body). */
+export function plutoPosition(t) {
+  const el = PLUTO_ELEMENTS;
+  const jd = t + 1721424.5;
+  const M = (el.meanAnomaly + el.motion * (jd - el.epochJD)) * D;
+  let E = M;
+  for (let k = 0; k < 50; k += 1) E -= (E - el.e * Math.sin(E) - M) / (1 - el.e * Math.cos(E));
+  const xp = el.a * (Math.cos(E) - el.e);
+  const yp = el.a * Math.sqrt(1 - el.e * el.e) * Math.sin(E);
+  const [co, so, cO, sO, cI, sI] = [Math.cos(el.peri * D), Math.sin(el.peri * D), Math.cos(el.node * D), Math.sin(el.node * D), Math.cos(el.i * D), Math.sin(el.i * D)];
+  return {
+    x: (co * cO - so * sO * cI) * xp + (-so * cO - co * sO * cI) * yp,
+    y: (co * sO + so * cO * cI) * xp + (-so * sO + co * cO * cI) * yp,
+    z: so * sI * xp + co * sI * yp,
+  };
+}
+
 /** Speed (km/h) of the terminator over Mercury's equator: walkable. */
 export const MERCURY_TERMINATOR_SPEED = (2 * Math.PI * 2439.7) / (solarDayLength('mercury') * 24);
 

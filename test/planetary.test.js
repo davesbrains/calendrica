@@ -262,3 +262,29 @@ describe('Mars climate stations', () => {
     }
   });
 });
+
+describe('Pluto', () => {
+  test('agrees with astronomy-engine within 0.6° of longitude and 0.3 AU, 1900–2100', async () => {
+    const AE = await import('astronomy-engine');
+    const eps = (23.4392911 * Math.PI) / 180;
+    for (let y = 1900; y <= 2100; y += 20) {
+      const date = new Date(Date.UTC(y, 0, 1));
+      const p = P.plutoPosition(fixedFromGregorian({ year: y, month: 1, day: 1 }));
+      const v = AE.HelioVector(AE.Body.Pluto, date);
+      const ex = v.x;
+      const ey = v.y * Math.cos(eps) + v.z * Math.sin(eps);
+      const ez = -v.y * Math.sin(eps) + v.z * Math.cos(eps);
+      const dl = (((Math.atan2(p.y, p.x) - Math.atan2(ey, ex)) * 180) / Math.PI + 540) % 360 - 180;
+      expect(Math.abs(dl)).toBeLessThan(0.6);
+      expect(Math.abs(Math.hypot(p.x, p.y, p.z) - Math.hypot(ex, ey, ez))).toBeLessThan(0.3);
+    }
+  });
+  test('inside Neptune’s orbit from 1979 to 1999, perihelion in 1989', () => {
+    const r = (y, m = 7) => { const p = P.plutoPosition(fixedFromGregorian({ year: y, month: m, day: 1 })); return Math.hypot(p.x, p.y, p.z); };
+    expect(r(1978)).toBeGreaterThan(30.0);
+    expect(r(1985)).toBeLessThan(30.0);
+    expect(r(2000)).toBeGreaterThan(30.0);
+    const years = Array.from({ length: 21 }, (_, i) => 1979 + i);
+    expect(years.reduce((a, b) => (r(b) < r(a) ? b : a))).toBe(1989);
+  });
+});

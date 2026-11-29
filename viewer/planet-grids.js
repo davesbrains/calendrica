@@ -8,7 +8,7 @@
 // faceWeek() gives the same reckoning for the face's centre.
 
 import { planetary as P, astronomy as A, gregorianFromFixed, fixedFromGregorian } from '../src/index.js';
-import { getLens, lensNames, WEEKS } from './planet-lens.js';
+import { getLens, lensNames, WEEKS, venusAlignments, doorOfVisit } from './planet-lens.js';
 
 const firstNoon = (moment) => Math.ceil(moment - 0.5); // the Earth date whose noon (U.T.) is the first at or after moment
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -491,35 +491,60 @@ function sleepsIn(start, length, n, label) {
   return cells;
 }
 
-/** Venus: drift-days of about four sleeps (two in light, two in dark), six to a tack. */
+/**
+ * Venus (the Cloudborne): the month is a Door — the fifth of the orbit
+ * between two of the five points where Earth passes (the pentagram), about
+ * 45 days, numbered by the order of Earth's coming visits. The week is a
+ * drift-day of about four sleeps; a door holds 11 or 12 of them.
+ */
+/**
+ * The door of Venus's orbit containing moment t: the five arcs between the
+ * points where Earth passes (the pentagram), numbered I–V in the order Earth
+ * visits them (Door I that of March 2025; doorOfVisit). Venus therefore
+ * passes them through its year in the pentagram's order. Shared by the
+ * Cloudborne (Doors) and the Veil (Embraces).
+ */
+function venusDoorAt(t) {
+  const doors = venusAlignments(t).map((ta) => ({ visit: ta, ls: P.sunFromPlanet('venus', ta).ls, door: doorOfVisit(ta) })).sort((a, b) => a.ls - b.ls);
+  const soonest = doors.reduce((a, b) => (b.visit < a.visit ? b : a));
+  const ls = P.sunFromPlanet('venus', t).ls;
+  const k = doors.findIndex((p, i) => { const next = doors[(i + 1) % 5].ls; return next > p.ls ? ls >= p.ls && ls < next : ls >= p.ls || ls < next; });
+  const orbit = P.PERIODS.venus.orbit;
+  const start = P.nextSeason('venus', doors[k].ls, t - 60, orbit);
+  const end = P.nextSeason('venus', doors[(k + 1) % 5].ls, start + 1, orbit);
+  return { doors, door: doors[k], soonest, start, end };
+}
+
 function venusSettlers(cal, d) {
-  const W = WEEKS.venus.settlers;
-  const tack = Math.floor((d.cycle - 1) / 6) + 1;
+  const t = cal.lastRd + 0.5;
+  const { doors, door, soonest, start, end } = venusDoorAt(t);
+  void doors;
+  const when = (x) => P.fmtUT(x).replace(/^\d+ /, '').replace(/,.*$/, '');
   const cols = ['First light', 'Second light', 'First dark', 'Rest dark'];
+  // Drift-days (station cycles from the start of the Venus year) whose middle falls in this door.
   const rows = [];
-  for (let k = 0; k < 6; k += 1) {
-    const c = (tack - 1) * 6 + k + 1;
-    const start = d.yearStart + (c - 1) * d.habitat;
-    if (start >= d.yearEnd) break;
-    const ground = P.localSolarTime('venus', start + d.habitat / 2);
+  const c0 = Math.ceil((start - d.yearStart) / d.habitat - 0.5) + 1;
+  for (let c = c0, n = 1; d.yearStart + (c - 0.5) * d.habitat < end; c += 1, n += 1) {
+    const s0 = d.yearStart + (c - 1) * d.habitat;
+    const ground = P.localSolarTime('venus', s0 + d.habitat / 2);
     const lit = ground >= 6 && ground < 18;
-    const cells = sleepsIn(start, d.habitat, 4, (rd, col) => ({
+    const cells = sleepsIn(s0, d.habitat, 4, (rd, col) => ({
       label: col + 1,
-      title: `${W.days[k]}, ${cols[col].toLowerCase()} sleep · ${fmtDay(rd)} · ${col < 2 ? 'the station in sunlight' : 'the station in the dark'}; the ground below ${lit ? 'in daylight' : 'in night, glowing dull red'}`,
+      title: `Door ${door.door}, drift-day ${n}, ${cols[col].toLowerCase()} sleep · ${fmtDay(rd)} · ${col < 2 ? 'the station in sunlight' : 'the station in the dark'}; the ground below ${lit ? 'in daylight' : 'in night, glowing dull red'}`,
       glyph: { type: 'ground', lit: col < 2 },
       rest: col === 3,
     }));
-    rows.push({ label: W.days[k], title: `Drift day ${c}: one trip round Venus on the 4-day winds`, cells });
+    rows.push({ label: `Drift day ${n}`, title: `Drift-day ${n} of Door ${door.door}: one trip round Venus on the 4-day winds`, cells });
   }
   return {
-    title: `Tack ${tack} · Year ${d.year}`,
-    facePrefix: `Tack ${tack}`,
-    subtitle: 'A month of six drift-days; each drift-day a week of about four sleeps',
-    key: 'Disc: the station in sunlight (full) or dark (hollow). Shaded: the rest sleep. An empty cell is a sleep the drift-day was too short to hold.',
+    title: `Door ${door.door} · Year ${d.year}`,
+    facePrefix: `Door ${door.door}`,
+    subtitle: `A month of the orbit, ${Math.round(end - start)} days, between the doors where Earth passes; Earth’s next visit at this door: ${when(door.visit)}`,
+    key: `${rows.length} drift-days, each a week of about four sleeps. Disc: the station in sunlight (full) or dark (hollow). Shaded: the rest sleep. An empty cell is a sleep the drift-day was too short to hold.`,
     rowHead: 'Drift day',
     columns: cols.map((c) => ({ label: c, name: c })),
     rows,
-    note: 'A drift-day lasts about 94 hours: the station rides the 4-day winds once round the planet, about two sleeps in sunlight and two in the dark. The Cloudborne work three sleeps and rest the fourth; because a drift-day is two hours short of four full days, about every twelfth drift-day holds only three sleeps. Six drift-days make a tack, their month of about 23½ days.',
+    note: `The Cloudborne’s months are the five Doors: the arcs of Venus’s orbit between the points where Earth passes, which the next five visits trace as a pentagram over eight years. Venus’s orbit is nearly round, so each door is about 45 days, holding 11 or 12 drift-days. A drift-day is one trip round the planet on the 4-day winds, about two sleeps in sunlight and two in the dark; they work three sleeps and rest the fourth. Doors are numbered in the order Earth visits them, one every 584 days (Door I in March 2025, I again in 2033), so Venus meets them through its year in the order of the pentagram. The next visit is at Door ${soonest.door} (${when(soonest.visit)}).`,
   };
 }
 
@@ -700,32 +725,43 @@ function mercuryIndigenous(cal, d) {
   };
 }
 
-/** Venus: the Veil sense the Visitor — Earth, brightening and fading as it nears and leaves over 584 days. */
+/**
+ * Venus: the Veil keep the same divisions as the Cloudborne, in their own
+ * words. Their months are the Five Embraces — the arcs of the orbit in which
+ * the Visitor (Earth) comes closest — and their weeks are turns, one ride
+ * round the world on the 4-day winds (the settlers' drift-days). Each turn
+ * shows how near the Visitor is.
+ */
 function venusIndigenous(cal, d) {
-  const span = d.yearEnd - d.yearStart;
-  const count = Math.round(span / d.habitat);
-  const dist = (t) => { const e = A.heliocentricPosition('earth', t); const v = A.heliocentricPosition('venus', t); return Math.hypot(e.x - v.x, e.y - v.y, e.z - v.z); };
-  const items = [];
-  for (let c = 1; c <= count; c += 1) {
+  const t = cal.lastRd + 0.5;
+  const { door, soonest, start, end } = venusDoorAt(t);
+  const when = (x) => P.fmtUT(x).replace(/^\d+ /, '').replace(/,.*$/, '');
+  const dist = (x) => { const e = A.heliocentricPosition('earth', x); const v = A.heliocentricPosition('venus', x); return Math.hypot(e.x - v.x, e.y - v.y, e.z - v.z); };
+  const cells = [];
+  const c0 = Math.ceil((start - d.yearStart) / d.habitat - 0.5) + 1;
+  for (let c = c0, n = 1; d.yearStart + (c - 0.5) * d.habitat < end; c += 1, n += 1) {
     const mid = d.yearStart + (c - 0.5) * d.habitat;
     const r = dist(mid);
     const trend = dist(mid + 5) - dist(mid - 5);
-    const state = r < 0.6 ? 'Near' : r > 1.5 ? 'Far' : trend < 0 ? 'Approaching' : 'Leaving';
-    items.push({ c, rd: firstNoon(mid - d.habitat / 2), r, state });
+    const mood = r < 0.6 ? 'near' : r > 1.5 ? 'far' : trend < 0 ? 'approaching' : 'leaving';
+    const s0 = d.yearStart + (c - 1) * d.habitat;
+    cells.push({
+      label: n, rd: firstNoon(s0), name: `turn ${n}`, mood, sub: r.toFixed(2), // (the count is added below) current: t >= s0 && t < s0 + d.habitat,
+      title: `Embrace ${door.door}, turn ${n} · from ${fmtDay(Math.floor(s0))} · the Visitor ${mood}, ${r.toFixed(2)} AU`,
+      glyph: { type: 'visitor', size: Math.min(1, 0.3 / r) },
+    });
   }
-  const { rows, runs } = stretchRows(items, 10, (it, i, n) => ({
-    label: i + 1, rd: it.rd, name: `turn ${i + 1} of ${n}`, sub: it.r.toFixed(2), current: it.c === d.cycle,
-    title: `The Visitor ${it.state.toLowerCase()}, turn ${i + 1} of ${n} · from ${fmtDay(it.rd)} · Earth ${it.r.toFixed(2)} AU away`,
-    glyph: { type: 'visitor', size: Math.min(1, 0.3 / it.r) },
-  }), (state, n) => `${state} · ${n}`);
+  for (const c of cells) c.name = `${c.name} of ${cells.length} · the Visitor ${c.mood}`;
+  const moods = cells.map((c) => c.mood).filter((m, i, all) => m !== all[i - 1]);
+  const moodLine = moods.length === 1 ? `the Visitor ${moods[0]} throughout` : `the Visitor ${moods.join(', then ')}`;
   return {
-    title: `Turns of the Veil · Year ${d.year}`,
-    subtitle: 'Stretches of the Visitor, as the Veil sense Earth come and go',
-    key: 'Each row a stretch of the Visitor, with its length in turns (drift-days). Disc and number: Earth’s distance that turn, in AU — larger when near.',
-    rowHead: 'Visitor',
-    columns: Array.from({ length: 10 }, (_, i) => ({ label: String(i + 1) })),
-    rows,
-    note: `Venus has no seasons to speak of: its axis is nearly upright and its orbit nearly round. The one slow change the Veil can sense is the Visitor — Earth — swelling to the brightest thing in their sky when it passes closest every 584 days, then shrinking away. They live by its stretches: Approaching, Near, Leaving, Far. This year: ${runs.map((r) => `${r.state} ${r.items.length}`).join(', ')} turns.`,
+    title: `Embrace ${door.door} · Year ${d.year}`,
+    subtitle: `One of the Five Embraces, ${Math.round(end - start)} days: ${moodLine}. The Visitor’s next embrace here: ${when(door.visit)}`,
+    key: `${cells.length} turns, one ride round the world on the 4-day winds. Disc and number: the Visitor (Earth) and its distance that turn, in AU — larger and smaller as it nears.`,
+    rowHead: 'Turns',
+    columns: Array.from({ length: 6 }, (_, i) => ({ label: String(i + 1) })),
+    rows: chunk(cells, 6).map((cs, i) => ({ label: `${i * 6 + 1}–${i * 6 + cs.length}`, name: `Embrace ${door.door}`, cells: cs })),
+    note: `The Veil keep the same divisions as the Cloudborne, in their own words. Their weeks are turns, each one ride round the world on the winds. Their months are the Five Embraces, the arcs of the orbit where the Visitor comes closest, numbered in the order it embraces them, one every 584 days; the next is Embrace ${soonest.door} (${when(soonest.visit)}). Between embraces the Visitor shrinks to a faint spark and swells again.`,
   };
 }
 

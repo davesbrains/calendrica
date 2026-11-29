@@ -1151,3 +1151,20 @@ button[aria-current="date"] .gg-pace.back { fill: var(--accent-ink); }
 .planet-grid button[aria-current="date"] .cell-pace { color: var(--accent-ink); }
 .mars-sector.station.alt { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
 .mars-sector.station.current { fill: color-mix(in srgb, var(--accent) 32%, var(--surface)); }
+.venus-station { fill: #ffffff; fill-opacity: 0.05; stroke: #dfe8f5; stroke-opacity: 0.25; cursor: help; }
+.venus-station.alt { fill-opacity: 0.1; }
+.venus-station.current { fill: #dfe8f5; fill-opacity: 0.22; }
+.jup-station { fill: color-mix(in srgb, var(--accent) 7%, var(--surface)); stroke: var(--line); cursor: help; }
+.jup-station.alt { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.jup-station.current { fill: color-mix(in srgb, var(--accent) 32%, var(--surface)); stroke: var(--accent); }
+.jup-year-mark { fill: var(--silver); stroke: var(--ink); stroke-width: 1.4; cursor: help; }
+.saturn-station { fill: none; stroke: color-mix(in srgb, var(--accent) 30%, var(--surface)); stroke-width: 6; stroke-linecap: butt; cursor: help; }
+.saturn-station.alt { stroke: color-mix(in srgb, var(--accent) 50%, var(--surface)); }
+.saturn-station.current { stroke: var(--accent); stroke-width: 8; }
+.saturn-station-edge { fill: var(--ink); }
+.witness-station { stroke: var(--surface); stroke-width: 1; cursor: help; }
+.witness-station.far { fill: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.witness-station.near { fill: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.witness-station.within { fill: color-mix(in srgb, var(--accent) 60%, var(--surface)); }
+.witness-station.current { stroke: var(--accent); stroke-width: 2; }
+.witness-mark { fill: var(--silver); stroke: var(--ink); stroke-width: 1.4; cursor: help; }
