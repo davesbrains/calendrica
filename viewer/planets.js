@@ -23,7 +23,7 @@ import { scriptText, scriptOnArc, scriptsReady } from './script.js';
 import { moonPath } from './tithi.js';
 import { drawWhy, drawLore } from './planet-notes.js';
 import { drawStory } from './planet-stories.js';
-import { getLens, lensNames, lensBar } from './planet-lens.js';
+import { getLens, lensNames, lensBar, venusAlignments } from './planet-lens.js';
 
 const TAU = Math.PI * 2;
 const at = (deg, r) => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r];
@@ -56,6 +56,37 @@ const face = (container, cls) => {
   return svg;
 };
 
+/** The current lens for a planet: its names, the science names, and whether a story lens is on. */
+function lensOf(planet) {
+  const lens = getLens();
+  return { lens, N: lensNames(planet, lens), SCI: lensNames(planet, 'science'), story: lens !== 'science' };
+}
+
+/** A label in the current lens, with the science name as a caption when they differ. */
+function lensLabel(svg, cal, name, sci, opts, { ring = false } = {}) {
+  const same = getLens() === 'science' || !sci || name.s === sci.s;
+  if (cal.script !== 'latin') {
+    const el = scriptText(svg, name.s, { ...opts, en: same ? name.en : `${name.en} · ${sci.en}` });
+    return ring ? el.classed('ring-halo', true) : el;
+  }
+  const el = scriptText(svg, name.s, { ...opts, en: name.en });
+  if (ring) el.classed('ring-halo', true);
+  if (!same) {
+    svg.append('text').attr('class', `lens-caption${ring ? ' on-ring' : ''}`).attr('x', opts.x).attr('y', opts.y + opts.h * 1.3 + 8)
+      .attr('text-anchor', opts.anchor ?? 'middle').text(sci.en);
+  }
+  return el;
+}
+
+/** A holiday diamond for the current story lens, with who keeps it on hover. */
+function holidayMark(svg, tip, x, y, text, people) {
+  const lens = getLens();
+  if (lens === 'science' || !text) return;
+  svg.append('path').attr('class', `lens-holiday ${lens}`).attr('d', d3.symbol(d3.symbolDiamond, 70)()).attr('transform', `translate(${x},${y})`)
+    .on('mousemove', (e) => tip(e, `${text} — kept by ${people}`)).on('mouseleave', () => tip(null));
+}
+
+
 // ---------------------------------------------------------------------------
 // Mercury: two concentric orbit rings make one solar cycle.
 
@@ -66,20 +97,7 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
   const SCI = lensNames('mercury', 'science');
   const story = lens !== 'science';
   // A label in the current lens, with the science name as a caption when they differ.
-  const label = (name, sci, opts, ringLabel = false) => {
-    const same = !story || name.s === sci.s;
-    if (cal.script !== 'latin') {
-      const el = scriptText(svg, name.s, { ...opts, en: same ? name.en : `${name.en} · ${sci.en}` });
-      return ringLabel ? el.classed('ring-halo', true) : el;
-    }
-    const el = scriptText(svg, name.s, { ...opts, en: name.en });
-    if (ringLabel) el.classed('ring-halo', true);
-    if (!same) {
-      svg.append('text').attr('class', `lens-caption${ringLabel ? ' on-ring' : ''}`).attr('x', opts.x).attr('y', opts.y + opts.h * 1.3 + 8)
-        .attr('text-anchor', opts.anchor ?? 'middle').text(sci.en);
-    }
-    return el;
-  };
+  const label = (name, sci, opts, ringLabel = false) => lensLabel(svg, cal, name, sci, opts, { ring: ringLabel });
   const rings = [{ ring: 1, r: 255 }, { ring: 2, r: 185 }];
   const days = 88;
   const arc = d3.arc();
@@ -182,7 +200,7 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
     else svg.selectAll('text.script-en').filter((_, i, all) => i === all.length - 1).classed('label-halo', true);
   }
   if (story) {
-    emblem(svg, lens, 0, -92);
+    emblem(svg, 'mercury', lens, 0, -92);
     scriptText(svg, `${N.cycle.s} ${d.cycle}`, { ...S, h: 11, x: 0, y: -74, en: `${N.cycle.en} ${d.cycle}` });
   }
   scriptText(svg, `${d.cycle} ${d.ring} ${pad2(d.day)}`, { ...S, h: 30, x: 0, y: -40 });
@@ -213,25 +231,65 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
   return legend;
 }
 
-/** A small line emblem for the people of the current lens. */
-function emblem(svg, lens, x, y) {
+/** A small line emblem for the people of the current lens, one per planet and lens. */
+function emblem(svg, planet, lens, x, y) {
+  if (lens === 'science') return;
   const g = svg.append('g').attr('class', `emblem ${lens}`).attr('transform', `translate(${x},${y})`);
-  if (lens === 'settlers') {
-    // A rail habitat: a domed car on a curved rail.
-    g.append('path').attr('d', 'M-16,2 L-16,-4 Q-16,-7 -13,-7 L13,-7 Q16,-7 16,-4 L16,2 Z');
-    g.append('path').attr('d', 'M-8,-7 A8,7 0 0 1 8,-7');
-    g.append('circle').attr('cx', -9).attr('cy', 5).attr('r', 3);
-    g.append('circle').attr('cx', 9).attr('cy', 5).attr('r', 3);
-    g.append('path').attr('class', 'rail').attr('d', 'M-24,10 Q0,6 24,10');
-  } else {
-    // Frost in the ice: a six-armed crystal.
-    for (let i = 0; i < 6; i += 1) {
-      const a = (i * Math.PI) / 3;
-      const [ex, ey] = [Math.sin(a) * 11, -Math.cos(a) * 11];
-      const [bx, by] = [Math.sin(a) * 6, -Math.cos(a) * 6];
-      g.append('line').attr('x2', ex).attr('y2', ey);
-      for (const s of [-1, 1]) g.append('line').attr('x1', bx).attr('y1', by).attr('x2', bx + Math.sin(a + s * 0.8) * 4).attr('y2', by - Math.cos(a + s * 0.8) * 4);
-    }
+  const line = (x1, y1, x2, y2) => g.append('line').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2);
+  const path = (dd) => g.append('path').attr('d', dd);
+  const key = `${planet}-${lens}`;
+  switch (key) {
+    case 'mercury-settlers': // a rail habitat: a domed car on a curved rail
+      path('M-16,2 L-16,-4 Q-16,-7 -13,-7 L13,-7 Q16,-7 16,-4 L16,2 Z'); path('M-8,-7 A8,7 0 0 1 8,-7');
+      g.append('circle').attr('cx', -9).attr('cy', 5).attr('r', 3); g.append('circle').attr('cx', 9).attr('cy', 5).attr('r', 3);
+      path('M-24,10 Q0,6 24,10');
+      break;
+    case 'mercury-indigenous': // frost in the ice: a six-armed crystal
+      for (let i = 0; i < 6; i += 1) {
+        const a = (i * Math.PI) / 3;
+        const [bx, by] = [Math.sin(a) * 6, -Math.cos(a) * 6];
+        line(0, 0, Math.sin(a) * 11, -Math.cos(a) * 11);
+        for (const s of [-1, 1]) line(bx, by, bx + Math.sin(a + s * 0.8) * 4, by - Math.cos(a + s * 0.8) * 4);
+      }
+      break;
+    case 'venus-settlers': // a cloud station: an envelope over a gondola
+      path('M-18,-4 Q-18,-14 0,-14 Q18,-14 18,-4 Q18,4 0,4 Q-18,4 -18,-4 Z'); line(-8, 4, -5, 10); line(8, 4, 5, 10); path('M-7,10 L7,10 L5,14 L-5,14 Z');
+      break;
+    case 'venus-indigenous': // a veil: three drifting folds
+      for (const dy of [-8, 0, 8]) path(`M-20,${dy} Q-10,${dy - 6} 0,${dy} T20,${dy}`);
+      break;
+    case 'mars-settlers': // a farming dome with a shoot
+      path('M-20,8 L20,8'); path('M-15,8 A15,15 0 0 1 15,8'); line(0, 8, 0, -1); path('M0,1 Q-5,-2 -6,-6 Q-1,-5 0,1'); path('M0,-1 Q5,-4 6,-8 Q1,-7 0,-1');
+      break;
+    case 'mars-indigenous': // brine in the rock: a drop between strata
+      path('M-22,-10 L22,-10'); path('M-22,12 L22,12'); path('M0,-6 Q7,3 0,8 Q-7,3 0,-6 Z');
+      break;
+    case 'jupiter-settlers': // the almanac: an open ledger
+      path('M0,-8 Q-9,-12 -18,-9 L-18,9 Q-9,6 0,10 Q9,6 18,9 L18,-9 Q9,-12 0,-8 Z'); line(0, -8, 0, 10); line(-13, -3, -5, -4); line(5, -4, 13, -3); line(-13, 2, -5, 1); line(5, 1, 13, 2);
+      break;
+    case 'jupiter-indigenous': // a vent and its tide: rising ripples
+      path('M-6,12 L-3,2 L3,2 L6,12 Z'); path('M-12,-2 Q0,-8 12,-2'); path('M-17,-8 Q0,-15 17,-8');
+      break;
+    case 'saturn-settlers': // a ring station: a balloon station under a ring arc
+      g.append('circle').attr('r', 7).attr('cy', -1); line(0, 6, 0, 11); path('M-5,11 L5,11'); path('M-22,0 Q0,-12 22,0');
+      break;
+    case 'saturn-indigenous': // a methane lake: ripples on the shore
+      g.append('ellipse').attr('rx', 18).attr('ry', 7); g.append('ellipse').attr('rx', 11).attr('ry', 4); g.append('ellipse').attr('rx', 4).attr('ry', 1.5);
+      break;
+    case 'uranus-settlers': // a habitat ring
+      g.append('ellipse').attr('rx', 18).attr('ry', 7); g.append('ellipse').attr('rx', 11).attr('ry', 3.5); line(-18, 0, -11, 0); line(11, 0, 18, 0);
+      break;
+    case 'uranus-indigenous': // the march: chevrons along a road
+      for (const dx of [-14, -2, 10]) path(`M${dx},-7 L${dx + 7},0 L${dx},7`);
+      break;
+    case 'neptune-settlers': // the archive: a bound volume
+      path('M-12,-12 L10,-12 L10,12 L-12,12 Z'); line(-7, -12, -7, 12); line(-2, -5, 6, -5); line(-2, 0, 6, 0);
+      break;
+    case 'neptune-indigenous': // the fall: a spiral inward
+      path('M0,0 m0,-2 a2,2 0 1,1 -2,2 a5,5 0 1,1 5,5 a9,9 0 1,1 -9,-9 a13,13 0 1,1 13,13');
+      break;
+    default:
+      g.remove();
   }
 }
 
@@ -330,6 +388,7 @@ function drawMercuryResonance(extra, cal) {
 
 function drawVenus(svg, d, cal, tip, rd, extra) {
   const S = { script: cal.script, style: cal.style, ink: 'white' };
+  const { lens, N, SCI, story } = lensOf('venus');
   svg.append('circle').attr('class', 'venus-field').attr('r', 330);
   const arc = d3.arc();
   // Outer: the orbit, by solar longitude.
@@ -340,28 +399,40 @@ function drawVenus(svg, d, cal, tip, rd, extra) {
     svg.append('line').attr('class', 'venus-tick').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2);
   }
   festivalMarks(svg, d, cal, tip, (ls) => at(ls, 320));
-  scriptOnArc(svg, 'ORBIT', { ...S, h: 13, r: 291, at: 45 });
-  scriptOnArc(svg, `YEAR ${d.year}`, { ...S, h: 13, r: 291, at: 225 });
+  // The pentagram: the next five Earth–Venus alignments, joined in time order (each ~144° on from the last).
+  if (story) {
+    const pts = venusAlignments(rd + 0.5).map((t) => ({ t, ls: P.sunFromPlanet('venus', t).ls }));
+    svg.append('path').attr('class', `venus-pentagram ${lens}`).attr('d', `M${pts.map((p) => at(p.ls, 262).join(',')).join(' L')} Z`);
+    for (const p of pts) holidayMark(svg, tip, ...at(p.ls, 262), `${N.holidays.align}, about ${P.fmtUT(p.t).replace(/ \d\d:\d\d.*$/, '')}`, N.people);
+  }
+  scriptOnArc(svg, N.orbit.s, { ...S, h: 13, r: 291, at: 45, en: N.orbit.en });
+  scriptOnArc(svg, `${N.year.s} ${d.year}`, { ...S, h: 13, r: 291, at: 225, en: `${N.year.en} ${d.year}` });
   const [ox, oy] = at(d.ls, 291);
   svg.append('circle').attr('class', 'venus-mark').attr('cx', ox).attr('cy', oy).attr('r', 9)
     .on('mousemove', (e) => tip(e, `Venus at Ls ${d.ls.toFixed(1)}° · year ${d.year}`)).on('mouseleave', () => tip(null));
   // Inner: the station's light and work cycle, dawn at the top.
   svg.append('path').attr('class', 'venus-light').attr('d', arc({ innerRadius: 170, outerRadius: 230, startAngle: 0, endAngle: Math.PI }));
   svg.append('path').attr('class', 'venus-dark').attr('d', arc({ innerRadius: 170, outerRadius: 230, startAngle: Math.PI, endAngle: TAU }));
+  if (lens === 'indigenous') {
+    // The shimmer: the Veil colonies brightening as the light returns.
+    svg.append('path').attr('class', 'veil-shimmer').attr('d', arc({ innerRadius: 222, outerRadius: 236, startAngle: 0, endAngle: (40 / 360) * TAU }))
+      .on('mousemove', (e) => tip(e, 'The shimmer: the Veil colonies brighten their pigments as the drift carries them into sunlight')).on('mouseleave', () => tip(null));
+  }
   for (let h = 0; h < 24; h += 1) {
     const [x1, y1] = at(h * 15, 170);
     const [x2, y2] = at(h * 15, h % 6 === 0 ? 230 : 182);
     svg.append('line').attr('class', 'venus-tick').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2);
   }
   dawnSymbol(svg, 0, -250, 8).attr('class', 'sym-dawn venus');
-  scriptOnArc(svg, 'LIGHT', { ...S, h: 12, r: 200, at: 90 });
-  scriptOnArc(svg, 'DARK', { ...S, h: 12, r: 200, at: 270 });
+  holidayMark(svg, tip, 16, -244, N.holidays?.west, N.people);
+  scriptOnArc(svg, N.light.s, { ...S, h: 12, r: 200, at: 90, en: N.light.en });
+  scriptOnArc(svg, N.dark.s, { ...S, h: 12, r: 200, at: 270, en: N.dark.en });
   const [hx, hy] = at((d.hour / 24) * 360, 200);
   svg.append('line').attr('class', 'venus-hand').attr('x1', 0).attr('y1', 0).attr('x2', hx).attr('y2', hy);
   svg.append('circle').attr('class', 'venus-mark').attr('cx', hx).attr('cy', hy).attr('r', 7)
     .on('mousemove', (e) => tip(e, `Station hour ${d.hour.toFixed(1)} of the ${(d.habitat * 24).toFixed(1)}-hour light cycle`)).on('mouseleave', () => tip(null));
   // The Sun rises in the west on Venus (it spins backwards).
-  scriptText(svg, 'SUN RISES WEST', { ...S, h: 11, x: 0, y: 238 });
+  lensLabel(svg, cal, N.west, SCI.west, { ...S, h: 11, x: 0, y: 238 - (story && cal.script === 'latin' ? 4 : 0) }, { ring: true });
   // The surface's own 117-day day, as a slow hand on the hub's rim.
   const surface = P.localSolarTime('venus', rd + 0.5);
   const [sxh, syh] = at((surface / 24) * 360, 118);
@@ -369,15 +440,25 @@ function drawVenus(svg, d, cal, tip, rd, extra) {
   svg.append('line').attr('class', 'venus-slow').attr('x1', 0).attr('y1', 0).attr('x2', sxh).attr('y2', syh);
   svg.append('circle').attr('class', 'venus-mark').attr('cx', sxh).attr('cy', syh).attr('r', 4)
     .on('mousemove', (e) => tip(e, `The surface: local time ${hhmm(surface)} at the prime meridian, in a 117-Earth-day day`)).on('mouseleave', () => tip(null));
+  emblem(svg, 'venus', lens, 0, -96);
   scriptText(svg, `${d.year}`, { ...S, h: 32, x: 0, y: -74 });
   scriptText(svg, `${pad2(d.cycle)} ${pad2(Math.floor(d.hour))}`, { ...S, h: 24, x: 0, y: -24 });
-  scriptText(svg, d.lit ? 'DAY' : 'NIGHT', { ...S, h: 14, x: 0, y: 26 });
+  const part = d.lit ? N.day : N.night;
+  scriptText(svg, part.s, { ...S, h: 14, x: 0, y: 26, en: part.en });
   drawEarthFromVenus(extra, cal, tip, rd);
-  return [
+  const legend = [
     ['ORBIT · YEAR', `outer dial: Venus’s orbit, from its northern spring equinox (Ls ${d.ls.toFixed(0)}° now)`],
     ['LIGHT · DARK', 'inner dial: the light and work cycle of a station drifting with the 4-day cloud tops (≈ 94-hour day)'],
     [`${d.year} · ${pad2(d.cycle)} ${pad2(Math.floor(d.hour))}`, `year ${d.year}, station cycle ${d.cycle}, hour ${Math.floor(d.hour)}`],
   ];
+  if (story) {
+    legend.unshift(
+      [`${N.orbit.en} · ${N.year.en}`, `as ${N.people} name it: ${N.notes.orbit}`],
+      [`${N.light.en} · ${N.dark.en}`, N.notes.light],
+      ['◆', `holidays of ${N.people}; hover for each`],
+    );
+  }
+  return legend;
 }
 
 /** Earth in Venus's sky: the brightest planet there, full and closest every 584 days. */
@@ -416,21 +497,43 @@ function gateShape(g, kind, x, y, size) {
   return s;
 }
 
+/** Mars's air pressure through the year, 0 (thinnest) to 1 (fullest): a schematic of the Viking curve. */
+function marsPressure(ls) {
+  const pts = [[0, 0.55], [60, 0.65], [150, 0], [250, 1], [345, 0.45], [360, 0.55]];
+  for (let i = 1; i < pts.length; i += 1) {
+    if (ls <= pts[i][0]) {
+      const [[a, pa], [b, pb]] = [pts[i - 1], pts[i]];
+      const f = (ls - a) / (b - a);
+      return pa + (pb - pa) * (0.5 - 0.5 * Math.cos(Math.PI * f));
+    }
+  }
+  return pts[0][1];
+}
+
 function drawMars(svg, d, cal, tip, rd, extra) {
   const S = { script: cal.script, style: cal.style };
+  const { lens, N, SCI, story } = lensOf('mars');
   svg.attr('viewBox', '-450 -400 900 800');
   const months = cal.months(d.year);
   const arc = d3.arc();
   const R = { outerIn: 232, outerOut: 300, tickIn: 196, tickOut: 228, climateOut: 190, climateMid: 170, climateIn: 150 };
+  // Labels outside the ring, nudged at the sides as the gate names are.
+  const outside = (ls, h) => {
+    const [lx, ly] = at(ls, R.outerOut + 46);
+    const side = ls === 90 || ls === 270;
+    return { x: lx + (ls === 90 ? 40 : ls === 270 ? -40 : 0), y: side ? ly - 32 : ls === 0 ? ly - 30 : ly - (Math.cos((ls * Math.PI) / 180) > 0 ? h + 16 : 2) };
+  };
   for (const m of months) {
     const a0 = (m.ls / 360) * TAU;
     const a1 = ((m.ls + 30) / 360) * TAU;
     const current = m.month === d.month;
+    const name = N.months?.[m.month - 1];
     svg.append('path').attr('class', `mars-sector${m.gate ? ' gate-sector' : ''}${current ? ' current' : ''}`)
       .attr('d', arc({ innerRadius: R.outerIn, outerRadius: R.outerOut, startAngle: a0, endAngle: a1 }))
-      .on('mousemove', (e) => tip(e, `Month ${m.month}: Ls ${m.ls}°–${m.ls + 30}° · ${m.sols} sols · begins ${P.fmtUT(m.crossing)}${m.gate ? ` · gate: ${m.gate.name}` : ''}`))
+      .on('mousemove', (e) => tip(e, `${name ? `${name.en} (month ${m.month})` : `Month ${m.month}`}: Ls ${m.ls}°–${m.ls + 30}° · ${m.sols} sols · begins ${P.fmtUT(m.crossing)}${m.gate ? ` · gate: ${m.gate.name}` : ''}`))
       .on('mouseleave', () => tip(null));
-    scriptOnArc(svg, pad2(m.month), { ...S, h: 16, r: (R.outerIn + R.outerOut) / 2 + 6, at: m.ls + 15 });
+    if (name) scriptOnArc(svg, name.s, { ...S, h: 12, r: (R.outerIn + R.outerOut) / 2 + 5, at: m.ls + 15, en: name.en });
+    else scriptOnArc(svg, pad2(m.month), { ...S, h: 16, r: (R.outerIn + R.outerOut) / 2 + 6, at: m.ls + 15 });
     for (let s2 = 0; s2 < m.sols; s2 += 1) {
       const ang = m.ls + (s2 / m.sols) * 30;
       const [x1, y1] = at(ang, R.tickIn);
@@ -440,34 +543,55 @@ function drawMars(svg, d, cal, tip, rd, extra) {
     if (m.gate) {
       const [gx, gy] = at(m.ls, R.outerOut + 22);
       gateShape(svg, m.gate.marker, gx, gy, 9);
-      const [lx, ly] = at(m.ls, R.outerOut + 46);
-      const side = m.ls === 90 || m.ls === 270;
-      scriptText(svg, m.gate.name.toUpperCase(), { ...S, h: 14, x: lx + (m.ls === 90 ? 40 : m.ls === 270 ? -40 : 0), y: side ? ly - 32 : m.ls === 0 ? ly - 30 : ly - 2 });
+      if (lens !== 'indigenous') {
+        const [lx, ly] = at(m.ls, R.outerOut + 46);
+        const side = m.ls === 90 || m.ls === 270;
+        scriptText(svg, m.gate.name.toUpperCase(), { ...S, h: 14, x: lx + (m.ls === 90 ? 40 : m.ls === 270 ? -40 : 0), y: side ? ly - 32 : m.ls === 0 ? ly - 30 : ly - 2 });
+      }
       const [x1, y1] = at(m.ls, R.climateIn);
       const [x2, y2] = at(m.ls, R.outerOut + 8);
       svg.append('line').attr('class', 'gate-line').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2);
     }
   }
   festivalMarks(svg, d, cal, tip, (ls) => at(ls, R.outerOut + 10));
-  // The climate year: two lanes inside the sol ticks.
-  for (const c of P.MARS_CLIMATE) {
-    const lane = c.id.endsWith('cap') ? [R.climateIn, R.climateMid - 2] : [R.climateMid, R.climateOut];
-    const active = d.ls >= c.from && d.ls < c.to;
-    svg.append('path').attr('class', `mars-climate climate-${c.id}${active ? ' active' : ''}`)
-      .attr('d', arc({ innerRadius: lane[0], outerRadius: lane[1], startAngle: (c.from / 360) * TAU, endAngle: (c.to / 360) * TAU }))
-      .on('mousemove', (e) => tip(e, `${c.name} (Ls ${c.from}°–${c.to}°): ${c.note}`)).on('mouseleave', () => tip(null));
+  if (lens === 'indigenous') {
+    // The planet's breath: air pressure through the year, as the Deep Brine feel it.
+    for (let ls = 0; ls < 360; ls += 3) {
+      const p = marsPressure(ls + 1.5);
+      svg.append('path').attr('class', 'mars-breath')
+        .style('fill', `color-mix(in srgb, var(--merc-hot) ${Math.round(p * 90)}%, var(--merc-night))`)
+        .attr('d', arc({ innerRadius: R.climateIn, outerRadius: R.climateOut, startAngle: (ls / 360) * TAU, endAngle: ((ls + 3.2) / 360) * TAU }))
+        .on('mousemove', (e) => tip(e, `Lₛ ${ls}°: the air at ${Math.round(p * 100)}% of the way from its thinnest to its fullest (schematic, after the Viking pressure record)`))
+        .on('mouseleave', () => tip(null));
+    }
+    for (const [ls, name] of N.breaths) {
+      const o = outside(ls, 14);
+      scriptText(svg, name.s, { ...S, h: 13, x: o.x, y: o.y, en: name.en });
+    }
+  } else {
+    // The climate year: two lanes inside the sol ticks.
+    for (const c of P.MARS_CLIMATE) {
+      const lane = c.id.endsWith('cap') ? [R.climateIn, R.climateMid - 2] : [R.climateMid, R.climateOut];
+      const active = d.ls >= c.from && d.ls < c.to;
+      svg.append('path').attr('class', `mars-climate climate-${c.id}${active ? ' active' : ''}`)
+        .attr('d', arc({ innerRadius: lane[0], outerRadius: lane[1], startAngle: (c.from / 360) * TAU, endAngle: (c.to / 360) * TAU }))
+        .on('mousemove', (e) => tip(e, `${c.name} (Ls ${c.from}°–${c.to}°): ${c.note}`)).on('mouseleave', () => tip(null));
+    }
   }
   // Perihelion and aphelion.
-  for (const [ls, label] of [[P.MARS_PERIHELION_LS, 'PERIHELION'], [P.MARS_APHELION_LS, 'APHELION']]) {
+  for (const [ls, key] of [[P.MARS_PERIHELION_LS, 'peri'], [P.MARS_APHELION_LS, 'aph']]) {
     const [x, y] = at(ls, R.outerOut + 8);
     svg.append('path').attr('class', 'apsis').attr('d', `M${x},${y} l-6,-10 h12 z`).attr('transform', `rotate(${ls} ${x} ${y})`);
+    if (lens === 'indigenous') continue; // the Breaths take this place
     const [lx, ly] = at(ls, R.outerOut + 30);
-    scriptText(svg, label, { ...S, h: 11, x: lx, y: ly - 5 });
+    lensLabel(svg, cal, N[key], SCI[key], { ...S, h: 11, x: lx, y: ly - 5 });
   }
+  for (const [ls, text] of N.holidays ?? []) holidayMark(svg, tip, ...at(ls, R.outerIn - 1), text, N.people);
   const [mx, my] = at(d.ls, R.tickIn - 14);
   svg.append('line').attr('class', 'hand').attr('x1', 0).attr('y1', 0).attr('x2', mx).attr('y2', my);
   sunSymbol(svg, mx, my, 8).on('mousemove', (e) => tip(e, `Ls ${d.ls.toFixed(2)}° · ${hhmm(d.mtc)} MTC`)).on('mouseleave', () => tip(null));
   svg.append('circle').attr('class', 'hub').attr('r', 140);
+  emblem(svg, 'mars', lens, 0, -104);
   scriptText(svg, cal.short(d), { ...S, h: 30, x: 0, y: -62 });
   scriptText(svg, hhmm(d.mtc).replace(':', ' : '), { ...S, h: 16, x: 0, y: -14 });
   const stamp = svg.append('g').attr('class', 'mars-stamp').attr('transform', 'translate(-70,34)');
@@ -475,18 +599,40 @@ function drawMars(svg, d, cal, tip, rd, extra) {
   for (let i = 0; i < d.stamp.afterGate; i += 1) stamp.append('line').attr('class', 'cut').attr('x1', 22 + i * 7).attr('x2', 22 + i * 7).attr('y1', 4).attr('y2', 24);
   for (let i = 0; i < d.stamp.bars; i += 1) stamp.append('rect').attr('x', 44 + i * 9).attr('y', 4).attr('width', 5).attr('height', 20);
   for (let i = 0; i < d.stamp.notches; i += 1) stamp.append('line').attr('class', 'notch').attr('x1', 44 + d.stamp.bars * 9 + i * 7).attr('x2', 44 + d.stamp.bars * 9 + i * 7).attr('y1', 14).attr('y2', 24);
-  const active = P.marsClimateAt(d.ls);
-  if (active.length) scriptText(svg, active[0].name.toUpperCase(), { ...S, h: 11, x: 0, y: 78 });
+  if (lens === 'indigenous') {
+    const p = marsPressure(d.ls);
+    const rising = marsPressure(d.ls + 2) > p;
+    scriptText(svg, rising ? 'BREATHING IN' : 'BREATHING OUT', { ...S, h: 11, x: 0, y: 78, en: rising ? 'Breathing in' : 'Breathing out' });
+  } else {
+    const active = P.marsClimateAt(d.ls);
+    if (active.length) scriptText(svg, active[0].name.toUpperCase(), { ...S, h: 11, x: 0, y: 78 });
+  }
+  if (lens === 'settlers') scriptText(svg, `DEIMOS WEEK ${d.stamp.bars + 1}`, { ...S, h: 11, x: 0, y: 100, en: `Deimos week ${d.stamp.bars + 1}` });
 
   drawMarsSky(extra, d, cal, tip, rd);
   drawEarthMars(extra, cal, tip, rd);
-  return [
+  const legend = [
     [cal.short(d), `year ${d.year} (counted from 1 C.E.; Mars Year ${d.marsYear} in the scientific count from 1955) · month ${d.month} · sol ${d.sol}`],
     ['01 … 12', 'months: 30° sectors of solar longitude (Lₛ); ticks are sols'],
     ['FIRST LIGHT · HIGH SUN · BALANCE · LONG NIGHT', 'the seasonal gates at Lₛ 0°, 90°, 180°, 270° (northern seasons)'],
     ['inner rings', 'the climate year: aphelion cloud belt and dust storm season (outer lane), the polar caps retreating (inner lane)'],
     ['PERIHELION · APHELION', 'closest to and farthest from the Sun: dust storms gather near perihelion'],
   ];
+  if (lens === 'settlers') {
+    legend.unshift(
+      ['Thaw … Clear Sky', 'the twelve months as the Gatekeepers name them, from the farming year and the dust season'],
+      [`Deimos week ${d.stamp.bars + 1}`, 'each bar of five sols in the tally is a Deimos week: Deimos returns to the same place in the sky every ~5.3 sols'],
+      ['◆', 'holidays of the Gatekeepers; hover for each'],
+    );
+  }
+  if (lens === 'indigenous') {
+    legend.unshift(
+      ['Breath band', 'the inner band shows Mars’s air pressure through the year, which rises and falls by about 25–30% as carbon dioxide freezes onto each pole (schematic, after Viking). The Deep Brine sense the sky only as this breath'],
+      ['Deep Exhale · Full Breath · Lesser Exhale', 'the Deep Brine’s holy days, at the turns of the breath'],
+      ['◆', 'holidays of the Deep Brine; hover for each'],
+    );
+  }
+  return legend;
 }
 
 /** The sky over Jezero Crater for the current sol: the Sun, and Phobos rising twice in the west. */
@@ -546,13 +692,27 @@ function drawEarthMars(extra, cal, tip, rd) {
 
 function drawJupiter(svg, d, cal, tip, rd, extra) {
   const S = { script: cal.script, style: cal.style };
+  const { lens, N, SCI, story } = lensOf('jupiter');
+  if (story) svg.attr('viewBox', `-340 -340 680 ${cal.script === 'latin' ? 720 : 740}`); // room for the week line below
   // The face: the moons as nested rings turning in the 1 : 2 : 4 Laplace resonance, sunlight from the left.
-  scriptText(svg, `JOVIAN YEAR ${d.year}`, { ...S, h: 24, x: 0, y: -330 });
+  scriptText(svg, `${N.year.s} ${d.year}`, { ...S, h: 24, x: 0, y: -330, en: `${N.year.en} ${d.year}` });
   const radii = [120, 175, 230, 290];
   const theta = (m) => m.theta;
+  const t = rd + 0.5;
   svg.append('rect').attr('class', 'jup-shadow').attr('x', 0).attr('y', -40).attr('width', 320).attr('height', 80);
   sunSymbol(svg, -320, -300, 10);
   svg.append('text').attr('class', 'axis-label').attr('x', -300).attr('y', -296).text('sunlight');
+  emblem(svg, 'jupiter', lens, 300, -300);
+  if (story) {
+    // The Ganymede week (Callistans) or the count of Europa's squeezes (Tideborn), through the Jovian year.
+    const period = lens === 'settlers' ? 7.15455296 : 3.551181041; // Ganymede's and Europa's orbits, days
+    const since = t - d.yearStart;
+    const count = Math.floor(since / period) + 1;
+    const day = Math.floor(since - (count - 1) * period) + 1;
+    const text = lens === 'settlers' ? `${N.week.s} ${count} DAY ${day}` : `${N.week.s} ${count}`;
+    const en = lens === 'settlers' ? `${N.week.en} ${count}, day ${day}` : `${N.week.en} ${count} of the year`;
+    scriptText(svg, text, { ...S, h: 13, x: 0, y: cal.script === 'latin' ? 320 : 340, en });
+  }
   d.moons.forEach((m, i) => {
     const r = radii[i];
     svg.append('circle').attr('class', `gear-ring gear-${m.id}`).attr('r', r);
@@ -566,22 +726,43 @@ function drawJupiter(svg, d, cal, tip, rd, extra) {
     const ang = 90 + theta(m);
     const [mx, my] = at(ang, r);
     svg.append('line').attr('class', 'gear-spoke').attr('x1', 0).attr('y1', 0).attr('x2', mx).attr('y2', my);
+    if (lens === 'indigenous' && m.id === 'europa') {
+      // The Tideborn's world, rippling with the squeeze.
+      for (const rr of [15, 21, 27]) svg.append('circle').attr('class', 'tide-ripple').attr('cx', mx).attr('cy', my).attr('r', rr);
+    }
     svg.append('circle').attr('class', `jup-moon${m.behind && Math.abs(m.x) < 1 ? ' eclipsed' : ''}`).attr('cx', mx).attr('cy', my).attr('r', 9 - i * 0.5)
-      .on('mousemove', (e) => tip(e, `${m.name}: period ${m.period.toFixed(2)} days${i < 3 ? ` (${[1, 2, 4][i]}× Io’s)` : ''}; ${m.behind && Math.abs(m.x) < 1 ? 'in Jupiter’s shadow' : `${m.theta.toFixed(0)}° from the far side`}`))
+      .on('mousemove', (e) => tip(e, `${m.name}${story ? ` (${N.moons[i].en})` : ''}: period ${m.period.toFixed(2)} days${i < 3 ? ` (${[1, 2, 4][i]}× Io’s)` : ''}; ${m.behind && Math.abs(m.x) < 1 ? 'in Jupiter’s shadow' : `${m.theta.toFixed(0)}° from the far side`}`))
       .on('mouseleave', () => tip(null));
-    scriptText(svg, m.name.toUpperCase(), { ...S, h: 11, x: mx, y: my + 12 });
+    lensLabel(svg, cal, N.moons[i], SCI.moons[i], { ...S, h: 11, x: mx, y: my + 12 });
   });
+  holidayMark(svg, tip, radii[2], 0, N.holidays?.shadow, N.people);
   svg.append('ellipse').attr('class', 'jup-disk').attr('rx', 46).attr('ry', 43);
-  const phi = P.laplaceArgument(rd + 0.5);
-  scriptText(svg, `LAPLACE ${Math.round(phi)}`, { ...S, h: 13, x: 0, y: 300 });
+  const phi = P.laplaceArgument(t);
+  scriptText(svg, `${N.laplace.s} ${Math.round(phi)}`, { ...S, h: 13, x: 0, y: 296, en: `${N.laplace.en} ${Math.round(phi)}°` });
+  holidayMark(svg, tip, -110, 304, N.holidays?.never, N.people);
 
   drawJovianStrip(extra, d, cal, tip, rd);
   drawJovianAlmanac(extra, d, cal, tip, rd);
-  return [
+  const legend = [
     [`JOVIAN YEAR ${d.year}`, `Jovian year ${d.year}, counted from 1 C.E.; Jovian solar day ${d.sol} of the year`],
     ['IO · EUROPA · GANYMEDE · CALLISTO', 'the moons on their orbits, sunlight from the left; the band is Jupiter’s shadow. Io, Europa and Ganymede turn 4 : 2 : 1 like meshed gears (12, 24, 48 teeth)'],
     [`LAPLACE ${Math.round(phi)}`, `the Laplace angle λ(Io) − 3λ(Europa) + 2λ(Ganymede) stays near 180°, so the three can never line up on one side of Jupiter`],
   ];
+  if (lens === 'settlers') {
+    legend.unshift(
+      [N.moons.map((x) => x.en).join(' · '), 'the moons as the Callistans use them: Ganymede’s 7.15-day orbit is the civil week, Europa’s the half-week, Io’s the work shift; Callisto is home'],
+      ['Ledger year', 'Jupiter’s 3° tilt gives it almost no seasons: “only paperwork”'],
+      ['◆', 'holidays of the Callistans; hover for each'],
+    );
+  }
+  if (lens === 'indigenous') {
+    legend.unshift(
+      [N.moons.map((x) => x.en).join(' · '), 'the moons as the Tideborn feel them, from under Europa’s ice: Io the Burner, Europa home, Ganymede the slow pull; Callisto, outside the resonance, the silent one'],
+      ['Squeeze', 'Europa’s tide, every 3.55 days; the ripples mark the Tideborn’s ocean'],
+      ['◆', 'holidays of the Tideborn; hover for each'],
+    );
+  }
+  return legend;
 }
 
 /** The classic strip chart: each moon's east–west offset over five days, Jupiter as a band. */
@@ -644,6 +825,7 @@ function drawJovianAlmanac(extra, d, cal, tip, rd) {
 
 function drawSaturn(svg, d, cal, tip, rd, extra) {
   const S = { script: cal.script, style: cal.style };
+  const { lens, N, SCI, story } = lensOf('saturn');
   const B = d.ringOpening;
   // The year around the rings: Ls 0 (equinox) at the right.
   const rx = 300;
@@ -653,12 +835,16 @@ function drawSaturn(svg, d, cal, tip, rd, extra) {
   svg.attr('viewBox', `-360 ${-half} 720 ${2 * half}`);
   const ring = svg.append('g').attr('class', 'saturn-ring');
   for (const [k, cls] of [[1, 'ring-a'], [0.86, 'ring-b'], [0.7, 'ring-c']]) ring.append('ellipse').attr('class', cls).attr('rx', rx * k).attr('ry', ry * k);
-  [[0, 'EQUINOX'], [90, 'SOLSTICE'], [180, 'EQUINOX'], [270, 'SOLSTICE']].forEach(([l, label]) => {
-    const [x, y] = pos(l, 1.08);
-    svg.append('circle').attr('class', `saturn-mark${label === 'EQUINOX' ? ' equinox' : ''}`).attr('cx', pos(l)[0]).attr('cy', pos(l)[1]).attr('r', label === 'EQUINOX' ? 7 : 4);
-    const below = l === 0 || l === 180;
+  [0, 90, 180, 270].forEach((l, i) => {
+    const [, y] = pos(l, 1.08);
+    const equinox = l === 0 || l === 180;
+    svg.append('circle').attr('class', `saturn-mark${equinox ? ' equinox' : ''}`).attr('cx', pos(l)[0]).attr('cy', pos(l)[1]).attr('r', equinox ? 7 : 4);
     const off = Math.max(Math.abs(y) + 12, 160);
-    scriptText(svg, label, { ...S, h: 12, x: below ? pos(l)[0] * 0.9 : 0, y: below ? pos(l)[1] + 22 : (l === 90 ? -off - 30 : off) });
+    const ly = equinox ? pos(l)[1] + 22 : (l === 90 ? -off - 30 - (story ? 8 : 0) : off);
+    lensLabel(svg, cal, N.marks[i], SCI.marks[i], { ...S, h: 12, x: equinox ? pos(l)[0] * 0.9 : 0, y: ly });
+    // Equinox marks sit on the ring; the solstice points are hidden by the globe, so their marks go beside the label.
+    if (equinox) holidayMark(svg, tip, pos(l)[0], pos(l)[1] - 14, N.holidays?.[l], N.people);
+    else holidayMark(svg, tip, -78, ly + 9, N.holidays?.[l], N.people);
   });
   festivalMarks(svg, d, cal, tip, (ls) => pos(ls, 1.0));
   const [sx, sy] = pos(d.ls);
@@ -667,29 +853,59 @@ function drawSaturn(svg, d, cal, tip, rd, extra) {
   const Rg = 120;
   const globe = svg.append('g').attr('class', 'saturn-globe-g');
   globe.append('circle').attr('class', 'saturn-globe').attr('r', Rg);
+  const clip = globe.append('clipPath').attr('id', 'saturn-clip');
+  clip.append('circle').attr('r', Rg);
   const band = P.ringShadowBand(B);
   const latY = (lat) => -Math.sin((lat * Math.PI) / 180) * Rg;
   if (band) {
     const [a, b] = [band.from, band.to].sort((p, q) => p - q);
-    const clip = globe.append('clipPath').attr('id', 'saturn-clip');
-    clip.append('circle').attr('r', Rg);
     globe.append('rect').attr('class', 'ring-shadow').attr('clip-path', 'url(#saturn-clip)')
       .attr('x', -Rg).attr('width', 2 * Rg).attr('y', latY(b)).attr('height', Math.max(1.5, latY(a) - latY(b)))
       .on('mousemove', (e) => tip(e, `The rings’ shadow lies across ${Math.abs(a).toFixed(0)}°–${Math.abs(b).toFixed(0)}° ${band.hemisphere} latitude at noon; it narrows to the equator at equinox and broadens toward solstice.`))
       .on('mouseleave', () => tip(null));
   }
+  if (lens === 'indigenous') {
+    // The Slow Ones' rain, falling in the summer hemisphere and moving pole to pole over the decades.
+    const north = d.ls < 180;
+    const rain = globe.append('g').attr('class', 'slow-rain').attr('clip-path', 'url(#saturn-clip)')
+      .on('mousemove', (e) => tip(e, `Rain over the ${north ? 'northern' : 'southern'} lakes: on Titan the methane rain follows Saturn’s seasons from pole to pole`)).on('mouseleave', () => tip(null));
+    for (let k = 0; k < 18; k += 1) {
+      const x = -100 + (k * 37) % 200;
+      const lat = 52 + ((k * 13) % 30);
+      const y = latY(north ? lat : -lat);
+      rain.append('line').attr('x1', x).attr('y1', y - 7).attr('x2', x - 3).attr('y2', y + 7);
+    }
+  }
   for (const lat of [-60, -30, 0, 30, 60]) globe.append('line').attr('class', 'globe-lat').attr('x1', -Rg * Math.cos((lat * Math.PI) / 180)).attr('x2', Rg * Math.cos((lat * Math.PI) / 180)).attr('y1', latY(lat)).attr('y2', latY(lat));
-  scriptText(svg, `YEAR ${d.year}`, { ...S, h: 18, x: 0, y: -70 });
+  emblem(svg, 'saturn', lens, -320, -half + 34);
+  const quarter = Math.floor(d.ls / 90) + 1;
+  const yearNo = lens === 'indigenous' ? (d.year - 1) * 4 + quarter : d.year;
+  scriptText(svg, `${N.year.s} ${yearNo}`, { ...S, h: 18, x: 0, y: -70, en: `${N.year.en} ${yearNo}` });
   scriptText(svg, d.season.toUpperCase(), { ...S, h: 13, x: 0, y: 24 });
   if (P.spokeSeason(B)) scriptText(svg, 'SPOKE SEASON', { ...S, h: 11, x: 0, y: 66 });
 
   drawRingSection(extra, d, cal, tip);
   drawTitan(extra, d, cal, tip);
-  return [
+  const legend = [
     ['EQUINOX · SOLSTICE', 'the year around the rings: at the equinoxes sunlight strikes the rings edge-on (last: May 2025)'],
     [`YEAR ${d.year}`, `Saturn year ${d.year}, counted from 1 C.E.; ${d.season}. The dark band on the globe is the rings’ shadow`],
     ['SPOKE SEASON', 'near equinox, dark radial “spokes” appear on the B ring (seen by Voyager, Hubble and Cassini)'],
   ];
+  if (lens === 'settlers') {
+    legend.unshift(
+      ['Thin Day · Wide Rings', 'as the ring stations name the year: the Thin Day, when the rings vanish edge-on, comes about every 14.7 years'],
+      ['◆', 'holidays of the ring stations; hover for each'],
+    );
+  }
+  if (lens === 'indigenous') {
+    legend.unshift(
+      [`Rain ${yearNo}`, `the Slow Ones count Saturn’s seasons, each 7.4 Earth years, as we count seasons: this is the ${yearNo}th since the count began (four to a Saturn year)`],
+      ['Eye Closing · North Rains · South Rains', 'the equinoxes are “the ring closing its eye”; the solstices bring the long rains to one pole or the other'],
+      ['Rain', 'the dashes on the globe: the summer hemisphere, where the rain falls now'],
+      ['◆', 'holidays of the Slow Ones; hover for each'],
+    );
+  }
+  return legend;
 }
 
 /** Noon cross-section: sunlight crossing the ring plane and shading the winter hemisphere. */
@@ -764,8 +980,8 @@ function drawTitan(extra, d, cal, tip) {
 
 function drawUranus(svg, d, cal, tip, rd, extra) {
   const S = { script: cal.script, style: cal.style };
+  const { lens, N, SCI, story } = lensOf('uranus');
   svg.attr('viewBox', '-340 -260 680 520');
-  const names = ['SPRING', 'SUMMER', 'AUTUMN', 'WINTER'];
   const w = 150;
   const x0 = -310;
   const yearSpan = d.yearEnd - d.yearStart;
@@ -773,7 +989,7 @@ function drawUranus(svg, d, cal, tip, rd, extra) {
     const x = x0 + i * (w + 10);
     const current = i + 1 === d.panel;
     svg.append('rect').attr('class', `uranus-panel${current ? ' current' : ''}`).attr('x', x).attr('y', -180).attr('width', w).attr('height', 260).attr('rx', 6);
-    scriptText(svg, names[i], { ...S, h: 14, x: x + w / 2, y: -160 });
+    lensLabel(svg, cal, N.panels[i], SCI.panels[i], { ...S, h: 14, x: x + w / 2, y: -166 });
     for (let k = 0; k < 6; k += 1) svg.append('line').attr('class', 'uranus-rule').attr('x1', x + 12).attr('x2', x + w - 12).attr('y1', -120 + k * 30).attr('y2', -120 + k * 30);
     const startYear = gregorianFromFixed(Math.floor(d.yearStart + (yearSpan * i) / 4)).year;
     scriptText(svg, `${startYear}`, { ...S, h: 13, x: x + w / 2, y: 50 });
@@ -781,15 +997,49 @@ function drawUranus(svg, d, cal, tip, rd, extra) {
       const frac = (d.ls - i * 90) / 90;
       svg.append('rect').attr('class', 'uranus-progress').attr('x', x + 12).attr('y', 30).attr('width', (w - 24) * frac).attr('height', 8);
     }
+    holidayMark(svg, tip, x, -180, N.holidays?.[i], N.people);
   }
-  scriptText(svg, `URANUS YEAR ${d.year}`, { ...S, h: 22, x: 0, y: -240 });
-  scriptText(svg, `PANEL ${d.panel} DAY ${d.habitatDay}`, { ...S, h: 22, x: 0, y: 120 });
+  if (lens === 'indigenous') {
+    // The March: the sun's latitude through the year, which the Migrants follow under the ice.
+    const xAt = (ls) => { const i = Math.min(3, Math.floor(ls / 90)); return x0 + i * (w + 10) + 12 + ((ls - i * 90) / 90) * (w - 24); };
+    const yAt = (dec) => -45 - dec * 0.85;
+    const pts = d3.range(0, 361, 2).map((f) => {
+      const tt = d.yearStart + (f / 360) * yearSpan;
+      const s = P.sunFromPlanet('uranus', tt);
+      return { ls: Math.min(359.9, s.ls < 1 && f > 300 ? 359.9 : s.ls), dec: s.declination };
+    });
+    for (let i = 0; i < 4; i += 1) {
+      const seg = pts.filter((p) => p.ls >= i * 90 && p.ls < (i + 1) * 90);
+      svg.append('path').attr('class', 'march-path').attr('d', d3.line().x((p) => xAt(p.ls)).y((p) => yAt(p.dec))(seg))
+        .on('mousemove', (e) => tip(e, 'The March: the sun’s latitude through the Uranus year. Up is north. The Migrants follow the light under Titania’s ice, turning around at each equinox')).on('mouseleave', () => tip(null));
+    }
+    const now = P.sunFromPlanet('uranus', rd + 0.5);
+    svg.append('circle').attr('class', 'march-now').attr('cx', xAt(d.ls)).attr('cy', yAt(now.declination)).attr('r', 6)
+      .on('mousemove', (e) => tip(e, `The Migrants now: the sun ${Math.abs(now.declination).toFixed(0)}° ${now.declination >= 0 ? 'north' : 'south'}; the march heads ${now.declination >= 0 ? 'north' : 'south'}`)).on('mouseleave', () => tip(null));
+  }
+  emblem(svg, 'uranus', lens, -290, -230);
+  scriptText(svg, `${N.year.s} ${d.year}`, { ...S, h: 22, x: 0, y: -240, en: `${N.year.en} ${d.year}` });
+  scriptText(svg, `${N.panel.s} ${d.panel} DAY ${d.habitatDay}`, { ...S, h: 22, x: 0, y: 120, en: `${N.panel.en} ${d.panel} Day ${d.habitatDay}` });
   drawUranusLife(extra, d, cal, tip, rd);
-  return [
+  const legend = [
     ['SPRING · SUMMER · AUTUMN · WINTER', 'the four seasonal panels (northern seasons), each about 21 Earth years; the number is the Earth year each began'],
     [`URANUS YEAR ${d.year}`, `Uranus year ${d.year}, from the northern spring equinox of ${gregorianFromFixed(Math.floor(d.yearStart)).year}`],
     [`PANEL ${d.panel} DAY ${d.habitatDay}`, `habitat day ${d.habitatDay} (Uranian solar days of 17.2 hours) of panel ${d.panel}`],
   ];
+  if (lens === 'settlers') {
+    legend.unshift(
+      [N.panels.map((x) => x.en).join(' · '), 'the panels as generations: you belong to the panel you were born in, and contracts, land and debts are written in panels'],
+      ['◆', 'holidays of the Generations: the Turning at each equinox, Midsummer at each solstice; hover for each'],
+    );
+  }
+  if (lens === 'indigenous') {
+    legend.unshift(
+      [N.panels.map((x) => x.en).join(' · '), 'the four stages of the Migrants’ march, following the light from pole to pole under Titania’s ice'],
+      ['The March', 'the line: the sun’s latitude through the year (up is north), which the Migrants follow; the dot is now'],
+      ['◆', 'the Turnings, when the whole people turns around; hover for each'],
+    );
+  }
+  return legend;
 }
 
 /** Uranus: the sunlit pole now, and a lifetime laid along the 84-year year. */
@@ -837,9 +1087,9 @@ function drawUranusLife(extra, d, cal, tip, rd) {
 // ---------------------------------------------------------------------------
 // Neptune: a centuries-scale almanac with a Triton track.
 
-function drawNeptune(svg, d, cal, tip) {
+function drawNeptune(svg, d, cal, tip, rd) {
   const S = { script: cal.script, style: cal.style };
-  const span = d.yearEnd - d.yearStart;
+  const { lens, N, SCI, story } = lensOf('neptune');
   // The outer arc: the whole Neptune year, Earth decades as ticks.
   svg.append('circle').attr('class', 'neptune-arc').attr('r', 280);
   const y0 = gregorianFromFixed(Math.floor(d.yearStart)).year;
@@ -854,10 +1104,10 @@ function drawNeptune(svg, d, cal, tip) {
       scriptText(svg, String(y), { ...S, h: 11, x: lx, y: ly - 6 });
     }
   }
-  [[0, 'EQUINOX'], [90, 'SOLSTICE'], [180, 'EQUINOX'], [270, 'SOLSTICE']].forEach(([l, label]) => {
+  [0, 90, 180, 270].forEach((l, i) => {
     const [x, y] = at(l, 250);
     svg.append('circle').attr('class', 'saturn-mark').attr('cx', at(l, 280)[0]).attr('cy', at(l, 280)[1]).attr('r', 4);
-    scriptText(svg, label, { ...S, h: 10, x, y: y - 5 });
+    lensLabel(svg, cal, N.marks[i], SCI.marks[i], { ...S, h: 10, x, y: y - 5 - (story && l === 180 && cal.script === 'latin' ? 12 : 0) });
   });
   festivalMarks(svg, d, cal, tip, (ls) => at(ls, 280));
   // History on the arc, by where Neptune was: discovery (1846) and one full orbit later (2011) land together.
@@ -867,28 +1117,58 @@ function drawNeptune(svg, d, cal, tip) {
     const [hx, hy] = at(ls, 248 - i * 16);
     svg.append('circle').attr('class', 'history-mark').attr('cx', hx).attr('cy', hy).attr('r', 5)
       .on('mousemove', (e) => tip(e, `${h.name}, ${h.date[0]}: ${h.note}`)).on('mouseleave', () => tip(null));
+    if (i === 0) holidayMark(svg, tip, ...at(ls, 294), N.holidays?.found, N.people);
   });
+  if (lens === 'indigenous') holidayMark(svg, tip, ...at(270, 294), N.holidays.geyser, N.people);
   const [px, py] = at(d.ls, 280);
   sunSymbol(svg, px, py, 9).on('mousemove', (e) => tip(e, `Neptune at Ls ${d.ls.toFixed(1)}°, ${(d.orbitFraction * 100).toFixed(1)}% through year ${d.year} (${y0}–${y1})`)).on('mouseleave', () => tip(null));
   svg.append('circle').attr('class', 'hub').attr('r', 200);
-  scriptText(svg, `YEAR ${d.year}`, { ...S, h: 22, x: 0, y: -150 });
+  if (lens === 'indigenous') {
+    // The fall: Triton spiralling slowly inward, toward the ring it will become.
+    const pts = d3.range(0, 3.2 * 360, 4).map((a) => at(a, 186 - (a / (3.2 * 360)) * 150));
+    svg.append('path').attr('class', 'fallen-spiral').attr('d', d3.line()(pts))
+      .on('mousemove', (e) => tip(e, 'Until the ring: tides are drawing Triton slowly inward; in a few billion years it will be torn apart and may become rings. The Fallen have always known')).on('mouseleave', () => tip(null));
+  }
+  emblem(svg, 'neptune', lens, 0, -178);
+  scriptText(svg, `${N.year.s} ${d.year}`, { ...S, h: 22, x: 0, y: -150, en: `${N.year.en} ${d.year}` });
   scriptText(svg, `${d.tritonCycle} ${d.stationDay}`, { ...S, h: 30, x: 0, y: -105 });
-  // The Triton track: the last 12 cycles of 5.88 days, the current one filling.
-  scriptText(svg, 'TRITON', { ...S, h: 13, x: 0, y: -30 });
+  // The Triton track: the last 12 cycles of 5.88 days, the current one filling (draining, counted down, for the Archivists).
+  lensLabel(svg, cal, N.triton, SCI.triton, { ...S, h: 13, x: 0, y: -36 });
+  const backward = story;
   for (let k = 0; k < 12; k += 1) {
     const x = -165 + k * 28;
-    const fill = k < 11 ? 1 : d.tritonPhase;
+    const fill = k < 11 ? 1 : (backward ? 1 - d.tritonPhase : d.tritonPhase);
     svg.append('rect').attr('class', 'triton-cell').attr('x', x).attr('y', 0).attr('width', 24).attr('height', 40);
     svg.append('rect').attr('class', 'triton-fill').attr('x', x).attr('y', 40 - 40 * fill).attr('width', 24).attr('height', 40 * fill);
   }
   scriptText(svg, `${d.tritonCycle - 11}`, { ...S, h: 11, x: -153, y: 52 });
   scriptText(svg, `${d.tritonCycle}`, { ...S, h: 11, x: 155, y: 52 });
-  return [
+  if (lens === 'settlers') {
+    const left = Math.max(1, Math.ceil((1 - d.tritonPhase) * 5.877));
+    scriptText(svg, `DAY ${left} TO FEAST`, { ...S, h: 12, x: 0, y: 84, en: `${left} ${left === 1 ? 'day' : 'days'} to the feast` });
+  }
+  if (lens === 'indigenous') scriptText(svg, 'UNTIL THE RING', { ...S, h: 12, x: 0, y: 84, en: 'Until the ring' });
+  const legend = [
     ['EQUINOX · SOLSTICE', `the outer arc: Neptune year ${d.year}, ${y0}–${y1}, with Earth decades as ticks and years every half-century`],
     [`${d.tritonCycle} ${d.stationDay}`, `station date: Triton cycle ${d.tritonCycle} since the year began, station day ${d.stationDay}`],
     ['TRITON', 'the Triton track: the last twelve 5.88-day cycles. Triton orbits backwards (retrograde) and is slowly spiralling in; Voyager 2 saw nitrogen geysers in its southern summer'],
     ['● on the arc', 'discovery (1846, Galle), Voyager 2 (1989) and the first full orbit since discovery (2011) — the first and last at the same place'],
   ];
+  if (lens === 'settlers') {
+    legend.unshift(
+      [`Volume ${d.year}`, 'the Archivists number Neptune years as volumes of the archive, each 164.8 Earth years'],
+      ['Backward week', 'Triton’s 5.88-day backwards orbit is the week, and it counts down: the current cell drains toward the feast'],
+      ['◆', 'Return Day, when Neptune comes back to where it was discovered; hover for it'],
+    );
+  }
+  if (lens === 'indigenous') {
+    legend.unshift(
+      ['The spiral', 'Triton is falling: tides draw it slowly inward, toward the ring it will one day become'],
+      ['Quiet · Vents · Geysers', 'the Fallen’s seasons, named by the nitrogen geysers that erupt when summer reaches Triton’s southern cap'],
+      ['◆', 'Geyser Season; hover for it'],
+    );
+  }
+  return legend;
 }
 
 // ---------------------------------------------------------------------------
