@@ -158,7 +158,11 @@ Calendars with named seasons expose `seasonOfMonth(month)`, and the wheel draws 
 
 ### Planetary calendars (`src/planetary/`, exported as `planetary`)
 
-The calendars of `markdowns/Planetary_Calendars_Transcription.md` for Mercury, Venus, Mars, Jupiter, Saturn, Uranus and Neptune (Earth's is left out, as the Earth calendars cover it): design proposals on real astronomy, each lettered in Aurebesh or Mandalorian.
+The planet and moon calendars are **calendrical hypotheses**: thought experiments that ask how people living on each world might naturally keep time, as a way to understand how that world moves (its day, year, seasons and sky). The astronomy is real; the peoples, names and holidays are invented.
+
+The calendars of `markdowns/Planetary_Calendars_Transcription.md` for Mercury, Venus, Mars, Jupiter, Saturn, Uranus and Neptune (Earth's is left out, as the Earth calendars cover it) are design proposals on real astronomy. Each planet has a Science view and, in the viewer, the calendars of its settlers and its indigenous people.
+
+The moon calendars (`src/planetary/moons.js`) cover the Moon, Io, Europa, Ganymede, Callisto, Enceladus, Titan, Titania and Triton. Each moon's day is one trip around its planet; its planet hangs fixed in the sky, going through phases and causing daily eclipses in season; and its planet's year gives the seasons (Triton's tipped orbit gives it its own). Positions come from JPL's planetary satellite mean elements, carried at each moon's sidereal period with node drift; tests check them against the Galilean model and the Moon's real eclipses.
 - **Orbits:** the JPL approximate elements, with Uranus and Neptune added.
 - **Poles and rotation:** IAU constants, checked against astronomy-engine. From them come each planet's solar longitude Lₛ (seasons) and its local solar time.
 - **Mars:** Mars24 (Allison & McEwen 2000) for Lₛ, Mars Sol Date and Coordinated Mars Time, with Mars Years after Piqueux et al. (2015). Twelve 30° months begin on the sol containing the crossing at Airy-0. Mars Years 36–38 match their published starts.

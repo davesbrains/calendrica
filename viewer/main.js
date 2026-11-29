@@ -55,7 +55,7 @@ const planetEntry = (c, starWars) => Object.freeze({
   // Epoch and year rule come from the same definitions that compute the dates.
   get epoch() { return Math.floor(c.firstCountStart()); },
   dayStart: 'midnight',
-  status: 'Proposed civil calendar · fictional names and holidays',
+  status: 'Calendrical hypothesis · real astronomy, invented peoples',
   fromFixed: (rd) => c.dateAt(rd + 0.5),
   format: c.format,
   get notes() {
@@ -77,7 +77,7 @@ const MOON_CALENDARS = planetary.MOON_CALENDARS.map((c) => Object.freeze({
   moon: c,
   epoch: 730120,
   dayStart: 'midnight',
-  status: 'Proposed calendar on real orbits',
+  status: 'Calendrical hypothesis · real orbits, invented peoples',
   fromFixed: (rd) => c.dateAt(rd + 0.5),
   format: c.format,
   notes: `${c.design} Natural clocks: ${c.clocks}. Dates are for noon U.T. of the selected Earth day.`,
@@ -140,9 +140,10 @@ const isTally = (cal) => cal.id === 'lunar-tally';
 const calendars = [
   ...Object.values(CALENDARS).map((c) => VIEWS[c.id] ?? c).filter((c) => supportsYearWheel(c) || isLongCount(c) || isTithiDial(c) || isTally(c)),
   PAWUKON,
+  // The real calendars and instruments first; then the calendrical hypotheses of the planets and moons.
+  ...INSTRUMENTS,
   ...PLANET_CALENDARS.filter((c) => c.edition === 'english'), // the native-script edition is hidden for now
   ...MOON_CALENDARS,
-  ...INSTRUMENTS,
 ];
 const state = { calId: 'gregorian', rd: todayFixed(), lastCalId: 'gregorian' };
 // The Star Wheel's date ring follows the last calendar viewed (not an instrument).
@@ -280,6 +281,15 @@ function renderSelector() {
       .attr('title', (c) => c.name)
       .on('click', (_, c) => setState({ calId: c.id })))
     .attr('aria-checked', (c) => String(c.id === state.calId));
+  // Once, above the planet and moon rows: what these calendars are for.
+  if (selector.select('.selector-note').empty()) {
+    const first = selector.select('button.planet').node();
+    if (first) {
+      const note = selector.insert('p', () => first).attr('class', 'selector-note');
+      note.append('strong').text('Calendrical hypotheses. ');
+      note.append('span').text('The planet and moon calendars are thought experiments: each asks how people living there might naturally keep time, as a way to understand how that world moves, its day, its year, its seasons and its sky. The astronomy is real; the peoples, names and holidays are invented.');
+    }
+  }
   // A label before the planetary group.
   for (const [cls, label] of [['planet', 'Planets'], ['planet-sw', 'Planets · native scripts'], ['moon', 'Moons'], ['instrument', 'Instruments']]) {
     if (selector.select(`.selector-group.group-${cls}`).empty()) {
