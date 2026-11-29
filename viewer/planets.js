@@ -23,6 +23,7 @@ import { scriptText, scriptOnArc, scriptsReady } from './script.js';
 import { moonPath } from './tithi.js';
 import { drawWhy, drawLore } from './planet-notes.js';
 import { drawStory } from './planet-stories.js';
+import { getLens, lensNames, lensBar } from './planet-lens.js';
 
 const TAU = Math.PI * 2;
 const at = (deg, r) => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r];
@@ -60,59 +61,95 @@ const face = (container, cls) => {
 
 function drawMercury(svg, d, cal, tip, rd, extra) {
   const S = { script: cal.script, style: cal.style };
-  const rings = [{ ring: 1, r: 255, from: 'MIDNIGHT', to: 'NOON' }, { ring: 2, r: 185, from: 'NOON', to: 'MIDNIGHT' }];
+  const lens = getLens();
+  const N = lensNames('mercury', lens);
+  const SCI = lensNames('mercury', 'science');
+  const story = lens !== 'science';
+  // A label in the current lens, with the science name as a caption when they differ.
+  const label = (name, sci, opts, ringLabel = false) => {
+    const same = !story || name.s === sci.s;
+    if (cal.script !== 'latin') {
+      const el = scriptText(svg, name.s, { ...opts, en: same ? name.en : `${name.en} · ${sci.en}` });
+      return ringLabel ? el.classed('ring-halo', true) : el;
+    }
+    const el = scriptText(svg, name.s, { ...opts, en: name.en });
+    if (ringLabel) el.classed('ring-halo', true);
+    if (!same) {
+      svg.append('text').attr('class', `lens-caption${ringLabel ? ' on-ring' : ''}`).attr('x', opts.x).attr('y', opts.y + opts.h * 1.3 + 8)
+        .attr('text-anchor', opts.anchor ?? 'middle').text(sci.en);
+    }
+    return el;
+  };
+  const rings = [{ ring: 1, r: 255 }, { ring: 2, r: 185 }];
   const days = 88;
   const arc = d3.arc();
+  const cycle = P.solarDayLength('mercury');
+  const dayAt = (g) => d.cycleStart + ((g + 0.5) / (2 * days)) * cycle; // g: day of the 176-day cycle, 0–175
+  // Surface heat at the reference meridian for each day of the cycle.
+  const heat = d3.range(2 * days).map((g) => {
+    const t = dayAt(g);
+    const alt = P.mercurySunAltitude(t, 0);
+    const temp = P.mercuryTemperature(alt, P.sunFromPlanet('mercury', t).distance);
+    return { t, alt, temp, level: Math.max(0, Math.min(1, (temp + 180) / 610)) };
+  });
+  // The heat pulse as the Underfrost feel it: smoothed and delayed as it soaks into the rock (a story value).
+  const lag = N.lag ?? 0;
+  const pulse = heat.map((_, g) => d3.mean(d3.range(-12, 13), (j) => heat[(((g - lag + j) % 176) + 176) % 176].level));
+  const pMax = d3.max(pulse);
+  const band = (r, k, inner, outer) => arc({ innerRadius: r + inner, outerRadius: r + outer, startAngle: (k / days) * TAU, endAngle: ((k + 1) / days) * TAU });
+  const apsides = [];
   for (const R of rings) {
-    // A heat ring: each day shaded by the surface temperature at the reference meridian.
-    const cycle = P.solarDayLength('mercury');
     svg.append('path').attr('class', 'merc-base').attr('d', arc({ innerRadius: R.r - 22, outerRadius: R.r + 22, startAngle: 0, endAngle: TAU }));
     for (let k = 0; k < days; k += 1) {
-      const t = d.cycleStart + (((R.ring - 1) * days + k + 0.5) / (2 * days)) * cycle;
-      const alt = P.mercurySunAltitude(t, 0);
-      const temp = P.mercuryTemperature(alt, P.sunFromPlanet('mercury', t).distance);
-      const heat = Math.max(0, Math.min(1, (temp + 180) / 610));
-      svg.append('path').attr('class', `merc-heat${alt > 0 ? '' : ' night'}`)
-        .style('fill', alt > 0 ? `color-mix(in srgb, var(--merc-hot) ${Math.round(heat * 100)}%, var(--merc-cool))` : null)
-        .attr('d', arc({ innerRadius: R.r - 22, outerRadius: R.r + 22, startAngle: (k / days) * TAU, endAngle: ((k + 1) / days) * TAU }))
-        .on('mousemove', (e) => tip(e, `Orbit ${R.ring}, day ${k + 1}: ${P.fmtUT(t)} · sun ${alt > 0 ? `${Math.round(alt)}° high` : 'below the horizon'} · about ${Math.round(temp)} °C at the reference meridian`))
+      const g = (R.ring - 1) * days + k;
+      const h = heat[g];
+      const split = lens === 'indigenous';
+      svg.append('path').attr('class', `merc-heat${h.alt > 0 ? '' : ' night'}`)
+        .style('fill', h.alt > 0 ? `color-mix(in srgb, var(--merc-hot) ${Math.round(h.level * 100)}%, var(--merc-cool))` : null)
+        .attr('d', band(R.r, k, split ? -6 : -22, 22))
+        .on('mousemove', (e) => tip(e, `${N.rings[R.ring - 1].en}, day ${k + 1}: ${P.fmtUT(h.t)} · sun ${h.alt > 0 ? `${Math.round(h.alt)}° high` : 'below the horizon'} · about ${Math.round(h.temp)} °C at the reference meridian`))
         .on('mouseleave', () => tip(null));
+      if (split) {
+        const level = pulse[g] / pMax;
+        svg.append('path').attr('class', 'merc-pulse')
+          .style('fill', `color-mix(in srgb, var(--merc-hot) ${Math.round(level * 85)}%, var(--merc-night))`)
+          .attr('d', band(R.r, k, -22, -7))
+          .on('mousemove', (e) => tip(e, `The heat pulse in the crater ice, ${N.rings[R.ring - 1].en} day ${k + 1}: ${Math.round(level * 100)}% of its peak. The surface heat arrives about ${lag} days late and blurred.`))
+          .on('mouseleave', () => tip(null));
+      }
     }
     // Perihelion and aphelion fall once in each orbit ring.
     let peri = null;
     let aph = null;
-    for (let k = 0; k <= days * 4; k += 1) {
-      const t = d.cycleStart + (((R.ring - 1) * days + k / 4) / (2 * days)) * cycle;
+    for (let q = 0; q <= days * 4; q += 1) {
+      const t = d.cycleStart + (((R.ring - 1) * days + q / 4) / (2 * days)) * cycle;
       const r = P.sunFromPlanet('mercury', t).distance;
-      if (!peri || r < peri.r) peri = { k: k / 4, r, t };
-      if (!aph || r > aph.r) aph = { k: k / 4, r, t };
+      if (!peri || r < peri.r) peri = { g: (R.ring - 1) * days + q / 4, r, t, kind: 'peri' };
+      if (!aph || r > aph.r) aph = { g: (R.ring - 1) * days + q / 4, r, t, kind: 'aph' };
     }
-    for (const [m, label] of [[peri, 'PERIHELION'], [aph, 'APHELION']]) {
-      const a = (m.k / days) * 360;
+    apsides.push(peri, aph);
+    for (const m of [peri, aph]) {
+      const a = ((m.g % days) / days) * 360;
       const [x1, y1] = at(a, R.r - 22);
       const [x2, y2] = at(a, R.r + 22);
-      svg.append('line').attr('class', `merc-apsis ${label.toLowerCase()}`).attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2)
-        .on('mousemove', (e) => tip(e, `${label === 'PERIHELION' ? 'Perihelion' : 'Aphelion'} ${P.fmtUT(m.t)}: ${m.r.toFixed(3)} AU, sunlight ${Math.round((1 / m.r) ** 2 * 100)}% of Earth’s`))
+      svg.append('line').attr('class', `merc-apsis ${m.kind === 'peri' ? 'perihelion' : 'aphelion'}`).attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2)
+        .on('mousemove', (e) => tip(e, `${m.kind === 'peri' ? 'Perihelion' : 'Aphelion'} ${P.fmtUT(m.t)}: ${m.r.toFixed(3)} AU, sunlight ${Math.round((1 / m.r) ** 2 * 100)}% of Earth’s`))
         .on('mouseleave', () => tip(null));
-      const tall = cal.script !== 'latin'; // script lettering carries an English caption beneath
-      const out = R.ring === 1 ? R.r + (tall ? 52 : 40) : R.r - (tall ? 42 : 46);
-      const [lx, ly] = at(a, out);
-      scriptText(svg, label, { ...S, h: 10, x: lx, y: ly - (tall ? 10 : 6), en: label === 'PERIHELION' ? 'Perihelion' : 'Aphelion' });
     }
     for (let k = 0; k < days; k += 1) {
       const [x1, y1] = at((k / days) * 360, R.r - 22);
       const [x2, y2] = at((k / days) * 360, R.r - (k % 11 === 0 ? 8 : 15));
       svg.append('line').attr('class', 'tick').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2);
     }
-    scriptText(svg, `ORBIT ${R.ring}`, { ...S, h: 13, x: 0, y: -R.r - 9, anchor: 'middle', ink: 'white' }).classed('ring-halo', true);
+    label(N.rings[R.ring - 1], SCI.rings[R.ring - 1], { ...S, h: 13, x: 0, y: -R.r - (story && cal.script === 'latin' ? 15 : 9), anchor: 'middle', ink: 'white' }, true);
   }
   // Dawn, noon, dusk, midnight at the quarter points.
   const marks = [[0, 'MIDNIGHT', 1], [180, 'DAWN', 1], [0, 'NOON', 2], [180, 'DUSK', 2]];
-  for (const [ang, label, ring] of marks) {
+  for (const [ang, key, ring] of marks) {
     const r = rings[ring - 1].r;
-    const [x, y] = at(ang, ring === 1 && ang === 0 ? r + 44 : r + (ang === 180 ? 40 : -44));
-    if (label === 'DAWN' || label === 'DUSK') dawnSymbol(svg, ...at(ang, r), 7);
-    scriptText(svg, label, { ...S, h: 12, x, y: y - 6 });
+    const [x, y] = at(ang, ring === 1 && ang === 0 ? r + 44 : r + (ang === 180 ? (story && ring === 2 && cal.script === 'latin' ? 36 : 40) : -44));
+    if (key === 'DAWN' || key === 'DUSK') dawnSymbol(svg, ...at(ang, r), 7);
+    label(N.marks[key], SCI.marks[key], { ...S, h: 12, x, y: y - 6 - (story && cal.script === 'latin' && !(ring === 1 && ang === 0) ? 4 : 0) - (story && ring === 1 && ang === 0 && cal.script === 'latin' ? 8 : 0) });
   }
   meridianSymbol(svg, 0, -300, 9);
   // Where we are.
@@ -122,22 +159,80 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
   svg.append('line').attr('class', 'hand').attr('x1', 0).attr('y1', 0).attr('x2', mx).attr('y2', my);
   sunSymbol(svg, mx, my, 11).on('mousemove', (e) => tip(e, `${cal.format(d)} · local time ${hhmm(d.hour)} at the reference meridian`)).on('mouseleave', () => tip(null));
   svg.append('circle').attr('class', 'hub').attr('r', 120);
+  // Apsis labels; in the Underfrost lens they move to where the heat arrives, weeks later.
+  const tall = cal.script !== 'latin';
+  for (const m of apsides) {
+    const g = lens === 'indigenous' ? (m.g + lag) % 176 : m.g;
+    const ring = g < days ? 1 : 2;
+    const R = rings[ring - 1];
+    const a = ((g % days) / days) * 360;
+    const out = ring === 1 ? R.r + (tall ? 52 : 40) : R.r - (tall ? 42 : 46);
+    const [ax, ly] = at(a, out);
+    const lx = Math.max(-262, Math.min(262, ax));
+    const name = m.kind === 'peri' ? N.peri : N.aph;
+    const sci = m.kind === 'peri' ? SCI.peri : SCI.aph;
+    if (story) {
+      // A holiday mark on the ring, with who keeps it.
+      const [hx, hy] = at(a, lens === 'indigenous' ? R.r - 22 : R.r + 22);
+      svg.append('path').attr('class', `lens-holiday ${lens}`).attr('d', d3.symbol(d3.symbolDiamond, 70)()).attr('transform', `translate(${hx},${hy})`)
+        .on('mousemove', (e) => tip(e, `${N.holidays[m.kind]} — kept by ${N.people}`)).on('mouseleave', () => tip(null));
+    }
+    const el = label(name, lens === 'indigenous' ? { s: '', en: `${sci.en} +${lag} d` } : sci, { ...S, h: 10, x: lx, y: ly - (tall ? 10 : 6) - (story && !tall ? 5 : 0) });
+    if (!tall) el.classed('label-halo', true);
+    else svg.selectAll('text.script-en').filter((_, i, all) => i === all.length - 1).classed('label-halo', true);
+  }
+  if (story) {
+    emblem(svg, lens, 0, -92);
+    scriptText(svg, `${N.cycle.s} ${d.cycle}`, { ...S, h: 11, x: 0, y: -74, en: `${N.cycle.en} ${d.cycle}` });
+  }
   scriptText(svg, `${d.cycle} ${d.ring} ${pad2(d.day)}`, { ...S, h: 30, x: 0, y: -40 });
   scriptText(svg, hhmm(d.hour).replace(':', ' : '), { ...S, h: 18, x: 0, y: 6 });
-  scriptText(svg, d.part.toUpperCase(), { ...S, h: 13, x: 0, y: 40 });
+  const part = N.parts[d.part] ?? SCI.parts[d.part];
+  scriptText(svg, part.s, { ...S, h: 13, x: 0, y: 40, en: part.en });
   const nowSun = P.sunFromPlanet('mercury', rd + 0.5);
   const nowTemp = P.mercuryTemperature(P.mercurySunAltitude(rd + 0.5, 0), nowSun.distance);
   svg.append('text').attr('class', 'merc-hub-fact').attr('y', 82).attr('text-anchor', 'middle')
     .text(`${Math.round(nowTemp)} °C · sun ${(1 / nowSun.distance).toFixed(1)}× wider than from Earth`);
   drawMercurySun(extra, d, cal, tip, rd);
   drawMercuryResonance(extra, cal);
-  return [
+  const legend = [
     ['ORBIT 1 / ORBIT 2', 'first orbit (midnight → noon) and second orbit (noon → midnight) of the 176-day solar cycle'],
     ['MIDNIGHT · DAWN · NOON · DUSK', 'the four marks of local solar time at the reference meridian'],
     ['Heat ring', 'each day shaded by the surface temperature at the reference meridian: dark is night (about −180 °C), silver the perihelion noon (about 430 °C); hover for each day'],
     ['PERIHELION · APHELION', 'closest to and farthest from the sun, once in each orbit; at the reference meridian (a “hot pole”) perihelion comes at noon every other orbit'],
     [`${d.cycle} ${d.ring} ${pad2(d.day)}`, `solar cycle ${d.cycle}, orbit ${d.ring}, habitat day ${d.day}`],
   ];
+  if (story) {
+    legend.unshift(
+      [`${N.rings[0].en} / ${N.rings[1].en}`, `as ${N.people} name the two orbits: ${N.ringNotes.join('; ')}`],
+      [`${N.cycle.en} ${d.cycle}`, N.cycleNote],
+      ['◆', `holidays of ${N.people}; hover for each`],
+    );
+    if (lens === 'indigenous') legend.unshift(['Inner band', `the heat pulse in the crater ice: the surface heat, smoothed and delayed about ${lag} days (a story value)`]);
+  }
+  return legend;
+}
+
+/** A small line emblem for the people of the current lens. */
+function emblem(svg, lens, x, y) {
+  const g = svg.append('g').attr('class', `emblem ${lens}`).attr('transform', `translate(${x},${y})`);
+  if (lens === 'settlers') {
+    // A rail habitat: a domed car on a curved rail.
+    g.append('path').attr('d', 'M-16,2 L-16,-4 Q-16,-7 -13,-7 L13,-7 Q16,-7 16,-4 L16,2 Z');
+    g.append('path').attr('d', 'M-8,-7 A8,7 0 0 1 8,-7');
+    g.append('circle').attr('cx', -9).attr('cy', 5).attr('r', 3);
+    g.append('circle').attr('cx', 9).attr('cy', 5).attr('r', 3);
+    g.append('path').attr('class', 'rail').attr('d', 'M-24,10 Q0,6 24,10');
+  } else {
+    // Frost in the ice: a six-armed crystal.
+    for (let i = 0; i < 6; i += 1) {
+      const a = (i * Math.PI) / 3;
+      const [ex, ey] = [Math.sin(a) * 11, -Math.cos(a) * 11];
+      const [bx, by] = [Math.sin(a) * 6, -Math.cos(a) * 6];
+      g.append('line').attr('x2', ex).attr('y2', ey);
+      for (const s of [-1, 1]) g.append('line').attr('x1', bx).attr('y1', by).attr('x2', bx + Math.sin(a + s * 0.8) * 4).attr('y2', by - Math.cos(a + s * 0.8) * 4);
+    }
+  }
 }
 
 /** The Sun's path through one Mercury day at a hot pole and at a warm pole, with the double sunrise. */
@@ -834,6 +929,7 @@ export async function renderPlanetary(container, rd, cal, { tooltip }) {
   const t = rd + 0.5;
   const d = cal.dateAt(t);
   const wrap = container.selectAll('.planetary').data([0]).join('div').attr('class', 'planetary');
+  lensBar(wrap, cal.planet, () => renderPlanetary(container, rd, cal, { tooltip }));
   const svg = face(wrap.selectAll('.planet-face-wrap').data([0]).join('div').attr('class', 'planet-face-wrap'), `planet-${cal.planet}`);
   const extra = wrap.selectAll('.planet-extras').data([0]).join('div').attr('class', 'planet-extras');
   extra.selectAll('*').remove();

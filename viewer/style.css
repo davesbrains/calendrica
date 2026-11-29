@@ -963,3 +963,18 @@ h1 {
 .story-sub { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 14px 0 6px; }
 .story-holidays td:last-child { white-space: nowrap; }
 @media (max-width: 640px) { .story-holidays td:last-child { white-space: normal; } }
+
+/* The naming lens (planet-lens.js). */
+.lens-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 0 0 8px; }
+.lens-label { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.lens-btn { font: inherit; font-size: 0.85rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.lens-btn:hover { border-color: var(--accent); }
+.lens-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.lens-caption { font-family: var(--sans); font-size: 9.5px; fill: var(--muted); letter-spacing: 0.03em; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.lens-caption.on-ring { fill: #dfe8f5; paint-order: stroke; stroke: var(--merc-night); stroke-width: 2.5px; stroke-linejoin: round; }
+.lens-holiday { fill: var(--silver); stroke: var(--surface); stroke-width: 1.5; cursor: help; }
+.lens-holiday.settlers { fill: var(--accent); }
+.merc-pulse { stroke: none; cursor: help; }
+.emblem line, .emblem path, .emblem circle { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.emblem.indigenous line { stroke: var(--silver); }
+.label-halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
