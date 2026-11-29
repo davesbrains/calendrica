@@ -1097,3 +1097,45 @@ h1 {
 .pl-zenith { stroke: #f2f6fb; stroke-opacity: 0.6; stroke-width: 1.2; pointer-events: none; }
 .pl-caption { font-family: var(--sans); font-size: 12px; fill: var(--ink); }
 .sw-glow { pointer-events: none; }
+.deimos-slot { fill: none; stroke: var(--accent); stroke-width: 1.2; cursor: help; }
+.deimos-slot.done { fill: color-mix(in srgb, var(--accent) 35%, transparent); }
+.deimos-slot.today { fill: var(--accent); }
+/* The Mars month calendar (renderMarsGrid). */
+.mars-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.mars-grid th { font-family: var(--sans); font-size: 0.72rem; color: var(--muted); font-weight: 600; padding: 2px 0 4px; }
+.mars-grid tbody th { font-size: 0.7rem; color: var(--muted); width: 2.6em; }
+.mars-grid td { padding: 2px; }
+.mars-grid button { width: 100%; aspect-ratio: auto; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 0 2px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--ink); font: inherit; font-size: 0.82rem; cursor: pointer; }
+.mars-grid button:hover { border-color: var(--line); }
+.mars-grid button[aria-current="date"] { background: var(--accent); color: var(--accent-ink); }
+.deimos-glyph, .grid-glyph { width: 22px; height: 13px; overflow: visible; }
+.dg-horizon { stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1; }
+.dg-arc { fill: none; stroke: currentColor; stroke-opacity: 0.25; stroke-width: 1; stroke-dasharray: 2 2; }
+.dg-moon { fill: currentColor; }
+.dg-moon.down, .deimos-glyph.down .dg-moon { fill: none; stroke: currentColor; stroke-opacity: 0.5; stroke-width: 1; }
+.mars-grid-note { font-size: 0.78rem; color: var(--muted); line-height: 1.45; margin: 8px 0 0; }
+.mars-grid tbody th { vertical-align: middle; }
+.planet-grid.cols-11 button, .planet-grid.cols-16 button { font-size: 0.68rem; padding: 2px 0 1px; }
+.planet-grid.cols-16 .grid-glyph { width: 14px; height: 9px; }
+.planet-grid.cols-11 .grid-glyph { width: 18px; height: 11px; }
+.planet-grid.cols-16 td { padding: 1px; }
+.gg-ground { fill: none; stroke: currentColor; stroke-width: 1.2; }
+.gg-ground.lit { fill: currentColor; }
+.gg-mark { fill: var(--accent); }
+button[aria-current="date"] .gg-mark { fill: var(--accent-ink); }
+.gg-dot { fill: currentColor; }
+.gg-dec { fill: currentColor; }
+.gg-orbit { fill: none; stroke: currentColor; stroke-opacity: 0.4; stroke-width: 1; }
+.hover-target { fill: transparent; cursor: help; }
+.planet-grid-sub { margin: -4px 0 4px; font-size: 0.82rem; color: var(--muted); }
+.planet-grid-key { margin: 0 0 6px; font-size: 0.76rem; color: var(--muted); }
+.planet-grid thead th .col-sub { display: block; font-weight: 400; font-size: 0.64rem; color: var(--muted); }
+.gg-track { fill: none; stroke: currentColor; stroke-opacity: 0.4; stroke-width: 0.8; }
+.gg-level { fill: currentColor; fill-opacity: 0.75; }
+.breath-mark { cursor: help; }
+.breath-ring { fill: var(--surface); stroke: var(--ink); stroke-width: 1.6; }
+.breath-fill { fill: var(--ink); }
+.planet-grid .col-groups th { font-size: 0.7rem; color: var(--accent); letter-spacing: 0.04em; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+.gg-wave { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.planet-grid thead th { overflow-wrap: anywhere; }
+.planet-grid.cols-8 thead th, .planet-grid.cols-7 thead th { font-size: 0.64rem; }

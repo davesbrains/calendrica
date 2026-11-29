@@ -99,6 +99,8 @@ Object.assign(NAMES, {
       people: 'the Gatekeepers',
       months: months(['THAW', 'SOWING', 'GREENING', 'HIGH SUN', 'LONG LIGHT', 'REAPING', 'DUSTFALL', 'SEALED', 'BURNING', 'LONG NIGHT', 'DEEP DUST', 'CLEAR SKY']),
       peri: n('SOUTHERN BURN'), aph: n('FAR POINT'),
+      // The five sols of the Deimos week, named for the moon's nominal course: rising, high, setting, then two sols below the horizon.
+      deimosDays: months([['RISESOL', 'Risesol'], ['HIGHSOL', 'Highsol'], ['SETSOL', 'Setsol'], ['DARKSOL', 'Darksol'], ['WATCHSOL', 'Watchsol']]),
       holidays: [
         [0, 'First Light: the New Year, at the northern spring equinox'],
         [180, 'Stormclose: the dust season opens; domes sealed, seed counted, grudges settled'],
@@ -110,6 +112,8 @@ Object.assign(NAMES, {
       people: 'the Deep Brine',
       months: null,
       peri: n('PERIHELION'), aph: n('APHELION'),
+      // A hand of five sols, the Deep Brine's count: named like a wave of the air they feel through the rock.
+      deepDays: months(['HUSH', 'SWELL', 'CREST', 'EBB', 'STILL']),
       breaths: [[150, n('DEEP EXHALE', 'Deep Exhale')], [250, n('FULL BREATH', 'Full Breath')], [345, n('LESSER EXHALE', 'Lesser Exhale')]],
       holidays: [
         [150, 'The Deep Exhale: the thinnest air of the year, when the south cap is largest — the Deep Brine’s holiest day'],
@@ -171,6 +175,43 @@ Object.assign(NAMES, {
     },
   },
 });
+
+/**
+ * How each people counts its days and weeks, for the calendar card and the
+ * face: the week's name, the names of its days (in order), and how long a
+ * "day" is. Invented for the story; each is tied to something that people can
+ * sense, explained in planet-grids.js.
+ */
+export const WEEKS = {
+  mercury: {
+    settlers: { unit: 'March', days: ['Rise', 'Shoulder', 'Step', 'Stride', 'Haul', 'Ease', 'Rest', 'Camp'], dayWord: 'stride' },
+    indigenous: { unit: 'Beat', days: ['Still', 'Stir', 'Seep', 'Warm', 'Glow', 'Hold', 'Ebb', 'Sink'], dayWord: 'pulse-day' },
+  },
+  venus: {
+    settlers: { unit: 'Tack', days: ['Westrise', 'Sail', 'Canopy', 'Gleam', 'Lantern', 'Ballast'], dayWord: 'drift-day' },
+    indigenous: { unit: 'Swell', days: ['Open', 'Bask', 'Drink', 'Fold', 'Dream', 'Wake'], dayWord: 'turn' },
+  },
+  mars: {
+    settlers: { unit: 'Deimos week', days: ['Risesol', 'Highsol', 'Setsol', 'Darksol', 'Watchsol'], dayWord: 'sol' },
+    indigenous: { unit: 'Hand', days: ['Hush', 'Swell', 'Crest', 'Ebb', 'Still'], dayWord: 'sol' },
+  },
+  jupiter: {
+    settlers: { unit: 'Ganymede week', days: ['Jovesday', 'Ioday', 'Europaday', 'Ganyday', 'Callistoday', 'Shadowday', 'Restday', 'Leapday'], dayWord: 'day' },
+    indigenous: { unit: 'Slow pull', days: ['High', 'Drain', 'Low', 'Fill', 'High', 'Drain', 'Low', 'Fill'], dayWord: 'tide-day' },
+  },
+  saturn: {
+    settlers: { unit: 'Long day', quarters: ['Glimmer', 'Amber', 'Rust', 'Murk'], dayWord: 'day' },
+    indigenous: { unit: 'Rain', days: ['Gathering', 'Falling', 'Pooling', 'Brimming', 'Settling', 'Drying', 'Waiting', 'Lingering'], dayWord: 'year' },
+  },
+  uranus: {
+    settlers: { unit: 'Age', rows: ['Cradle', 'Kindling', 'Keeping', 'Handing-on'], dayWord: 'year' },
+    indigenous: { unit: 'Leg', days: ['Waking', 'Pressing', 'Reaching', 'Leaning', 'Resting', 'Following', 'Gathering'], dayWord: 'year' },
+  },
+  neptune: {
+    settlers: { unit: 'Backward week', days: ['Ledger', 'Index', 'Folio', 'Margin', 'Seal', 'Feast'], dayWord: 'day' },
+    indigenous: { unit: 'Tide', days: ['Drift', 'Draw', 'Fall', 'Deep', 'Turn', 'Lift'], dayWord: 'day' },
+  },
+};
 
 /** The next n Earth–Venus alignments (inferior conjunctions, mean cycle) from t. */
 const VENUS_ALIGN = 739333; // 23 March 2025 (R.D.)

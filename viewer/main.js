@@ -12,6 +12,7 @@ import { yearModel, yearDays, monthGrid, shiftDate, todayFixed, supportsYearWhee
 import { renderMaya, TZOLKIN_STYLES, setTzolkinStyle, getTzolkinStyle } from './maya.js';
 import { renderTithi, renderLunarYear } from './tithi.js';
 import { renderSky, seasonMarkers, getPlace, setPlaceFromLink } from './sky.js';
+import { planetGrid } from './planet-grids.js';
 import { renderStarWheel, applyLink as applyStarWheelLink, linkParams as starWheelParams, sw as starWheel } from './star-wheel.js';
 import { parseParams as parseStarWheelParams, hhmm as fmtHHMM } from './star-wheel-state.js';
 import { renderMegalithic, renderTally } from './ancient.js';
@@ -733,14 +734,101 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
 
   d3.select('#month-card').attr('hidden', model ? null : true);
   if (model) renderGrid(cal, model, date);
+  else if (ancient.planet) renderPlanetGrid(cal, ancient.planet);
   renderElsewhere(cal);
 
   const epoch = gregorian.format(gregorianFromFixed(cal.epoch));
   d3.select('#about').text(`${cal.notes ?? ''} Epoch: R.D. ${cal.epoch.toLocaleString('en-US')} (${epoch}, Gregorian). Source: ${cal.source?.book ?? ''}${cal.source?.chapter ? `, ch. ${cal.source.chapter}` : ''}${cal.source?.section ? `, §${cal.source.section}` : ''}.`);
 }
 
+/** The planet's own calendar card: its natural days and weeks (planet-grids.js), drawn as a grid. */
+function renderPlanetGrid(cal, d) {
+  const g = planetGrid(cal.planetary, d, state.rd);
+  d3.select('#month-card').attr('hidden', g ? null : true);
+  if (!g) return;
+  d3.select('#month-title').text(g.title);
+  d3.select('#month-title-native').text('');
+  d3.select('#month-holidays').selectAll('li').remove();
+  const grid = d3.select('#month-grid');
+  grid.selectAll('*').remove();
+  if (g.subtitle) grid.append('p').attr('class', 'planet-grid-sub').text(g.subtitle);
+  if (g.key) grid.append('p').attr('class', 'planet-grid-key').text(g.key);
+  const table = grid.append('table').attr('class', `mars-grid planet-grid cols-${g.columns.length}`);
+  const thead = table.append('thead');
+  if (g.columnGroups) {
+    const gr = thead.append('tr').attr('class', 'col-groups');
+    gr.append('th');
+    for (const cg of g.columnGroups) gr.append('th').attr('scope', 'colgroup').attr('colspan', cg.span).text(cg.label);
+  }
+  const head = thead.append('tr');
+  head.append('th').attr('scope', 'col').text(g.rowHead);
+  for (const c of g.columns) {
+    const th = head.append('th').attr('scope', 'col').attr('title', c.title ?? null).text(c.label);
+    if (c.sub) th.append('span').attr('class', 'col-sub').text(c.sub);
+  }
+  const body = table.append('tbody');
+  for (const row of g.rows) {
+    const tr = body.append('tr');
+    tr.append('th').attr('scope', 'row').attr('title', row.title ?? null).text(row.label);
+    g.columns.forEach((_, i) => {
+      const td = tr.append('td');
+      const cell = row.cells[i];
+      if (!cell) return;
+      const btn = td.append('button').attr('type', 'button').attr('aria-current', cell.current ? 'date' : null).attr('title', cell.title)
+        .on('click', () => setState({ rd: cell.rd }));
+      btn.append('span').attr('class', 'mars-sol-num').text(cell.label);
+      if (cell.glyph) drawGridGlyph(btn, cell.glyph);
+    });
+  }
+  grid.append('p').attr('class', 'mars-grid-note').text(g.note);
+}
+
+/** Small glyphs for the planet calendars' cells. */
+function drawGridGlyph(btn, glyph) {
+  const svg = btn.append('svg').attr('class', `grid-glyph ${glyph.type}`).attr('viewBox', '-12 -11 24 14').attr('aria-hidden', 'true');
+  if (glyph.type === 'deimos') {
+    svg.append('line').attr('class', 'dg-horizon').attr('x1', -11).attr('x2', 11).attr('y1', 0).attr('y2', 0);
+    svg.append('path').attr('class', 'dg-arc').attr('d', 'M-9,0 A9,9 0 0 1 9,0');
+    // East on the left, west on the right; a climbing Deimos on the east side, a sinking one on the west.
+    const along = Math.max(0, Math.min(90, glyph.altitude)) / 90;
+    const ang = Math.PI * (glyph.climbing ? along / 2 : 1 - along / 2);
+    const [x, y] = glyph.down ? [0, 3.5] : [-9 * Math.cos(ang), -9 * Math.sin(ang)];
+    svg.append('circle').attr('class', `dg-moon${glyph.down ? ' down' : ''}`).attr('cx', x).attr('cy', y).attr('r', 2.4);
+  } else if (glyph.type === 'pressure') {
+    // The air pressure that sol (schematic), as a bar, with its trend.
+    const f = glyph.scaled ?? glyph.level;
+    svg.attr('viewBox', '-13 -10 26 12');
+    svg.append('rect').attr('class', 'gg-track').attr('x', -12).attr('y', -8).attr('width', 17).attr('height', 7).attr('rx', 2);
+    svg.append('rect').attr('class', 'gg-level').attr('x', -12).attr('y', -8).attr('width', Math.max(1.5, 17 * f)).attr('height', 7).attr('rx', 2);
+    svg.append('path').attr('class', 'gg-dot').attr('d', glyph.rising ? 'M7.5,-1 L12.5,-1 L10,-8 Z' : 'M7.5,-8 L12.5,-8 L10,-1 Z');
+  } else if (glyph.type === 'tide') {
+    // A wave whose height is the tide.
+    const amp = 1 + 4 * glyph.level;
+    svg.append('path').attr('class', 'gg-wave').attr('d', `M-10,-3 Q-5,${-3 - amp} 0,-3 T10,-3`);
+  } else if (glyph.type === 'heat') {
+    svg.append('rect').attr('class', 'gg-heat').attr('x', -9).attr('y', -7).attr('width', 18).attr('height', 7).attr('rx', 2)
+      .style('fill', glyph.level < 0.25 ? `color-mix(in srgb, var(--merc-cool) ${Math.round((glyph.level / 0.25) * 100)}%, var(--merc-night))` : `color-mix(in srgb, var(--merc-hot) ${Math.round(((glyph.level - 0.25) / 0.75) * 100)}%, var(--merc-cool))`);
+  } else if (glyph.type === 'ground') {
+    svg.append('circle').attr('class', `gg-ground${glyph.lit ? ' lit' : ''}`).attr('cx', 0).attr('cy', -4).attr('r', 3.4);
+    if (glyph.mark) svg.append('path').attr('class', 'gg-mark').attr('d', 'M7,-8 L10,-4.5 L7,-1 L4,-4.5 Z');
+  } else if (glyph.type === 'moons') {
+    for (let k = 0; k < glyph.count; k += 1) svg.append('circle').attr('class', 'gg-dot').attr('cx', (k - (glyph.count - 1) / 2) * 6).attr('cy', -4).attr('r', 2.4);
+  } else if (glyph.type === 'dec') {
+    // The Sun's latitude on Uranus: a bar up (north) or down (south) from the equator line.
+    svg.attr('viewBox', '-12 -12 24 24').style('height', '20px');
+    svg.append('line').attr('class', 'dg-horizon').attr('x1', -7).attr('x2', 7).attr('y1', 0).attr('y2', 0);
+    const h = (glyph.dec / (glyph.max ?? 90)) * 10; // scaled to the planet's own tilt when given
+    svg.append('rect').attr('class', 'gg-dec').attr('x', -2.5).attr('y', h >= 0 ? -h : 0).attr('width', 5).attr('height', Math.max(0.8, Math.abs(h)));
+  } else if (glyph.type === 'phase' || glyph.type === 'orbit') {
+    svg.append('circle').attr('class', 'gg-orbit').attr('cx', 0).attr('cy', -4).attr('r', 4.5);
+    const a = 2 * Math.PI * glyph.phase * (glyph.retrograde ? -1 : 1) - Math.PI / 2;
+    svg.append('circle').attr('class', 'gg-dot').attr('cx', 4.5 * Math.cos(a)).attr('cy', -4 + 4.5 * Math.sin(a)).attr('r', 1.6);
+  }
+}
+
 /** The selected month (a single week row for ISO), in the calendar's own day naming. */
 function renderGrid(cal, model, date) {
+  d3.select('#month-grid').selectAll('table.mars-grid, .mars-grid-note').remove();
   const { month, weeks, columns } = monthGrid(cal, state.rd);
   const cells = weeks.flat().filter(Boolean);
   const gridHolidays = cells.length ? holidayIndex(cal, cells[0].rd, cells[cells.length - 1].rd) : new Map();
@@ -1065,7 +1153,8 @@ function render() {
   } else if (planet) {
     d3.select('#wheel-caption').text('');
     const tooltip = (event, text) => (event ? showTooltip(event, escapeHtml(text)) : hideTooltip());
-    renderPlanetary(d3.select('#planetary'), state.rd, cal.planetary, { tooltip }).then((d) => renderPanel(cal, null, null, null, { planet: d }));
+    const panel = () => renderPanel(cal, null, null, null, { planet: cal.planetary.dateAt(state.rd + 0.5) });
+    renderPlanetary(d3.select('#planetary'), state.rd, cal.planetary, { tooltip, onLensChange: panel }).then((d) => renderPanel(cal, null, null, null, { planet: d }));
     renderPanel(cal, null, null, null, { planet: cal.planetary.dateAt(state.rd + 0.5) });
   } else if (ancient) {
     d3.select('#ancient').selectChildren(isMegalithic(cal) ? '.tally' : '.megalithic').remove();

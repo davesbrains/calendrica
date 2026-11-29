@@ -24,6 +24,7 @@ import { moonPath } from './tithi.js';
 import { drawWhy, drawLore } from './planet-notes.js';
 import { drawStory } from './planet-stories.js';
 import { getLens, lensNames, lensBar, venusAlignments } from './planet-lens.js';
+import { faceWeek } from './planet-grids.js';
 
 const TAU = Math.PI * 2;
 const at = (deg, r) => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r];
@@ -76,6 +77,16 @@ function lensLabel(svg, cal, name, sci, opts, { ring = false } = {}) {
       .attr('text-anchor', opts.anchor ?? 'middle').text(sci.en);
   }
   return el;
+}
+
+/** The people's week and day on the face (same reckoning as the calendar card), with an explanation on hover. Returns true if drawn. */
+function weekLine(svg, cal, d, rd, tip, S, x, y) {
+  const w = faceWeek(cal, d, rd);
+  if (!w) return false;
+  scriptText(svg, w.text, { ...S, h: 11, x, y, en: w.en });
+  svg.append('rect').attr('class', 'hover-target').attr('x', x - 130).attr('y', y - 4).attr('width', 260).attr('height', cal.script === 'latin' ? 22 : 34)
+    .on('mousemove', (e) => tip(e, w.tip)).on('mouseleave', () => tip(null));
+  return true;
 }
 
 /** A holiday diamond for the current story lens, with who keeps it on hover. */
@@ -214,8 +225,12 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
   scriptText(svg, part.s, { ...S, h: 13, x: 0, y: 40, en: part.en });
   const nowSun = P.sunFromPlanet('mercury', rd + 0.5);
   const nowTemp = P.mercurySurfaceTemperature(rd + 0.5, 0);
-  svg.append('text').attr('class', 'merc-hub-fact').attr('y', 82).attr('text-anchor', 'middle')
-    .text(`${Math.round(nowTemp)} °C · sun ${(1 / nowSun.distance).toFixed(1)}× wider than from Earth`);
+  const scriptStory = story && cal.script !== 'latin';
+  weekLine(svg, cal, d, rd, tip, S, 0, scriptStory ? 80 : 60);
+  if (!scriptStory) {
+    svg.append('text').attr('class', 'merc-hub-fact').attr('y', story ? 92 : 82).attr('text-anchor', 'middle')
+      .text(`${Math.round(nowTemp)} °C · sun ${(1 / nowSun.distance).toFixed(1)}× wider than from Earth`);
+  }
   drawMercurySun(extra, d, cal, tip, rd);
   drawMercuryResonance(extra, cal);
   const legend = [
@@ -450,6 +465,7 @@ function drawVenus(svg, d, cal, tip, rd, extra) {
   scriptText(svg, `${pad2(d.cycle)} ${pad2(Math.floor(d.hour))}`, { ...S, h: 24, x: 0, y: -24 });
   const part = d.lit ? N.day : N.night;
   scriptText(svg, part.s, { ...S, h: 14, x: 0, y: 26, en: part.en });
+  weekLine(svg, cal, d, rd, tip, S, 0, cal.script === 'latin' ? 54 : 64);
   drawEarthFromVenus(extra, cal, tip, rd);
   const legend = [
     ['ORBIT · YEAR', `outer dial: Venus’s orbit, from its northern spring equinox (Ls ${d.ls.toFixed(0)}° now)`],
@@ -502,17 +518,15 @@ function gateShape(g, kind, x, y, size) {
   return s;
 }
 
-/** Mars's air pressure through the year, 0 (thinnest) to 1 (fullest): a schematic of the Viking curve. */
-function marsPressure(ls) {
-  const pts = [[0, 0.55], [60, 0.65], [150, 0], [250, 1], [345, 0.45], [360, 0.55]];
-  for (let i = 1; i < pts.length; i += 1) {
-    if (ls <= pts[i][0]) {
-      const [[a, pa], [b, pb]] = [pts[i - 1], pts[i]];
-      const f = (ls - a) / (b - a);
-      return pa + (pb - pa) * (0.5 - 0.5 * Math.cos(Math.PI * f));
-    }
-  }
-  return pts[0][1];
+const marsPressure = (ls) => P.marsPressureSchematic(ls);
+
+/** The Deep Brine's breath markers: how full the air is at each turn — empty at the Deep Exhale, half at the Lesser, full at the Full Breath. */
+function breathShape(g, ls, x, y, r) {
+  const s = g.append('g').attr('class', 'breath-mark').attr('transform', `translate(${x},${y})`);
+  s.append('circle').attr('r', r).attr('class', 'breath-ring');
+  if (ls === 250) s.append('circle').attr('r', r * 0.62).attr('class', 'breath-fill');
+  if (ls === 345) s.append('path').attr('class', 'breath-fill').attr('d', `M${-r * 0.62},0 A${r * 0.62},${r * 0.62} 0 0 0 ${r * 0.62},0 Z`);
+  return s;
 }
 
 function drawMars(svg, d, cal, tip, rd, extra) {
@@ -533,7 +547,7 @@ function drawMars(svg, d, cal, tip, rd, extra) {
     const a1 = ((m.ls + 30) / 360) * TAU;
     const current = m.month === d.month;
     const name = N.months?.[m.month - 1];
-    svg.append('path').attr('class', `mars-sector${m.gate ? ' gate-sector' : ''}${current ? ' current' : ''}`)
+    svg.append('path').attr('class', `mars-sector${m.gate && lens !== 'indigenous' ? ' gate-sector' : ''}${current ? ' current' : ''}`)
       .attr('d', arc({ innerRadius: R.outerIn, outerRadius: R.outerOut, startAngle: a0, endAngle: a1 }))
       .on('mousemove', (e) => tip(e, `${name ? `${name.en} (month ${m.month})` : `Month ${m.month}`}: Ls ${m.ls}°–${m.ls + 30}° · ${m.sols} sols · begins ${P.fmtUT(m.crossing)}${m.gate ? ` · gate: ${m.gate.name}` : ''}`))
       .on('mouseleave', () => tip(null));
@@ -545,7 +559,7 @@ function drawMars(svg, d, cal, tip, rd, extra) {
       const [x2, y2] = at(ang, s2 % 5 === 0 ? R.tickOut : R.tickOut - 10);
       svg.append('line').attr('class', `mars-sol${current && s2 + 1 === d.sol ? ' current' : ''}`).attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2);
     }
-    if (m.gate) {
+    if (m.gate && lens !== 'indigenous') { // the four gates are the settlers' tilt seasons; the Deep Brine mark the breath instead
       const [gx, gy] = at(m.ls, R.outerOut + 22);
       gateShape(svg, m.gate.marker, gx, gy, 9);
       if (lens !== 'indigenous') {
@@ -572,6 +586,12 @@ function drawMars(svg, d, cal, tip, rd, extra) {
     for (const [ls, name] of N.breaths) {
       const o = outside(ls, 14);
       scriptText(svg, name.s, { ...S, h: 13, x: o.x, y: o.y, en: name.en });
+      // A line across the ring and a breath marker, where the settlers have their gates.
+      const [x1, y1] = at(ls, R.climateIn);
+      const [x2, y2] = at(ls, R.outerOut + 8);
+      svg.append('line').attr('class', 'gate-line').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2);
+      breathShape(svg, ls, ...at(ls, R.outerOut + 22), 8)
+        .on('mousemove', (e) => tip(e, `${name.en} (Lₛ ${ls}°): ${{ 150: 'the thinnest air of the year, the south cap at its largest', 250: 'the fullest air of the year', 345: 'the lesser dip, as the north cap freezes' }[ls]}`)).on('mouseleave', () => tip(null));
     }
   } else {
     // The climate year: two lanes inside the sol ticks.
@@ -585,9 +605,9 @@ function drawMars(svg, d, cal, tip, rd, extra) {
   }
   // Perihelion and aphelion.
   for (const [ls, key] of [[P.MARS_PERIHELION_LS, 'peri'], [P.MARS_APHELION_LS, 'aph']]) {
+    if (lens === 'indigenous') continue; // the Deep Brine feel the breath, not the orbit: the Full Breath marker takes this place
     const [x, y] = at(ls, R.outerOut + 8);
     svg.append('path').attr('class', 'apsis').attr('d', `M${x},${y} l-6,-10 h12 z`).attr('transform', `rotate(${ls} ${x} ${y})`);
-    if (lens === 'indigenous') continue; // the Breaths take this place
     const [lx, ly] = at(ls, R.outerOut + 30);
     lensLabel(svg, cal, N[key], SCI[key], { ...S, h: 11, x: lx, y: ly - 5 });
   }
@@ -600,11 +620,18 @@ function drawMars(svg, d, cal, tip, rd, extra) {
   scriptText(svg, cal.short(d), { ...S, h: 30, x: 0, y: -62 });
   scriptText(svg, hhmm(d.mtc).replace(':', ' : '), { ...S, h: 16, x: 0, y: -14 });
   const stamp = svg.append('g').attr('class', 'mars-stamp').attr('transform', 'translate(-70,34)');
-  gateShape(stamp, d.stamp.gate.marker, 0, 14, 10);
-  for (let i = 0; i < d.stamp.afterGate; i += 1) stamp.append('line').attr('class', 'cut').attr('x1', 22 + i * 7).attr('x2', 22 + i * 7).attr('y1', 4).attr('y2', 24);
+  if (lens === 'indigenous') {
+    // The Deep Brine's stamp begins with the last turn of the breath, not a gate.
+    const last = [...N.breaths].map(([ls]) => ls).filter((ls) => ls <= d.ls).pop() ?? 345;
+    breathShape(stamp, last, 0, 14, 9);
+  } else gateShape(stamp, d.stamp.gate.marker, 0, 14, 10);
+  for (let i = 0; i < (lens === 'indigenous' ? 0 : d.stamp.afterGate); i += 1) stamp.append('line').attr('class', 'cut').attr('x1', 22 + i * 7).attr('x2', 22 + i * 7).attr('y1', 4).attr('y2', 24);
   for (let i = 0; i < d.stamp.bars; i += 1) stamp.append('rect').attr('x', 44 + i * 9).attr('y', 4).attr('width', 5).attr('height', 20);
   for (let i = 0; i < d.stamp.notches; i += 1) stamp.append('line').attr('class', 'notch').attr('x1', 44 + d.stamp.bars * 9 + i * 7).attr('x2', 44 + d.stamp.bars * 9 + i * 7).attr('y1', 14).attr('y2', 24);
-  if (lens === 'indigenous') {
+  const scriptStory = story && cal.script !== 'latin'; // two-line script labels: the week line takes the climate line's place
+  if (scriptStory) {
+    // (the climate and breath stay in the legend and the Science lens)
+  } else if (lens === 'indigenous') {
     const p = marsPressure(d.ls);
     const rising = marsPressure(d.ls + 2) > p;
     scriptText(svg, rising ? 'BREATHING IN' : 'BREATHING OUT', { ...S, h: 11, x: 0, y: 78, en: rising ? 'Breathing in' : 'Breathing out' });
@@ -612,12 +639,30 @@ function drawMars(svg, d, cal, tip, rd, extra) {
     const active = P.marsClimateAt(d.ls);
     if (active.length) scriptText(svg, active[0].name.toUpperCase(), { ...S, h: 11, x: 0, y: 78 });
   }
-  if (lens === 'settlers') scriptText(svg, `DEIMOS WEEK ${d.stamp.bars + 1}`, { ...S, h: 11, x: 0, y: 100, en: `Deimos week ${d.stamp.bars + 1}` });
+  if (story) {
+    // The five-sol week: the settlers' Deimos week, or the Deep Brine's hand; which week of the month, which sol of it, and a five-slot strip.
+    const dw = P.deimosWeekOf(d.sol);
+    const brine = lens === 'indigenous';
+    const days = brine ? N.deepDays : N.deimosDays;
+    const dayName = days[dw.day - 1];
+    const weekTip = brine
+      ? `Hand ${dw.week} of month ${d.month}: sol ${dw.day} of 5, ${dayName.en}. The Deep Brine never see the sky; they count sols in hands of five, adopted from the settlers, and name them like a wave of the air they feel through the rock: Hush, Swell, Crest, Ebb, Still. Their year is the planet's breath: the air pressure rising and falling as the polar caps freeze and thaw (the month calendar shows it each sol).`
+      : `Deimos week ${dw.week} of month ${d.month}: sol ${dw.day} of 5, ${dayName.en}. The Gatekeepers count sols in fives because Deimos, Mars's outer moon, returns to the same place in the sky every ~5.3 sols; the five sols are named for its course: Risesol, Highsol, Setsol, then Darksol and Watchsol while it is below the horizon. The real Deimos slips about a third of a sol a week against the names (see the month calendar).`;
+    scriptText(svg, `${brine ? 'HAND' : 'WEEK'} ${dw.week} ${dayName.s}`, { ...S, h: 11, x: 0, y: scriptStory ? 70 : brine ? 96 : 92, en: `${brine ? 'Hand' : 'Deimos week'} ${dw.week} · ${dayName.en}, sol ${dw.day} of 5` });
+    svg.append('rect').attr('class', 'hover-target').attr('x', -110).attr('y', scriptStory ? 66 : 88).attr('width', 220).attr('height', scriptStory ? 50 : 40)
+      .on('mousemove', (e) => tip(e, weekTip)).on('mouseleave', () => tip(null));
+    const strip = svg.append('g').attr('class', 'deimos-strip').attr('transform', `translate(-45,${scriptStory ? 104 : 112 + (brine ? 4 : 0)})`);
+    for (let i = 0; i < 5; i += 1) {
+      strip.append('rect').attr('class', `deimos-slot${i < dw.day ? ' done' : ''}${i === dw.day - 1 ? ' today' : ''}`).attr('x', i * 19).attr('y', 0).attr('width', 15).attr('height', 8).attr('rx', 2)
+        .on('mousemove', (e) => tip(e, `${days[i].en}: sol ${i + 1} of the ${brine ? 'hand' : 'Deimos week'}${i === dw.day - 1 ? ' (today)' : ''}. ${weekTip}`)).on('mouseleave', () => tip(null));
+    }
+  }
 
   drawMarsSky(extra, d, cal, tip, rd);
   drawEarthMars(extra, cal, tip, rd);
   const legend = [
     [cal.short(d), `civil year ${d.year} (a proposed count from 1 C.E.) · month ${d.month} · sol ${d.sol}. Scientific Mars Year ${d.marsYear} is a separate count, from 11 April 1955`],
+    ['Tally', 'the date stamp under the time: the gate of the season, a cut for each month after it, then the sol counted through the month — each bar is five sols, each notch one more'],
     ['01 … 12', 'months: 30° sectors of solar longitude (Lₛ); ticks are sols'],
     ['FIRST LIGHT · HIGH SUN · BALANCE · LONG NIGHT', 'the seasonal gates at Lₛ 0°, 90°, 180°, 270° (northern seasons)'],
     ['inner rings', 'the climate year: aphelion cloud belt and dust storm season (outer lane), the polar caps retreating (inner lane)'],
@@ -626,14 +671,14 @@ function drawMars(svg, d, cal, tip, rd, extra) {
   if (lens === 'settlers') {
     legend.unshift(
       ['Thaw … Clear Sky', 'the twelve months as the Gatekeepers name them, from the farming year and the dust season'],
-      [`Deimos week ${d.stamp.bars + 1}`, 'each bar of five sols in the tally is a Deimos week: Deimos returns to the same place in the sky every ~5.3 sols'],
+      ['Deimos week', 'five sols — Risesol, Highsol, Setsol, Darksol, Watchsol — named for Deimos’s course: it returns to the same place in the sky every ~5.3 sols. The strip shows today’s sol of the week; the month calendar beside the face shows where Deimos really is each night'],
       ['◆', 'fictional holidays of the Gatekeepers; hover for each'],
     );
   }
   if (lens === 'indigenous') {
     legend.unshift(
       ['Breath band', 'the inner band shows Mars’s air pressure through the year, which rises and falls by about 25–30% as carbon dioxide freezes onto each pole (schematic, after Viking). The Deep Brine sense the sky only as this breath'],
-      ['Deep Exhale · Full Breath · Lesser Exhale', 'the Deep Brine’s holy days, at the turns of the breath'],
+      ['Deep Exhale · Full Breath · Lesser Exhale', 'the Deep Brine’s holy days, at the three turns of the breath, marked by how full the air is: ○ empty at the Deep Exhale, ◐ half at the Lesser, ● full at the Full Breath. They replace the settlers’ four gates, which follow the tilt the Deep Brine cannot see'],
       ['◆', 'fictional holidays of the Deep Brine; hover for each'],
     );
   }
@@ -720,16 +765,7 @@ function drawJupiter(svg, d, cal, tip, rd, extra) {
   sunSymbol(svg, -320, -300, 10);
   svg.append('text').attr('class', 'axis-label').attr('x', -300).attr('y', -296).text('sunlight');
   emblem(svg, 'jupiter', lens, 300, -300);
-  if (story) {
-    // The Ganymede week (Callistans) or the count of Europa's squeezes (Tideborn), through the Jovian year.
-    const period = lens === 'settlers' ? 7.15455296 : 3.551181041; // Ganymede's and Europa's orbits, days
-    const since = t - d.yearStart;
-    const count = Math.floor(since / period) + 1;
-    const day = Math.floor(since - (count - 1) * period) + 1;
-    const text = lens === 'settlers' ? `${N.week.s} ${count} DAY ${day}` : `${N.week.s} ${count}`;
-    const en = lens === 'settlers' ? `${N.week.en} ${count}, day ${day}` : `${N.week.en} ${count} of the year`;
-    scriptText(svg, text, { ...S, h: 13, x: 0, y: cal.script === 'latin' ? 320 : 340, en });
-  }
+  if (story) weekLine(svg, cal, d, rd, tip, S, 0, cal.script === 'latin' ? 320 : 340);
   d.moons.forEach((m, i) => {
     const r = radii[i];
     svg.append('circle').attr('class', `gear-ring gear-${m.id}`).attr('r', r);
@@ -900,6 +936,7 @@ function drawSaturn(svg, d, cal, tip, rd, extra) {
   scriptText(svg, `${N.year.s} ${yearNo}`, { ...S, h: 18, x: 0, y: -70, en: `${N.year.en} ${yearNo}` });
   scriptText(svg, d.season.toUpperCase(), { ...S, h: 13, x: 0, y: 24 });
   if (P.spokeSeason(B)) scriptText(svg, 'SPOKE SEASON', { ...S, h: 11, x: 0, y: 66 });
+  weekLine(svg, cal, d, rd, tip, S, 0, cal.script === 'latin' ? 92 : 100);
 
   drawRingSection(extra, d, cal, tip);
   drawTitan(extra, d, cal, tip);
@@ -1037,6 +1074,7 @@ function drawUranus(svg, d, cal, tip, rd, extra) {
   emblem(svg, 'uranus', lens, -290, -230);
   scriptText(svg, `${N.year.s} ${d.year}`, { ...S, h: 22, x: 0, y: -240, en: `${N.year.en} ${d.year}` });
   scriptText(svg, `${N.panel.s} ${d.panel} DAY ${d.habitatDay}`, { ...S, h: 22, x: 0, y: 120, en: `${N.panel.en} ${d.panel} Day ${d.habitatDay}` });
+  weekLine(svg, cal, d, rd, tip, S, 0, cal.script === 'latin' ? 162 : 176);
   drawUranusLife(extra, d, cal, tip, rd);
   const legend = [
     ['SPRING · SUMMER · AUTUMN · WINTER', 'the four seasonal panels (northern seasons), each about 21 Earth years; the number is the Earth year each began'],
@@ -1160,11 +1198,12 @@ function drawNeptune(svg, d, cal, tip, rd) {
   }
   scriptText(svg, `${d.tritonCycle - 11}`, { ...S, h: 11, x: -153, y: 52 });
   scriptText(svg, `${d.tritonCycle}`, { ...S, h: 11, x: 155, y: 52 });
+  weekLine(svg, cal, d, rd, tip, S, 0, 76);
   if (lens === 'settlers') {
     const left = Math.max(1, Math.ceil((1 - d.tritonPhase) * 5.877));
-    scriptText(svg, `DAY ${left} TO FEAST`, { ...S, h: 12, x: 0, y: 84, en: `${left} ${left === 1 ? 'day' : 'days'} to the feast` });
+    scriptText(svg, `DAY ${left} TO FEAST`, { ...S, h: 12, x: 0, y: cal.script === 'latin' ? 104 : 116, en: `${left} ${left === 1 ? 'day' : 'days'} to the feast` });
   }
-  if (lens === 'indigenous') scriptText(svg, 'UNTIL THE RING', { ...S, h: 12, x: 0, y: 84, en: 'Until the ring' });
+  if (lens === 'indigenous') scriptText(svg, 'UNTIL THE RING', { ...S, h: 12, x: 0, y: cal.script === 'latin' ? 104 : 116, en: 'Until the ring' });
   const legend = [
     ['EQUINOX · SOLSTICE', `the outer arc: Neptune year ${d.year}, ${y0}–${y1}, with Earth decades as ticks and years every half-century`],
     [`${d.tritonCycle} ${d.stationDay}`, `station date: Triton cycle ${d.tritonCycle} since the year began, station day ${d.stationDay}`],
@@ -1220,13 +1259,13 @@ function drawGalactic(extra, d, cal) {
 const DRAW = { mercury: drawMercury, venus: drawVenus, mars: drawMars, jupiter: drawJupiter, saturn: drawSaturn, uranus: drawUranus, neptune: drawNeptune };
 
 /** Render a planetary calendar's face and legend for fixed date rd (noon U.T.). */
-export async function renderPlanetary(container, rd, cal, { tooltip }) {
+export async function renderPlanetary(container, rd, cal, { tooltip, onLensChange }) {
   await scriptsReady;
   const tip = (e, text) => tooltip?.(e, text);
   const t = rd + 0.5;
   const d = cal.dateAt(t);
   const wrap = container.selectAll('.planetary').data([0]).join('div').attr('class', 'planetary');
-  lensBar(wrap, cal.planet, () => renderPlanetary(container, rd, cal, { tooltip }));
+  lensBar(wrap, cal.planet, () => renderPlanetary(container, rd, cal, { tooltip, onLensChange }).then(() => onLensChange?.()));
   const svg = face(wrap.selectAll('.planet-face-wrap').data([0]).join('div').attr('class', 'planet-face-wrap'), `planet-${cal.planet}`);
   const extra = wrap.selectAll('.planet-extras').data([0]).join('div').attr('class', 'planet-extras');
   extra.selectAll('*').remove();

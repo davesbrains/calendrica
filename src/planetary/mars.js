@@ -139,3 +139,12 @@ export function marsStamp({ month, sol }) {
   const gateMonth = month - ((month - 1) % 3);
   return { gate: MARS_MONTH_GATES[gateMonth], afterGate: (month - 1) % 3, bars: Math.floor(sol / 5), notches: sol % 5 };
 }
+
+/**
+ * The five-sol week of a month: sol 1–5 is week 1, sol 6–10 week 2, and so on,
+ * with the day 1–5 within it. A proposal, not a Mars convention; five sols
+ * because Deimos returns to the same place in the sky every ~5.3 sols. The
+ * date stamp's five-sol bars count the same weeks.
+ */
+export const deimosWeekOf = (sol) => ({ week: Math.floor((sol - 1) / 5) + 1, day: ((sol - 1) % 5) + 1 });
+

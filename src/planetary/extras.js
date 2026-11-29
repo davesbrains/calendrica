@@ -37,6 +37,26 @@ export const MARS_APHELION_LS = 71;
 /** Phenomena active at solar longitude ls. */
 export const marsClimateAt = (ls) => MARS_CLIMATE.filter((c) => ls >= c.from && ls < c.to);
 
+/**
+ * Mars's surface air pressure through the year, 0 (thinnest) to 1 (fullest),
+ * by solar longitude: a schematic of the shape the Viking landers recorded —
+ * thinnest near Lₛ 150° (the south cap largest), fullest near Lₛ 250°, with a
+ * lesser dip near Lₛ 345° — smoothly joined. A shape, not data: the real
+ * swing is about 25–30% and varies with the site.
+ */
+export function marsPressureSchematic(ls) {
+  const pts = [[0, 0.55], [60, 0.65], [150, 0], [250, 1], [345, 0.45], [360, 0.55]];
+  const x = mod(ls, 360);
+  for (let i = 1; i < pts.length; i += 1) {
+    if (x <= pts[i][0]) {
+      const [[a, pa], [b, pb]] = [pts[i - 1], pts[i]];
+      const f = (x - a) / (b - a);
+      return pa + (pb - pa) * (0.5 - 0.5 * Math.cos(Math.PI * f));
+    }
+  }
+  return pts[0][1];
+}
+
 const vlen = (v) => Math.hypot(v.x, v.y, v.z);
 const lonOf = (p) => mod(Math.atan2(p.y, p.x) / D, 360);
 
@@ -105,6 +125,21 @@ export function marsSky(t, site = JEZERO) {
     return { ...m, lon, altitude: altitude(v) };
   });
   return { sun: { lon: sunLon, altitude: altitude(sunVec), declination: sun.declination }, moons };
+}
+
+/**
+ * Deimos over a site at local mean midnight in the night after Mars Sol Date
+ * msd (an Airy-0 sol): its altitude, whether it is climbing, and an aspect —
+ * 'rising' (up, climbing, below 30°), 'high' (30° or more), 'setting' (up,
+ * sinking, below 30°) or 'down'. From the mean elements of MARS_MOONS.
+ */
+export function deimosAspect(msd, site = JEZERO) {
+  const midnight = momentFromMarsSolDate(msd + 1 - site.longitude / 360);
+  const at = (t) => marsSky(t, site).moons.find((m) => m.id === 'deimos').altitude;
+  const altitude = at(midnight);
+  const climbing = at(midnight + 1 / 24) > altitude;
+  const aspect = altitude < 0 ? 'down' : altitude >= 30 ? 'high' : climbing ? 'rising' : 'setting';
+  return { msd, midnight, altitude, climbing, aspect };
 }
 
 /** Moment of local mean midnight at the site that begins the sol containing t. */

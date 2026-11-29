@@ -178,3 +178,24 @@ describe('Mercury surface temperature', () => {
     expect(Math.max(...temps)).toBeGreaterThan(400);
   });
 });
+
+describe('the Deimos week (Mars)', () => {
+  test('five-sol weeks through the month', () => {
+    expect(P.deimosWeekOf(1)).toEqual({ week: 1, day: 1 });
+    expect(P.deimosWeekOf(5)).toEqual({ week: 1, day: 5 });
+    expect(P.deimosWeekOf(6)).toEqual({ week: 2, day: 1 });
+    expect(P.deimosWeekOf(55)).toEqual({ week: 11, day: 5 });
+    expect(P.deimosWeekOf(57)).toEqual({ week: 12, day: 2 });
+  });
+  test('Deimos at midnight over Jezero repeats every ~5.3 sols, up roughly half the time', () => {
+    const msd = 53000;
+    const up = Array.from({ length: 160 }, (_, i) => P.deimosAspect(msd + i).altitude >= 0);
+    const fraction = up.filter(Boolean).length / up.length;
+    expect(fraction).toBeGreaterThan(0.3);
+    expect(fraction).toBeLessThan(0.6);
+    // Rises (down → up at midnight): about one every 5.3 sols.
+    const rises = up.filter((u, i) => i > 0 && u && !up[i - 1]).length;
+    expect(160 / rises).toBeGreaterThan(4.9);
+    expect(160 / rises).toBeLessThan(5.8);
+  });
+});

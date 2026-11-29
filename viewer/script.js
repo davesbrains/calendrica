@@ -153,11 +153,11 @@ export function scriptOnArc(parent, text, { script, h: h0 = 14, r, at, style = {
         .attr('width', it.w).attr('height', h).attr('preserveAspectRatio', 'none');
     }
   }
-  // The English on a parallel arc just inside the lettering.
+  // The English on a parallel arc beneath the lettering as it reads: toward the centre on the upper half, outward on the lower (where the lettering is turned).
   const english = englishOf(text, en);
   if (english) {
     const fs = enSize(h);
-    const re = lower ? r - fs * 0.35 : r - h - fs * 0.45;
+    const re = lower ? r + h + fs * 0.15 : r - h - fs * 0.85;
     const a0 = ((at - 70) * Math.PI) / 180;
     const a1 = ((at + 70) * Math.PI) / 180;
     const p = (a) => [Math.sin(a) * re, -Math.cos(a) * re];
