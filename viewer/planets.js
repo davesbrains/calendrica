@@ -21,6 +21,7 @@ function wrapped(svg, text, { x, y, chars = 90, cls = 'axis-label', anchor = 'st
 }
 import { scriptText, scriptOnArc, scriptsReady } from './script.js';
 import { setNativeScript } from './native-script.js';
+import { drawPeopleScience } from './planet-peoples.js';
 import { moonPath } from './tithi.js';
 import { drawWhy, drawLore } from './planet-notes.js';
 import { drawStory } from './planet-stories.js';
@@ -236,9 +237,9 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
   }
   drawMercurySun(extra, d, cal, tip, rd);
   drawMercuryResonance(extra, cal);
-  const legend = [
+  const legend = story ? storyLegend('mercury', lens, d, N) : [
     ['ORBIT 1 / ORBIT 2', 'first orbit (midnight → noon) and second orbit (noon → midnight) of the 176-day solar cycle'],
-    ['MIDNIGHT · DAWN · NOON · DUSK', 'the four marks of local solar time at the reference meridian'],
+    ['MIDNIGHT · DAWN · NOON · DUSK', 'the time of day at the reference meridian, a fixed line on the planet (like Greenwich on Earth) that the calendar keeps its time by'],
     ['Heat ring', 'each day shaded by the surface temperature at the reference meridian, on one scale from navy (about −175 °C, just before dawn) through steel blue (dusk, about −20 °C) to silver (the perihelion noon, about 430 °C). The ground heats fast after dawn and cools fast after dusk, then slowly through the long night; hover for each day'],
     ['PERIHELION · APHELION', 'closest to and farthest from the sun, once in each orbit; at the reference meridian (a “hot pole”) perihelion comes at noon every other orbit'],
     [`${d.cycle} ${d.ring} ${pad2(d.day)}`, `solar cycle ${d.cycle}, orbit ${d.ring}, habitat day ${d.day}`],
@@ -489,8 +490,8 @@ function drawVenus(svg, d, cal, tip, rd, extra) {
   scriptText(svg, part.s, { ...S, h: 14, x: 0, y: 26, en: part.en });
   weekLine(svg, cal, d, rd, tip, S, 0, cal.script === 'latin' ? 54 : 64);
   drawEarthFromVenus(extra, cal, tip, rd);
-  const legend = [
-    ['ORBIT · YEAR', `outer dial: Venus’s orbit, from its northern spring equinox (Ls ${d.ls.toFixed(0)}° now)`],
+  const legend = story ? storyLegend('venus', lens, d, N) : [
+    ['ORBIT · YEAR', `outer dial: Venus’s trip around the Sun, starting at its northern spring equinox; today it is ${d.ls.toFixed(0)}° of the way round (this angle is written Lₛ)`],
     ['LIGHT · DARK', 'inner dial: the light and work cycle of a station drifting with the 4-day cloud tops (≈ 94-hour day)'],
     [`${d.year} · ${pad2(d.cycle)} ${pad2(Math.floor(d.hour))}`, `year ${d.year}, station cycle ${d.cycle}, hour ${Math.floor(d.hour)}`],
   ];
@@ -707,46 +708,48 @@ function drawMars(svg, d, cal, tip, rd, extra) {
     const yearSols = cal.months(d.year + 1)[0].startSol - yearStart;
     const yw = P.marsYearWeek(d.msd - yearStart + 1, yearSols);
     const dw = yw.gate ? { week: 0, day: yw.gate, gate: true, gates: yw.gates } : yw;
-    const brine = lens === 'indigenous';
-    const days = brine ? N.deepDays : N.deimosDays;
+    const days = N.deimosDays;
     const dayName = dw.gate ? { s: 'GATE DAY', en: `Gate Day ${dw.day} of ${dw.gates}` } : days[dw.day - 1];
-    const weekTip = brine
-      ? `Hand ${dw.week} of month ${d.month}: sol ${dw.day} of 5, ${dayName.en}. The Deep Brine never see the sky; they count sols in hands of five, adopted from the settlers, and name them like a wave of the air they feel through the rock: Hush, Swell, Crest, Ebb, Still. Their year is the planet's breath: the air pressure rising and falling as the polar caps freeze and thaw (the month calendar shows it each sol).`
-      : dw.gate ? `${dayName.en}: one of the sols after the last full Deimos week of the year, belonging to no week — the Gatekeepers’ held breath before First Light, like the Egyptian days upon the year or the Maya Wayeb.` : `Deimos week ${dw.week} of the year: sol ${dw.day} of 5, ${dayName.en}. The Gatekeepers count sols in fives because Deimos, Mars's outer moon, returns to the same place in the sky every ~5.3 sols; the five sols are named for its course: Risesol, Highsol, Setsol, then Darksol and Watchsol while it is below the horizon. The real Deimos slips about a third of a sol a week against the names (see the month calendar).`;
+    const weekTip = dw.gate
+      ? `${dayName.en}: one of the 3 or 4 sols left over after the last full Deimos week of the year. They belong to no week: a pause before the New Year at First Light, like the five extra days at the end of the ancient Egyptian year or the Maya Wayeb.`
+      : `Deimos week ${dw.week} of the year: sol ${dw.day} of 5, ${dayName.en}. The Gatekeepers count sols in fives because Deimos, the smaller of Mars’s two moons, comes back to the same place in their sky about every 5.3 sols. The five sols are named for its trip across the sky: Risesol, Highsol, Setsol, then Darksol and Watchsol while it is below the horizon. The real Deimos slips about a third of a sol each week against the names; the calendar card shows where it really is each night.`;
     if (dw.gate) scriptText(svg, `GATE DAY ${dw.day}`, { ...S, h: 11, x: 0, y: scriptStory ? 70 : 92, en: dayName.en });
-    else scriptText(svg, `${brine ? 'HAND' : 'WEEK'} ${dw.week} ${dayName.s}`, { ...S, h: 11, x: 0, y: scriptStory ? 70 : brine ? 96 : 92, en: `${brine ? 'Hand' : 'Deimos week'} ${dw.week} · ${dayName.en}, sol ${dw.day} of 5` });
+    else scriptText(svg, `WEEK ${dw.week} ${dayName.s}`, { ...S, h: 11, x: 0, y: scriptStory ? 70 : 92, en: `Deimos week ${dw.week} · ${dayName.en}, sol ${dw.day} of 5` });
     svg.append('rect').attr('class', 'hover-target').attr('x', -110).attr('y', scriptStory ? 66 : 88).attr('width', 220).attr('height', scriptStory ? 50 : 40)
       .on('mousemove', (e) => tip(e, weekTip)).on('mouseleave', () => tip(null));
-    const strip = svg.append('g').attr('class', 'deimos-strip').attr('transform', `translate(-45,${scriptStory ? 104 : 112 + (brine ? 4 : 0)})`);
+    const strip = svg.append('g').attr('class', 'deimos-strip').attr('transform', `translate(-45,${scriptStory ? 104 : 112})`);
     for (let i = 0; i < (dw.gate ? dw.gates : 5); i += 1) { // on the Gate Days, one slot each
       strip.append('rect').attr('class', `deimos-slot${i < dw.day ? ' done' : ''}${i === dw.day - 1 ? ' today' : ''}`).attr('x', i * 19).attr('y', 0).attr('width', 15).attr('height', 8).attr('rx', 2)
-        .on('mousemove', (e) => tip(e, `${dw.gate ? `Gate Day ${i + 1}` : `${days[i].en}: sol ${i + 1} of the ${brine ? 'hand' : 'Deimos week'}`}${i === dw.day - 1 ? ' (today)' : ''}. ${weekTip}`)).on('mouseleave', () => tip(null));
+        .on('mousemove', (e) => tip(e, `${dw.gate ? `Gate Day ${i + 1}` : `${days[i].en}: sol ${i + 1} of the Deimos week`}${i === dw.day - 1 ? ' (today)' : ''}. ${weekTip}`)).on('mouseleave', () => tip(null));
     }
   }
 
   if (lens === 'settlers') marsSundial(svg, rd + 0.5, tip);
   drawMarsSky(extra, d, cal, tip, rd);
   drawEarthMars(extra, cal, tip, rd);
-  const legend = [
+  const legend = story ? storyLegend('mars', lens, d, N) : [
     [cal.short(d), `civil year ${d.year} (a proposed count from 1 C.E.) · month ${d.month} · sol ${d.sol}. Scientific Mars Year ${d.marsYear} is a separate count, from 11 April 1955`],
     ['Tally', 'the date stamp under the time: the gate of the season, a cut for each month after it, then the sol counted through the month — each bar is five sols, each notch one more'],
-    ['01 … 12', 'months: 30° sectors of solar longitude (Lₛ); ticks are sols'],
-    ['FIRST LIGHT · HIGH SUN · BALANCE · LONG NIGHT', 'the seasonal gates at Lₛ 0°, 90°, 180°, 270° (northern seasons)'],
+    ['01 … 12', 'months: each is a 30° slice of Mars’s trip around the Sun, measured from the northern spring equinox (an angle scientists write Lₛ). Mars moves faster when it is nearer the Sun, so the months vary from 46 to 67 sols. Ticks are sols (Mars days)'],
+    ['FIRST LIGHT · HIGH SUN · BALANCE · LONG NIGHT', 'the four gates: the northern spring equinox, summer solstice, autumn equinox and winter solstice (Lₛ 0°, 90°, 180°, 270°)'],
     ['inner rings', 'the climate year: aphelion cloud belt and dust storm season (outer lane), the polar caps retreating (inner lane)'],
     ['PERIHELION · APHELION', 'closest to and farthest from the Sun: dust storms gather near perihelion'],
   ];
   if (lens === 'settlers') {
     legend.unshift(
       ['Thaw · Cloudbelt · Stillness · Dustrise · Storm · Settling', 'the Gatekeepers’ six climate stations in place of twelve equal months: cut by the weather, from 56 sols (Settling) to 216 (Cloudbelt), because Mars moves slowly near aphelion and fast near perihelion. The hub gives the station number and the sol of it'],
-      ['Deimos week', 'five sols — Risesol, Highsol, Setsol, Darksol, Watchsol — named for Deimos’s course: it returns to the same place in the sky every ~5.3 sols. The strip shows today’s sol of the week; the month calendar beside the face shows where Deimos really is each night'],
+      ['Deimos week', 'five sols, Risesol, Highsol, Setsol, Darksol and Watchsol (the rest day), named for the little moon Deimos crossing the sky: it comes back to the same place about every 5.3 sols. The strip shows today’s sol of the week; the calendar card shows where Deimos really is each night'],
+      ['Gate Days', 'the 3 or 4 sols left at the end of the year after the last full week: they belong to no week, a pause before the New Year'],
+      ['Sundial', 'bottom right: the Gatekeepers keep “temporal hours”, as Romans did: daylight cut into twelve equal hours and the night into twelve more, so an hour is longer in summer than in winter (about 56 to 68 minutes at Jezero Crater). The shadow points to the hour; at night the dial goes dark'],
       ['◆', 'fictional holidays of the Gatekeepers; hover for each'],
     );
   }
   if (lens === 'indigenous') {
     legend.unshift(
-      ['Breath band', 'the inner band shows Mars’s air pressure through the year, which rises and falls by about 25–30% as carbon dioxide freezes onto each pole (schematic, after Viking). The Deep Brine sense the sky only as this breath'],
+      ['Breath band', 'the inner band shows Mars’s air pressure through the year, which rises and falls by about 25–30% as part of the air (carbon dioxide) freezes onto each pole in its winter (a simplified curve, after the Viking landers’ measurements). The Deep Brine sense the sky only as this breath'],
       ['Long Exhale · Great Inhale · Great Exhale · Lesser Inhale', 'the Deep Brine’s four breaths, their months: the stretches between the four turns of the air, 154 to 191 sols, in place of twelve equal arcs of an orbit they cannot see. The hub gives the year, the breath and the sol of it'],
       ['Tally', 'for the Deep Brine: the turn the breath last passed, then the sol of the breath, each bar ten sols and each notch one more'],
+      ['Tide · front', 'the line under the tally: their week and day. A front is a few sols of passing weather (in a calm they count ten-sols instead); the tide is the daily rise and fall of the air: Great Swell, Long Ebb, Lesser Swell, Lesser Ebb'],
       ['Lesser Fullness · Deep Exhale · Full Breath · Lesser Exhale', 'the Deep Brine’s holy days, at the four turns of the breath, marked by how full the air is: ○ empty at the Deep Exhale, ◒ at the Lesser Exhale, ◓ at the Lesser Fullness, ● full at the Full Breath. They replace the settlers’ four gates, which follow the tilt the Deep Brine cannot see'],
       ['◆', 'fictional holidays of the Deep Brine; hover for each'],
     );
@@ -937,7 +940,7 @@ function drawJupiter(svg, d, cal, tip, rd, extra) {
 
   drawJovianStrip(extra, d, cal, tip, rd);
   drawJovianAlmanac(extra, d, cal, tip, rd);
-  const legend = [
+  const legend = story ? storyLegend('jupiter', lens, d, N) : [
     [`JOVIAN YEAR ${d.year}`, `Jovian year ${d.year}, counted from 1 C.E.; Jovian solar day ${d.sol} of the year`],
     ['IO · EUROPA · GANYMEDE · CALLISTO', 'the moons on their orbits, sunlight from the left; the band is Jupiter’s shadow. Io, Europa and Ganymede turn 4 : 2 : 1 like meshed gears (12, 24, 48 teeth)'],
     [`LAPLACE ${Math.round(phi)}`, `the Laplace angle λ(Io) − 3λ(Europa) + 2λ(Ganymede) stays near 180°, so the three can never line up on one side of Jupiter`],
@@ -951,7 +954,7 @@ function drawJupiter(svg, d, cal, tip, rd, extra) {
   }
   if (lens === 'indigenous') {
     legend.unshift(
-      [N.moons.map((x) => x.en).join(' · '), 'the moons as the Tideborn feel them, from under Europa’s ice: Io the Burner, Europa home, Ganymede the slow pull; Callisto, outside the resonance, the silent one'],
+      [N.moons.map((x) => x.en).join(' · '), 'the moons as the Tideborn feel them, from under Europa’s ice: Io the Burner, Europa home, Ganymede the slow pull; Callisto, which is not locked into the others’ rhythm, the silent one'],
       ['Squeeze', 'Europa’s tide, every 3.55 days; the ripples mark the Tideborn’s ocean'],
       ['◆', 'fictional holidays of the Tideborn; hover for each'],
     );
@@ -1116,7 +1119,7 @@ function drawSaturn(svg, d, cal, tip, rd, extra) {
 
   drawRingSection(extra, d, cal, tip);
   drawTitan(extra, d, cal, tip);
-  const legend = [
+  const legend = story ? storyLegend('saturn', lens, d, N) : [
     ['EQUINOX · SOLSTICE', 'the year around the rings: at the equinoxes sunlight strikes the rings edge-on (last: May 2025)'],
     [`YEAR ${d.year}`, `Saturn year ${d.year}, counted from 1 C.E.; ${d.season}. The dark band on the globe is the rings’ shadow`],
     ['SPOKE SEASON', 'near equinox, dark radial “spokes” appear on the B ring (seen by Voyager, Hubble and Cassini)'],
@@ -1252,7 +1255,7 @@ function drawUranus(svg, d, cal, tip, rd, extra) {
   scriptText(svg, `${N.panel.s} ${d.panel} DAY ${d.habitatDay}`, { ...S, h: 22, x: 0, y: 120, en: `${N.panel.en} ${d.panel} Day ${d.habitatDay}` });
   weekLine(svg, cal, d, rd, tip, S, 0, cal.script === 'latin' ? 162 : 176);
   drawUranusLife(extra, d, cal, tip, rd);
-  const legend = [
+  const legend = story ? storyLegend('uranus', lens, d, N) : [
     ['SPRING · SUMMER · AUTUMN · WINTER', 'the four seasonal panels (northern seasons), each about 21 Earth years; the number is the Earth year each began'],
     [`URANUS YEAR ${d.year}`, `Uranus year ${d.year}, from the northern spring equinox of ${gregorianFromFixed(Math.floor(d.yearStart)).year}`],
     [`PANEL ${d.panel} DAY ${d.habitatDay}`, `habitat day ${d.habitatDay} (Uranian solar days of 17.2 hours) of panel ${d.panel}`],
@@ -1430,15 +1433,16 @@ function drawNeptune(svg, d, cal, tip, rd) {
     scriptText(svg, `DAY ${left} TO FEAST`, { ...S, h: 12, x: 0, y: cal.script === 'latin' ? 104 : 116, en: `${left} ${left === 1 ? 'day' : 'days'} to the feast` });
   }
   if (lens === 'indigenous') scriptText(svg, 'UNTIL THE RING', { ...S, h: 12, x: 0, y: cal.script === 'latin' ? 104 : 116, en: 'Until the ring' });
-  const legend = [
+  const legend = story ? storyLegend('neptune', lens, d, N) : [
     ['EQUINOX · SOLSTICE', `the outer arc: Neptune year ${d.year}, ${y0}–${y1}, with Earth decades as ticks and years every half-century`],
     [`${d.tritonCycle} ${d.stationDay}`, `station date: Triton cycle ${d.tritonCycle} since the year began, station day ${d.stationDay}`],
-    ['TRITON', 'the Triton track: the last twelve 5.88-day cycles. Triton orbits backwards (retrograde) and is slowly spiralling in; Voyager 2 saw nitrogen geysers in its southern summer'],
+    ['TRITON', 'the Triton track: the last twelve 5.88-day cycles. Triton orbits backwards, against Neptune’s spin, and is slowly spiralling in; Voyager 2 saw nitrogen geysers in its southern summer'],
     ['● on the arc', 'discovery (1846, Galle), Voyager 2 (1989) and the first full orbit since discovery (2011) — the first and last at the same place'],
   ];
   if (lens === 'settlers') {
     legend.unshift(
-      [`Volume ${d.year}`, 'the Archivists number Neptune years as volumes of the archive, each 164.8 Earth years'],
+      [`Volume ${d.year}`, 'the Archivists number Neptune years as volumes of the archive, each 164.8 Earth years, three volumes to a shelf'],
+      [archivistLongCount(d).text, 'the long count under the date, written the Maya way, biggest unit first: shelf . volume . quintet (five weeks) . week . day'],
       ['Backward week', 'Triton’s 5.88-day backwards orbit is the week, and it counts down: the current cell drains toward the feast'],
       ['◆', 'Return Day, when Neptune comes back to where it was discovered; hover for it'],
     );
@@ -1482,6 +1486,80 @@ function drawGalactic(extra, d, cal) {
   wrapped(svg, `The Galactic Standard Calendar of Star Wars lore (Tapani month names), stretched over this planet’s year; its ${G.unit}s take the five weekday names in turn.`, { x: 340, y: 222, chars: 95, anchor: 'middle' });
 }
 
+/**
+ * A people's lens legend for the parts of the face it shares with the Science
+ * lens, in that people's terms (the Science lens has its own, more technical
+ * list). Each draw function adds the people's own entries in front.
+ */
+function storyLegend(planet, lens, d, N) {
+  const L = {
+    mercury: () => ({
+      settlers: [
+        ['MIDNIGHT · DAWN · NOON · DUSK', 'where the Sun stands back at the home meridian, the line of the first mines; the towns themselves always stay at dusk'],
+        ['Heat ring', 'how hot the ground is back at the home meridian each day: the towns roll west to keep ahead of the scorching noon'],
+        [`${N.peri.en} · ${N.aph.en}`, 'the Sun closest (the towns halt; the Hot Noon festival) and farthest (the season for repairs and weddings)'],
+        [`${d.cycle} ${d.ring} ${pad2(d.day)}`, `walk ${d.cycle} (the times their people have circled the world), orbit ${d.ring}, day ${d.day}`],
+      ],
+      indigenous: [
+        ['MIDNIGHT · DAWN · NOON · DUSK', `each part of the Sun’s day, marked where it is finally felt in the ice, about ${N.lag ?? 21} days late`],
+        [`${N.peri.en} · ${N.aph.en}`, 'the strongest and weakest heat pulses, weeks after the Sun’s closest and farthest points'],
+        [`${d.cycle} ${d.ring} ${pad2(d.day)}`, `pulse ${d.cycle}, half ${d.ring}, day ${d.day}`],
+      ],
+    }),
+    venus: () => ({
+      settlers: [
+        ['LIGHT · DARK', 'inner dial: the station’s drift-day, one trip round the planet on the winds, about two sleeps in sunlight and two in the dark'],
+        [`${d.year} · ${pad2(d.cycle)} ${pad2(Math.floor(d.hour))}`, `year ${d.year}, drift-day ${d.cycle}, hour ${Math.floor(d.hour)}`],
+      ],
+      indigenous: [
+        ['LIGHT · DARK', 'inner dial: a turn of the Veil on the four-day winds: they Open to the light, Bask, Fold at dusk and Dream'],
+        [`${d.year} · ${pad2(d.cycle)} ${pad2(Math.floor(d.hour))}`, `year ${d.year}, turn ${d.cycle}, hour ${Math.floor(d.hour)}`],
+      ],
+    }),
+    mars: () => ({
+      settlers: [
+        ['FIRST LIGHT · HIGH SUN · BALANCE · LONG NIGHT', 'the Gatekeepers’ four gates: the start of northern spring (their New Year), summer, autumn and winter'],
+        ['inner rings', 'the weather their stations follow: the ice-cloud belt and the dust-storm season (outer lane), the polar caps shrinking (inner lane)'],
+        [`${N.peri.en} · ${N.aph.en}`, 'the Sun closest and farthest; the great dust storms gather near the Southern Burn'],
+        ['ticks', 'each tick is a sol (a Mars day, 24 h 40 min)'],
+      ],
+      indigenous: [
+        ['ticks', 'each tick is a sol: to the Deep Brine, one air tide'],
+      ],
+    }),
+    jupiter: () => ({
+      settlers: [
+        ['LAPLACE', 'why Io, Europa and Ganymede can never all line up on one side of Jupiter: the angle that measures it always stays near 180°. The Callistans took the story from the Tideborn'],
+      ],
+      indigenous: [
+        ['LAPLACE', 'the Three Who Never Meet: Io, Europa and Ganymede can never all line up. This angle measures how far apart they stay; it never strays far from 180°'],
+      ],
+    }),
+    saturn: () => ({
+      settlers: [
+        ['Globe', `Saturn year ${d.year}. The dark band across Saturn is the rings’ shadow, which falls on the winter hemisphere`],
+      ],
+      indigenous: [],
+    }),
+    uranus: () => ({
+      settlers: [
+        [`PANEL ${d.panel} DAY ${d.habitatDay}`, `day ${d.habitatDay} of the panel, counted in Uranus’s own days of 17.2 hours`],
+      ],
+      indigenous: [],
+    }),
+    neptune: () => ({
+      settlers: [
+        ['Arc', 'the current volume: one Neptune year of 164.8 Earth years, with Earth decades as ticks'],
+        ['● on the arc', 'the archive’s landmarks: discovery (1846), Voyager 2 (1989), and Return Day (2011), when Neptune came back to where it was found'],
+      ],
+      indigenous: [
+        ['Arc', 'one Neptune year, a short stretch of one of Triton’s long seasons'],
+      ],
+    }),
+  };
+  return L[planet]?.()[lens] ?? [];
+}
+
 const DRAW = { mercury: drawMercury, venus: drawVenus, mars: drawMars, jupiter: drawJupiter, saturn: drawSaturn, uranus: drawUranus, neptune: drawNeptune };
 
 /** Render a planetary calendar's face and legend for fixed date rd (noon U.T.). */
@@ -1497,17 +1575,26 @@ export async function renderPlanetary(container, rd, cal, { tooltip, onLensChang
   extra.selectAll('*').remove();
   setNativeScript(cal.script === 'latin' ? null : cal.planet, getLens());
   const legend = DRAW[cal.planet](svg, d, cal, tip, rd, extra);
-  if (cal.galactic) {
-    drawLore(extra, d, cal, rd);
-    drawGalactic(extra, d, cal);
-    legend.push(['◆', 'Galactic Standard festivals and holidays (Star Wars lore), placed through this planet’s year; hover for names']);
-  } else drawWhy(extra, d, cal, rd);
-  drawStory(extra, cal, rd);
+  const lens = getLens();
+  if (lens === 'science') {
+    // The Science lens: the planet's own panels, then why the calendar works (or, in the native-script edition, the lore).
+    if (cal.galactic) {
+      drawLore(extra, d, cal, rd);
+      drawGalactic(extra, d, cal);
+      legend.push(['◆', 'Galactic Standard festivals and holidays (Star Wars lore), placed through this planet’s year; hover for names']);
+    } else drawWhy(extra, d, cal, rd);
+  } else {
+    // A people's lens: only that people — who they are, their holidays, and the science of their world.
+    extra.selectAll('*').remove();
+    drawStory(extra, cal, rd, lens);
+    drawPeopleScience(extra, d, cal, rd, lens);
+  }
   const list = wrap.selectAll('dl.planet-legend').data([0]).join('dl').attr('class', 'planet-legend');
   list.selectAll('div').data(legend).join((e) => { const r = e.append('div'); r.append('dt'); r.append('dd'); return r; })
     .call((r) => { r.select('dt').text((x) => x[0]); r.select('dd').text((x) => x[1]); });
   extra.raise(); // extra panels after the legend
-  wrap.selectAll('p.caption').data([0]).join('p').attr('class', 'caption')
+  // The design note describes the Science lens's calendar; the peoples' lenses explain their own.
+  wrap.selectAll('p.caption').data(lens === 'science' ? [0] : []).join('p').attr('class', 'caption')
     .text(`${cal.name}: ${cal.design}`);
   return d;
 }

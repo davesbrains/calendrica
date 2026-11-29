@@ -1202,3 +1202,31 @@ button[aria-current="date"] .gg-pace.back { fill: var(--accent-ink); }
 .script-native { fill: var(--ink); }
 .script-native.on-color { fill: #ffffff; }
 .script-line-native { color: var(--ink); line-height: 1.2; }
+
+/* A people's science section (Settlers and Indigenous lenses). */
+.people-why h4 { font-family: var(--serif); font-weight: 600; font-size: 1rem; margin: 14px 0 6px; color: var(--ink); }
+.people-life { margin: 0; display: grid; gap: 8px; }
+.people-life div { display: grid; grid-template-columns: minmax(120px, 30%) 1fr; gap: 10px; }
+.people-life dt { font-weight: 600; color: var(--ink); font-size: 0.92rem; }
+.people-life dd { margin: 0; color: var(--ink); line-height: 1.5; font-size: 0.92rem; }
+.life-role { display: block; font-weight: 500; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+@media (max-width: 560px) { .people-life div { grid-template-columns: 1fr; gap: 2px; } }
+.people-chart .pc-line { fill: none; stroke-width: 2; }
+.people-chart .pc-main { stroke: var(--accent); }
+.people-chart .pc-soft { stroke: var(--silver); stroke-dasharray: 4 3; }
+.people-chart .pc-grid { stroke: var(--line); stroke-width: 0.6; }
+.people-chart .pc-hline { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 3 3; }
+.people-chart .pc-now { stroke: var(--ink); stroke-width: 1.2; }
+.people-chart .pc-note { font: 11px var(--sans); fill: var(--muted); }
+.people-chart .pc-band { fill: color-mix(in srgb, var(--accent) 6%, transparent); }
+.people-chart .pc-band.alt { fill: color-mix(in srgb, var(--accent) 12%, transparent); }
+.people-chart .pc-band.home { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
+.people-chart .pc-band-label { font: 600 10px var(--sans); fill: var(--muted); }
+.people-chart .pc-bar { fill: color-mix(in srgb, var(--accent) 35%, var(--surface)); }
+.people-chart .pc-bar.home { fill: var(--accent); }
+.people-chart .pc-bar-label { font: 12px var(--sans); fill: var(--ink); }
+.people-chart .pc-layer { fill: color-mix(in srgb, var(--muted) 18%, var(--surface)); stroke: var(--line); }
+.people-chart .pc-layer.surface { fill: color-mix(in srgb, var(--silver) 30%, var(--surface)); }
+.people-chart .pc-layer.ice { fill: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.people-chart .pc-layer.water { fill: color-mix(in srgb, var(--accent) 45%, var(--surface)); }
+.story-pair.one { grid-template-columns: 1fr; }

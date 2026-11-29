@@ -121,6 +121,7 @@ const STORIES = {
       { name: 'The Pentagram', people: 'Cloudborne', when: 'each Earth–Venus alignment, every 584 days (mean cycle; within a few days)', approx: true, next: (t) => nextCycle(t, VENUS_INFERIOR, 583.924) },
       { name: 'Westrise', people: 'Veil, then Cloudborne', when: 'every ~4 days, when the drift carries a station back into sunlight' },
       { name: 'Ground Noon', people: 'Cloudborne', when: 'noon of the 117-day day on the ground below; ceremonial' },
+      { name: 'The Feast of the Door', people: 'Cloudborne', when: 'a movable feast: the first drift-day after Earth’s closest pass', approx: true, next: (t) => nextCycle(t, VENUS_INFERIOR, 583.924) + 2 },
     ],
     deep: 'Venus may once have spun fast and been slowed by the sun’s tides and its own thick air. Cloudborne myth says the planet “turned its back” on the sun, which is why it rises in the west.',
   },
@@ -128,22 +129,22 @@ const STORIES = {
     settlers: {
       name: 'The Gatekeepers',
       where: 'Farming domes in the northern lowlands',
-      story: 'Mars has two kinds of season. Tilt seasons split north from south: the twelve 30° months and the four gates. Orbit-shape seasons hit the whole planet at once: the dust-storm season around perihelion is the year’s real danger.',
-      time: 'Sols are tallied in bars of five, the Deimos week: Deimos returns to the same place in the sky every ~5.3 sols.',
+      story: 'Mars has two kinds of season. Its tilt gives north and south opposite seasons, as on Earth; its stretched orbit brings a dust-storm season to the whole planet when it swings closest to the Sun. So the Gatekeepers split their year by the weather into six stations, Thaw, Cloudbelt, Stillness, Dustrise, Storm and Settling, instead of into equal months.',
+      time: 'They count sols in weeks of five, the Deimos week, because the little moon Deimos comes back to the same place in their sky about every 5.3 sols. The 3 or 4 sols left over at the end of the year are Gate Days, belonging to no week.',
       voice: 'The northern farmers will tell you First Light is the New Year. The calendar council sits in the north. You can guess whose New Year won.',
     },
     native: {
       name: 'The Deep Brine',
       where: 'Salt-water aquifers kilometres down',
       basis: 'Mars Express radar reported a possible brine lake under the south polar cap (2018, disputed). The Viking landers measured the air pressure swinging about 25–30% as carbon dioxide freezes onto each pole in winter.',
-      story: 'A slow, many-bodied people of the aquifers who sense the sky only as pressure. The planet breathes: the air is thinnest around Lₛ 150°, when the south cap is largest, and fullest around Lₛ 250°. That breath is their year.',
+      story: 'A slow, many-bodied people of the aquifers who sense the sky only as pressure. The planet breathes: the air is thinnest around Lₛ 150°, when the south cap is largest, and fullest around Lₛ 250°. That breath is their year, split into four breaths; the daily rise and fall of the air is their day, and passing weather fronts their weeks.',
       humans: 'Surface creatures living in thin, poisonous air who burn their lives away in a few dozen orbits — and the first beings the Deep Brine have met who live above them.',
       today: (c) => {
         const ls = c.ls;
-        const phase = ls >= 150 && ls < 250 ? 'breathing in: the air thickens toward its fullest near Lₛ 250°'
-          : ls >= 250 && ls < 345 ? 'the lesser exhale: the north cap freezes and the air thins'
-            : ls >= 345 || ls < 60 ? 'a shallow breath in, as the north cap returns its frost'
-              : 'the long exhale toward the Deep Exhale near Lₛ 150°';
+        const phase = ls >= 150 && ls < 250 ? 'the Great Inhale: the air thickens toward its fullest'
+          : ls >= 250 && ls < 345 ? 'the Great Exhale: the north cap freezes and the air thins'
+            : ls >= 345 || ls < 60 ? 'the Lesser Inhale, a shallow breath in, as the north cap gives back its frost'
+              : 'the Long Exhale, toward the thinnest air of the year';
         return `Lₛ ${ls.toFixed(0)}°: ${phase}.`;
       },
     },
@@ -154,6 +155,11 @@ const STORIES = {
       { name: 'Stormclose', people: 'Gatekeepers', when: 'Lₛ 180°: the dust season opens; domes sealed, seed counted', next: (t) => nextLs('mars', t, 180) },
       { name: 'The Southern Burn', people: 'Gatekeepers', when: 'perihelion, near Lₛ 251°: late southern spring, the sun at its fiercest just before southern summer begins (Lₛ 270°)', next: (t) => nextApsis('mars', t, 1) },
       { name: 'Clear Sky', people: 'Gatekeepers', when: 'Lₛ 330°: the dust season ends; the most joyful festival', next: (t) => nextLs('mars', t, 330) },
+      { name: 'The Settling Feast', people: 'Gatekeepers', when: 'a movable feast, like Easter: the first Watchsol of the Settling on which Deimos is high at midnight' },
+      { name: 'The Gate Days', people: 'Gatekeepers', when: 'the 3 or 4 sols at the end of the year that belong to no week, before First Light', next: (t) => nextLs('mars', t, 0) - 4 },
+      { name: 'The Full Breath', people: 'Deep Brine', when: 'the fullest air of the year, near Lₛ 250°', next: (t) => nextLs('mars', t, 250) },
+      { name: 'The Lesser Exhale', people: 'Deep Brine', when: 'the air dips again as the north cap freezes, near Lₛ 345°', next: (t) => nextLs('mars', t, 345) },
+      { name: 'The Lesser Fullness', people: 'Deep Brine', when: 'the smaller swell of the air, near Lₛ 60°', next: (t) => nextLs('mars', t, 60) },
     ],
     deep: 'With no large moon to steady it, Mars’s tilt has swung between roughly 15° and 45° over the last ten million years. Both peoples remember the Great Winters, when polar ice spread to the middle latitudes, and the Bland Years, when the seasons nearly vanished.',
   },
@@ -202,6 +208,7 @@ const STORIES = {
       { name: 'The Thin Day', people: 'everyone', when: 'the ring-plane crossing at each equinox, ~every 14.7 years', next: (t) => Math.min(nextLs('saturn', t, 0), nextLs('saturn', t, 180)) },
       { name: 'The Emergence', people: 'ring stations', when: 'the day the sun clears the rings on its way to summer, at a station’s latitude' },
       { name: 'Titan’s Dark', people: 'Titan settlers', when: 'near equinox, when Saturn eclipses the sun once every Titan day' },
+      { name: 'The Lantern Day', people: 'Titan settlers', when: 'the leap long day, a 675th Titan day added at the end of four years in every seven' },
       { name: 'The Long Rains', people: 'Slow Ones', when: 'northern summer on Titan, when the northern lakes fill', next: (t) => nextLs('saturn', t, 90) },
     ],
     deep: 'The rings may be only a few hundred million years old and are slowly raining onto Saturn. A Titan sect preaches that the calendar must one day be rewritten without them.',
@@ -284,32 +291,53 @@ function peopleCard(parent, p, kind, c) {
 }
 
 /** The backstory section for a planet page. */
-export function drawStory(extra, cal, rd) {
+/** Whose holidays are whose: the names the holiday table uses for each people. */
+const KEPT_BY = {
+  mercury: { settlers: ['Dawnwalkers'], indigenous: ['Underfrost'] },
+  venus: { settlers: ['Cloudborne'], indigenous: ['Veil'] },
+  mars: { settlers: ['Gatekeepers'], indigenous: ['Deep Brine'] },
+  jupiter: { settlers: ['Callistans'], indigenous: ['Tideborn'] },
+  saturn: { settlers: ['ring stations', 'Titan settlers'], indigenous: ['Slow Ones'] },
+  uranus: { settlers: ['Generations'], indigenous: ['Migrants'] },
+  neptune: { settlers: ['Archivists'], indigenous: ['Fallen'] },
+};
+
+/**
+ * The people of the current lens (Settlers or Indigenous): who they are, how
+ * they met the other people, and the holidays they keep. The Science lens has
+ * no peoples section.
+ */
+export function drawStory(extra, cal, rd, lens) {
   const planet = cal.planet;
   const s = STORIES[planet];
-  if (!s) return;
+  if (!s || lens === 'science') return;
   const c = context(planet, rd);
-  const name = cal.name.replace(/ .*/, '');
+  const p = lens === 'indigenous' ? s.native : s.settlers;
   const section = extra.append('section').attr('class', 'planet-story');
-  section.append('h3').text(`The peoples of ${name}`);
   section.append('p').attr('class', 'story-note')
-    .text('A speculative setting on real astronomy: the cycles, dates and habitats are real; the peoples, holidays and voices are invented.');
-  const pair = section.append('div').attr('class', 'story-pair');
-  peopleCard(pair, s.settlers, 'settlers', c);
-  peopleCard(pair, s.native, 'indigenous', c);
-  section.append('h4').attr('class', 'story-sub').text('Where the reckonings meet');
-  section.append('p').text(s.meet);
-  section.append('h4').attr('class', 'story-sub').text('Fictional holidays on real cycles');
-  const table = section.append('table').attr('class', 'why-table story-holidays');
-  table.append('thead').append('tr').selectAll('th').data(['Holiday', 'Kept by', 'When', 'Next']).join('th').text((x) => x);
-  table.append('tbody').selectAll('tr').data(s.holidays).join('tr').each(function row(h) {
-    const tr = d3.select(this);
-    const next = h.next ? h.next(c.t) : null;
-    tr.append('td').text(h.name);
-    tr.append('td').text(h.people);
-    tr.append('td').text(h.when);
-    tr.append('td').text(next ? `${h.approx ? 'about ' : ''}${fmtDate(next)} (${until(next, c.t)})` : '—');
-  });
-  section.append('h4').attr('class', 'story-sub').text('Deep time');
-  section.append('p').text(s.deep);
+    .text('A made-up setting built on real astronomy: the cycles, dates and places are real; the peoples, holidays and voices are invented. Lₛ is how far the planet has travelled around the Sun since its northern spring began, in degrees (0° to 360°).');
+  peopleCard(section.append('div').attr('class', 'story-pair one'), p, lens, c);
+  if (lens === 'indigenous') {
+    section.append('h4').attr('class', 'story-sub').text('Meeting the settlers');
+    section.append('p').text(s.meet);
+  }
+  const keys = KEPT_BY[planet][lens];
+  const mine = s.holidays.filter((h) => h.people === 'everyone' || keys.some((k) => h.people.includes(k)));
+  if (mine.length) {
+    section.append('h4').attr('class', 'story-sub').text('Their holidays');
+    const table = section.append('table').attr('class', 'why-table story-holidays');
+    table.append('thead').append('tr').selectAll('th').data(['Holiday', 'Kept by', 'When', 'Next']).join('th').text((x) => x);
+    table.append('tbody').selectAll('tr').data(mine).join('tr').each(function row(h) {
+      const tr = d3.select(this);
+      const next = h.next ? h.next(c.t) : null;
+      tr.append('td').text(h.name);
+      tr.append('td').text(h.people);
+      tr.append('td').text(h.when);
+      tr.append('td').text(next ? `${h.approx ? 'about ' : ''}${fmtDate(next)} (${until(next, c.t)})` : '—');
+    });
+  }
+  if (lens === 'settlers') {
+    section.append('h4').attr('class', 'story-sub').text('Deep time');
+    section.append('p').text(s.deep);
+  }
 }

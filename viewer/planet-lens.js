@@ -78,7 +78,7 @@ Object.assign(NAMES, {
       people: 'the Cloudborne',
       orbit: n('THE ROUND'), year: n('YEAR'), light: n('DRIFT DAY'), dark: n('DRIFT NIGHT'), west: n('WESTRISE'), day: n('DRIFT DAY'), night: n('DRIFT NIGHT'),
       notes: {
-        orbit: 'the orbit, with the five Earth–Venus alignments of the next eight years joined into the pentagram',
+        orbit: 'the orbit, cut into the five Doors (the Cloudborne’s months) at the five points where Earth passes closest, one every 584 days; joined up over eight years they draw a five-pointed star',
         light: 'the station’s ~4-day drift around the planet; Westrise is the moment it carries the station back into sunlight',
       },
       holidays: { west: 'Westrise: the station drifts back into sunlight — kept every ~4 days, like a weekend', align: 'The Pentagram: Earth and Venus align' },
@@ -87,7 +87,7 @@ Object.assign(NAMES, {
       people: 'the Veil',
       orbit: n('THE LONG TURN'), year: n('TURN'), light: n('OPEN'), dark: n('FOLDED'), west: n('THE SHIMMER'), day: n('OPEN'), night: n('FOLDED'),
       notes: {
-        orbit: 'the orbit; the five points are the returns of “the Visitor”, Earth',
+        orbit: 'the orbit, cut into the Five Embraces (the Veil’s months: Aru, Ilo, Sela, Vey, Nima) at the five points where the Visitor, Earth, comes closest',
         light: 'the Veil colonies open to the light and fold in the dark; the shimmer at dawn is the brightening the stations first set their clocks by',
       },
       holidays: { west: 'The Shimmer: the colonies brighten to catch the returning sun', align: 'The Visitor returns: Earth at its closest' },
@@ -112,8 +112,6 @@ Object.assign(NAMES, {
       people: 'the Deep Brine',
       months: null,
       peri: n('PERIHELION'), aph: n('APHELION'),
-      // A hand of five sols, the Deep Brine's count: named like a wave of the air they feel through the rock.
-      deepDays: months(['HUSH', 'SWELL', 'CREST', 'EBB', 'STILL']),
       breaths: [[60, n('LESSER FULLNESS', 'Lesser Fullness')], [150, n('DEEP EXHALE', 'Deep Exhale')], [250, n('FULL BREATH', 'Full Breath')], [345, n('LESSER EXHALE', 'Lesser Exhale')]],
       holidays: [
         [60, 'The Lesser Fullness: the smaller swell of the air, as the north cap gives up its frost'],

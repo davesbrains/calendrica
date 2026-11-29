@@ -28,7 +28,7 @@ const PHYSICAL = {
 const WHY = {
   mercury: {
     problem: 'Mercury’s day is longer than its year. It spins once every 58.6 Earth days but circles the sun in 88, locked in a 3 : 2 resonance — three turns for every two orbits — so from the ground one sunrise-to-sunrise takes 176 Earth days, exactly two Mercury years.',
-    design: 'So the calendar cannot hang days inside a year, as ours does. It draws two orbit rings that together make one solar day, with dawn, noon, dusk and midnight at the reference meridian. Months and weeks would mean nothing; working schedules belong to each habitat.',
+    design: 'So the calendar cannot hang days inside a year, as ours does. It draws two orbit rings that together make one solar day, with dawn, noon, dusk and midnight at the reference meridian. In this scientific view, months and weeks would mean nothing; each people makes its own (switch the lens to see the Dawnwalkers’ marches or the Underfrost’s beats).',
     sky: 'With no tilt there are no seasons of the familiar kind. The “seasons” are of distance: the orbit is the most eccentric of any planet, and sunlight at perihelion is about 2.3 times as strong as at aphelion. Near perihelion the orbital motion briefly outruns the spin, and at some longitudes the sun stops, backs up and rises a second time.',
   },
   venus: {
