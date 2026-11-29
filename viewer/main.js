@@ -809,7 +809,7 @@ function renderPlanetGrid(cal, d, given) {
       const cell = row.cells[i];
       if (!cell) return;
       const btn = td.append('button').attr('type', 'button').attr('aria-current', cell.current ? 'date' : null).attr('title', cell.title)
-        .classed('rest', Boolean(cell.rest)).classed('half-rest', Boolean(cell.half)).classed('feast', Boolean(cell.feast))
+        .classed('rest', Boolean(cell.rest)).classed('half-rest', Boolean(cell.half)).classed('feast', Boolean(cell.feast)).classed('holiday', Boolean(cell.holiday))
         .on('click', () => setState({ rd: cell.rd }));
       btn.append('span').attr('class', 'mars-sol-num').text(cell.label);
       if (cell.glyph) drawGridGlyph(btn, cell.glyph);
@@ -817,6 +817,11 @@ function renderPlanetGrid(cal, d, given) {
     });
   }
   grid.append('p').attr('class', 'mars-grid-note').text(g.note);
+  // This month's holidays, under the grid, as on the Earth calendars.
+  d3.select('#month-holidays').selectAll('li').data(g.holidays ?? []).join((enter) => { const li = enter.append('li'); li.append('button').attr('type', 'button'); return li; })
+    .attr('class', 'hol-planet')
+    .call((li) => li.select('button').on('click', (_, h) => setState({ rd: h.rd }))
+      .html((h) => `<span class="hol-dot"></span><span class="hol-day">${escapeHtml(String(h.day))}</span> ${escapeHtml(h.name)}${h.note ? ` <span class="hol-trad">${escapeHtml(h.note)}</span>` : ''}`));
 }
 
 /** Small glyphs for the planet calendars' cells. */
@@ -885,7 +890,9 @@ function drawGridGlyph(btn, glyph) {
 
 /** The selected month (a single week row for ISO), in the calendar's own day naming. */
 function renderGrid(cal, model, date) {
-  d3.select('#month-grid').selectAll('table.mars-grid, .mars-grid-note').remove();
+  // Clear everything a planet or moon card left behind (its grid, description lines and note) before drawing an Earth month.
+  d3.select('#month-grid').selectAll('table.mars-grid, .mars-grid-note, .planet-grid-sub, .planet-grid-key').remove();
+  d3.select('#month-holidays').selectAll('li.hol-planet').remove();
   const { month, weeks, columns } = monthGrid(cal, state.rd);
   const cells = weeks.flat().filter(Boolean);
   const gridHolidays = cells.length ? holidayIndex(cal, cells[0].rd, cells[cells.length - 1].rd) : new Map();
@@ -1151,6 +1158,11 @@ function render() {
   const ancient = isMegalithic(cal) || isTally(cal);
   const moon = isMoon(cal);
   const planet = isPlanetary(cal) || moon;
+  // Leaving a planet or moon: clear its card (grid, description lines, note, holidays) so nothing is left on an Earth calendar's page.
+  if (!planet) {
+    d3.select('#month-grid').selectAll('table.planet-grid, .planet-grid-sub, .planet-grid-key, .mars-grid-note').remove();
+    d3.select('#month-holidays').selectAll('li.hol-planet').remove();
+  }
   const instrument = isInstrument(cal);
   const pawukon = isPawukon(cal);
   d3.select('#wheel').attr('hidden', maya || tithiDial || ancient || planet || instrument || pawukon ? true : null);
