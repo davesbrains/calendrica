@@ -1250,3 +1250,4 @@ button[aria-current="date"] .gg-pace.back { fill: var(--accent-ink); }
 .moon-hub-note { font: 12px var(--sans); fill: var(--muted); }
 .moon-face .moon-lit.eclipsed { fill: var(--silver); opacity: 0.35; }
 .grid-glyph .gg-eclipse { fill: none; stroke: var(--silver); stroke-width: 2; }
+.moon-hub-people { font: 600 12px var(--sans); fill: var(--accent); }

@@ -197,3 +197,15 @@ export function makeMoonCalendars(planetCalendar) {
     });
   }));
 }
+
+/** A moon's mean longitude (degrees) at moment t: where it is round its orbit, from the table's epoch at the sidereal rate. */
+export function moonMeanLongitude(id, t) {
+  const m = moonById(id);
+  return mod(m.node + m.w + m.M + (360 / m.Psid) * (t - EPOCH), 360);
+}
+
+/** A moon's mean anomaly (degrees) at moment t: 0 when closest to its planet, 180 when farthest (JPL's M at the table's rate P). */
+export function moonMeanAnomaly(id, t) {
+  const m = moonById(id);
+  return mod(m.M + (360 / m.P) * (t - EPOCH), 360);
+}

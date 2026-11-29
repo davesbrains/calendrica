@@ -21,6 +21,7 @@ import { renderPlanetary } from './planets.js';
 import { scriptLine } from './script.js';
 import { setNativeScript } from './native-script.js';
 import { renderMoonView, moonGrid, moonFacts } from './moons.js';
+import { moonPeopleGrid } from './moon-peoples.js';
 import { getLens } from './planet-lens.js';
 import { renderAstrolabe } from './astrolabe.js';
 import { renderPawukon } from './pawukon.js';
@@ -139,7 +140,7 @@ const isTally = (cal) => cal.id === 'lunar-tally';
 const calendars = [
   ...Object.values(CALENDARS).map((c) => VIEWS[c.id] ?? c).filter((c) => supportsYearWheel(c) || isLongCount(c) || isTithiDial(c) || isTally(c)),
   PAWUKON,
-  ...PLANET_CALENDARS,
+  ...PLANET_CALENDARS.filter((c) => c.edition === 'english'), // the native-script edition is hidden for now
   ...MOON_CALENDARS,
   ...INSTRUMENTS,
 ];
@@ -149,7 +150,8 @@ try { state.lastCalId = localStorage.getItem('lastCalendar') || 'gregorian'; } c
 
 function readHash() {
   const params = new URLSearchParams(location.hash.slice(1));
-  const cal = params.get('cal');
+  // Links to the hidden native-script edition open the English one.
+  const cal = params.get('cal')?.replace(/^(planet-[a-z]+)-sw$/, '$1');
   const rd = Number(params.get('rd'));
   if (cal && (CALENDARS[cal] || cal.startsWith('planet-') || MOON_CALENDARS.some((c) => c.id === cal) || cal === 'astrolabe' || cal === 'star-wheel' || cal === 'balinese')) state.calId = cal;
   // The Star Wheel's link: observing time, place and latitude override.
@@ -756,7 +758,7 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
   d3.select('#month-card').attr('hidden', model ? null : true);
   if (model) renderGrid(cal, model, date);
   else if (ancient.planet) renderPlanetGrid(cal, ancient.planet);
-  else if (ancient.moon) renderPlanetGrid(cal, ancient.moon, moonGrid(cal.moon, ancient.moon, state.rd));
+  else if (ancient.moon) renderPlanetGrid(cal, ancient.moon, moonPeopleGrid(cal.moon, ancient.moon, state.rd) ?? moonGrid(cal.moon, ancient.moon, state.rd));
   renderElsewhere(cal);
 
   const epoch = gregorian.format(gregorianFromFixed(cal.epoch));
@@ -1204,7 +1206,7 @@ function render() {
   } else if (moon) {
     d3.select('#wheel-caption').text('');
     const tooltip = (event, text) => (event ? showTooltip(event, escapeHtml(text)) : hideTooltip());
-    const d = renderMoonView(d3.select('#planetary'), state.rd, cal.moon, { tooltip });
+    const d = renderMoonView(d3.select('#planetary'), state.rd, cal.moon, { tooltip, onLensChange: () => render() });
     renderPanel(cal, null, null, null, { moon: d });
   } else if (planet) {
     d3.select('#wheel-caption').text('');
@@ -1230,7 +1232,9 @@ function render() {
     renderWheel(cal, model);
     renderPanel(cal, model, null, null);
   }
-  renderSky(d3.select('#sky'), state.rd, {
+  // "The sky that day" is Earth's sky: hidden on the planet and moon tabs.
+  d3.select('#sky-card').attr('hidden', planet ? true : null);
+  if (!planet) renderSky(d3.select('#sky'), state.rd, {
     calendarName: cal.name.replace(/ \(.*\)$/, ''),
     dayStart: cal.dayStart,
     maya: isLongCount(cal),

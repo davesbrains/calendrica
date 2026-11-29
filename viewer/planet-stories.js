@@ -8,9 +8,9 @@
 import * as d3 from 'https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm';
 import { planetary as P, gregorianFromFixed, gregorian, fixedFromGregorian } from '../src/index.js';
 
-const fmtDate = (t) => { const g = gregorianFromFixed(Math.floor(t)); return `${g.day} ${gregorian.monthName(g.month)} ${g.year}`; };
+export const fmtDate = (t) => { const g = gregorianFromFixed(Math.floor(t)); return `${g.day} ${gregorian.monthName(g.month)} ${g.year}`; };
 const years = (days) => days / 365.2422;
-const until = (t, now) => {
+export const until = (t, now) => {
   const d = t - now;
   if (d < 1) return 'today';
   if (d < 60) return `in ${Math.round(d)} days`;
@@ -277,7 +277,7 @@ function context(planet, rd) {
   return c;
 }
 
-function peopleCard(parent, p, kind, c) {
+export function peopleCard(parent, p, kind, c) {
   const card = parent.append('article').attr('class', `story-people ${kind}`);
   card.append('p').attr('class', 'story-kicker').text(kind === 'indigenous' ? 'Indigenous people' : 'Settlers');
   card.append('h4').text(p.name);

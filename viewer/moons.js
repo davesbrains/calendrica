@@ -10,6 +10,7 @@
 import * as d3 from 'https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm';
 import { planetary as P, gregorianFromFixed, gregorian } from '../src/index.js';
 import { moonPath } from './tithi.js';
+import { moonLensBar, effectiveLens, moonPeopleLine, moonPeopleName, drawMoonPeople } from './moon-peoples.js';
 
 const TAU = Math.PI * 2;
 const at = (deg, r) => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r];
@@ -37,7 +38,6 @@ export function renderMoon(container, rd, cal, { tooltip }) {
   const d = cal.dateAt(t);
   const m = P.moonById(cal.moon);
   const wrap = container.selectAll('.planetary').data([0]).join('div').attr('class', 'planetary');
-  wrap.selectAll('.lens-bar').remove();
   const faceWrap = wrap.selectAll('.planet-face-wrap').data([0]).join('div').attr('class', 'planet-face-wrap');
   faceWrap.selectAll('*').remove();
   const svg = faceWrap.append('svg').attr('class', `planet-face moon-face moon-${cal.moon}`).attr('viewBox', '-340 -340 680 680').attr('role', 'img')
@@ -229,15 +229,39 @@ export function moonFacts(cal, d, rd) {
   ];
 }
 
-/** The whole moon view: face, legend and the "why" section. Returns the date. */
-export function renderMoonView(container, rd, cal, { tooltip }) {
+/**
+ * The whole moon view: the lens bar (Science and the moon's peoples), the
+ * face (with the people's date in a people's lens), the legend, and below it
+ * either the Science "why" section or the people's own sections. Returns the date.
+ */
+export function renderMoonView(container, rd, cal, { tooltip, onLensChange }) {
   container.selectAll('.planetary').remove();
   const { d, legend } = renderMoon(container, rd, cal, { tooltip });
   const wrap = container.select('.planetary');
+  moonLensBar(wrap, cal.moon, () => onLensChange?.());
+  const lens = effectiveLens(cal.moon);
+  const m = P.moonById(cal.moon);
+  let items = legend;
+  if (lens !== 'science') {
+    const people = moonPeopleName(cal.moon, lens);
+    const line = moonPeopleLine(cal, d, rd);
+    if (line) {
+      const svg = wrap.select('svg.moon-face');
+      svg.select('.moon-hub-note').attr('y', 82);
+      svg.append('text').attr('class', 'moon-hub-people').attr('y', 104).attr('text-anchor', 'middle').text(line);
+    }
+    items = [
+      [people, `${line ? `their date, under the time: ${line}. ` : ''}The calendar card beside the face shows ${people}’s own weeks and days`],
+      ['Dial and centre', `the ${cal.name} day as ${people} live it: ${m.planetName} full overhead at midnight and dark at noon`],
+    ];
+  }
   const list = wrap.append('dl').attr('class', 'planet-legend');
-  list.selectAll('div').data(legend).join((e) => { const r = e.append('div'); r.append('dt'); r.append('dd'); return r; })
+  list.selectAll('div').data(items).join((e) => { const r = e.append('div'); r.append('dt'); r.append('dd'); return r; })
     .call((r) => { r.select('dt').text((x) => x[0]); r.select('dd').text((x) => x[1]); });
-  drawMoonWhy(wrap.append('div').attr('class', 'planet-extras'), cal, d);
-  wrap.append('p').attr('class', 'caption').text(`${cal.name}: ${cal.design}`);
+  const extra = wrap.append('div').attr('class', 'planet-extras');
+  if (lens === 'science') {
+    drawMoonWhy(extra, cal, d);
+    wrap.append('p').attr('class', 'caption').text(`${cal.name}: ${cal.design}`);
+  } else drawMoonPeople(extra, cal, d, rd);
   return d;
 }

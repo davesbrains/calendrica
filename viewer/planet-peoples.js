@@ -12,7 +12,7 @@ import { planetary as P, astronomy as A } from '../src/index.js';
 const W = 680;
 
 /** A small line chart: series of { x, y } points, optional shaded bands and a "now" line. */
-function chart(section, { H = 240, x: xd, y: yd, xTicks, yTicks, xFmt = (v) => v, yFmt = (v) => v, xLabel, yLabel, series, bands = [], now, hlines = [], notes = [], aria }) {
+export function chart(section, { H = 240, x: xd, y: yd, xTicks, yTicks, xFmt = (v) => v, yFmt = (v) => v, xLabel, yLabel, series, bands = [], now, hlines = [], notes = [], aria }) {
   const svg = section.append('svg').attr('class', 'planet-extra people-chart').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', aria ?? yLabel);
   const x = d3.scaleLinear().domain(xd).range([64, W - 20]);
   const y = d3.scaleLinear().domain(yd).range([H - 44, 16]);
@@ -49,7 +49,7 @@ function chart(section, { H = 240, x: xd, y: yd, xTicks, yTicks, xFmt = (v) => v
 }
 
 /** Horizontal bars on a log scale: [{ label, value, note }]. */
-function logBars(section, { rows, unit, domain, aria }) {
+export function logBars(section, { rows, unit, domain, aria }) {
   const H = 34 + rows.length * 30;
   const svg = section.append('svg').attr('class', 'planet-extra people-chart').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', aria);
   const x = d3.scaleLog().domain(domain).range([190, W - 170]);
@@ -515,11 +515,15 @@ const PEOPLES = {
 /** The Settlers or Indigenous lens's science section for a planet. */
 export function drawPeopleScience(extra, d, cal, rd, lens) {
   const p = PEOPLES[cal.planet]?.[lens];
-  if (!p) return;
+  if (p) drawPeopleSection(extra, p, { rd, cal, d, lag: 21 }, lens);
+}
+
+/** A people's science section from its definition (title, intro, chart, caption, look, why, life). */
+export function drawPeopleSection(extra, p, ctx, lens) {
   const section = extra.append('section').attr('class', 'planet-why people-why');
   section.append('h3').text(p.title);
   section.append('p').text(p.intro);
-  try { p.chart(section, { rd, cal, d, lag: 21 }); } catch (e) { console.warn('people chart', e); }
+  try { p.chart(section, ctx); } catch (e) { console.warn('people chart', e); }
   section.append('p').attr('class', 'why-caption').text(p.caption);
   if (p.look) {
     section.append('h4').text('What they look like (imagined)');
