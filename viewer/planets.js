@@ -22,6 +22,7 @@ function wrapped(svg, text, { x, y, chars = 90, cls = 'axis-label', anchor = 'st
 import { scriptText, scriptOnArc, scriptsReady } from './script.js';
 import { moonPath } from './tithi.js';
 import { drawWhy, drawLore } from './planet-notes.js';
+import { drawStory } from './planet-stories.js';
 
 const TAU = Math.PI * 2;
 const at = (deg, r) => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r];
@@ -842,6 +843,7 @@ export async function renderPlanetary(container, rd, cal, { tooltip }) {
     drawGalactic(extra, d, cal);
     legend.push(['◆', 'Galactic Standard festivals and holidays (Star Wars lore), placed through this planet’s year; hover for names']);
   } else drawWhy(extra, d, cal, rd);
+  drawStory(extra, cal, rd);
   const list = wrap.selectAll('dl.planet-legend').data([0]).join('dl').attr('class', 'planet-legend');
   list.selectAll('div').data(legend).join((e) => { const r = e.append('div'); r.append('dt'); r.append('dd'); return r; })
     .call((r) => { r.select('dt').text((x) => x[0]); r.select('dd').text((x) => x[1]); });

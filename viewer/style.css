@@ -943,3 +943,23 @@ h1 {
 .res-meridian { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
 .res-meridian.noon { stroke: var(--accent); stroke-width: 3; }
 .res-meridian.midnight { stroke: var(--silver); stroke-width: 3; }
+
+/* The peoples of each planet (planet-stories.js). */
+.planet-story { border-top: 1px solid var(--line); padding-top: 12px; max-width: 760px; margin: 0 auto; width: 100%; }
+.planet-story h3 { font-family: var(--serif); font-weight: 600; font-size: 1.15rem; margin: 0 0 4px; color: var(--ink); }
+.planet-story p { color: var(--ink); line-height: 1.55; margin: 0 0 10px; font-size: 0.93rem; }
+.planet-story .story-note { color: var(--muted); font-size: 0.82rem; margin-bottom: 14px; }
+.story-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.story-people { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.story-people.indigenous { border-top: 3px solid var(--silver); }
+.story-people.settlers { border-top: 3px solid var(--accent); }
+.story-people h4 { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; margin: 0 0 2px; color: var(--ink); }
+.planet-story .story-kicker { font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 4px; }
+.story-people.indigenous .story-kicker { color: var(--muted); }
+.planet-story .story-where { color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+.planet-story .story-basis { font-size: 0.82rem; color: var(--muted); border-left: 2px solid var(--line); padding-left: 8px; }
+.planet-story .story-today { font-size: 0.88rem; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-radius: 6px; padding: 6px 8px; }
+.story-people blockquote { margin: 8px 0 0; padding-left: 10px; border-left: 2px solid var(--silver); font-family: var(--serif); font-style: italic; color: var(--ink); font-size: 0.93rem; line-height: 1.5; }
+.story-sub { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 14px 0 6px; }
+.story-holidays td:last-child { white-space: nowrap; }
+@media (max-width: 640px) { .story-holidays td:last-child { white-space: normal; } }
