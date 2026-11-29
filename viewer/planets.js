@@ -544,17 +544,32 @@ function drawMars(svg, d, cal, tip, rd, extra) {
     const side = ls === 90 || ls === 270;
     return { x: lx + (ls === 90 ? 40 : ls === 270 ? -40 : 0), y: side ? ly - 32 : ls === 0 ? ly - 30 : ly - (Math.cos((ls * Math.PI) / 180) > 0 ? h + 16 : 2) };
   };
+  // The Gatekeepers' year: six climate stations of unequal length, cut by the weather, in place of twelve equal months.
+  const st = lens === 'settlers' ? P.marsStationOf(rd + 0.5) : null;
+  if (st) {
+    P.MARS_STATIONS.forEach((s0, i) => {
+      const l0 = s0.ls;
+      const l1 = P.MARS_STATIONS[i + 1]?.ls ?? 360;
+      const current = i + 1 === st.index;
+      const sols = Math.round((P.MARS_YEAR_SOLS * (l1 - l0)) / 360);
+      svg.append('path').attr('class', `mars-sector station${i % 2 ? ' alt' : ''}${current ? ' current' : ''}`)
+        .attr('d', arc({ innerRadius: R.outerIn, outerRadius: R.outerOut, startAngle: (l0 / 360) * TAU, endAngle: (l1 / 360) * TAU }))
+        .on('mousemove', (e) => tip(e, `${s0.name}, station ${i + 1} of 6: Lₛ ${l0}°–${l1}° · ${current ? `${st.sols} sols this year` : `about ${sols} sols`} — ${s0.note}`))
+        .on('mouseleave', () => tip(null));
+      scriptOnArc(svg, s0.name.toUpperCase(), { ...S, h: 13, r: (R.outerIn + R.outerOut) / 2 + 5, at: (l0 + l1) / 2, en: s0.name });
+    });
+  }
   for (const m of months) {
     const a0 = (m.ls / 360) * TAU;
     const a1 = ((m.ls + 30) / 360) * TAU;
     const current = m.month === d.month;
-    const name = N.months?.[m.month - 1];
-    svg.append('path').attr('class', `mars-sector${m.gate && lens !== 'indigenous' ? ' gate-sector' : ''}${current ? ' current' : ''}`)
-      .attr('d', arc({ innerRadius: R.outerIn, outerRadius: R.outerOut, startAngle: a0, endAngle: a1 }))
-      .on('mousemove', (e) => tip(e, `${name ? `${name.en} (month ${m.month})` : `Month ${m.month}`}: Ls ${m.ls}°–${m.ls + 30}° · ${m.sols} sols · begins ${P.fmtUT(m.crossing)}${m.gate ? ` · gate: ${m.gate.name}` : ''}`))
-      .on('mouseleave', () => tip(null));
-    if (name) scriptOnArc(svg, name.s, { ...S, h: 12, r: (R.outerIn + R.outerOut) / 2 + 5, at: m.ls + 15, en: name.en });
-    else scriptOnArc(svg, pad2(m.month), { ...S, h: 16, r: (R.outerIn + R.outerOut) / 2 + 6, at: m.ls + 15 });
+    if (!st) {
+      svg.append('path').attr('class', `mars-sector${m.gate && lens !== 'indigenous' ? ' gate-sector' : ''}${current ? ' current' : ''}`)
+        .attr('d', arc({ innerRadius: R.outerIn, outerRadius: R.outerOut, startAngle: a0, endAngle: a1 }))
+        .on('mousemove', (e) => tip(e, `Month ${m.month}: Ls ${m.ls}°–${m.ls + 30}° · ${m.sols} sols · begins ${P.fmtUT(m.crossing)}${m.gate ? ` · gate: ${m.gate.name}` : ''}`))
+        .on('mouseleave', () => tip(null));
+      scriptOnArc(svg, pad2(m.month), { ...S, h: 16, r: (R.outerIn + R.outerOut) / 2 + 6, at: m.ls + 15 });
+    }
     for (let s2 = 0; s2 < m.sols; s2 += 1) {
       const ang = m.ls + (s2 / m.sols) * 30;
       const [x1, y1] = at(ang, R.tickIn);
@@ -619,9 +634,15 @@ function drawMars(svg, d, cal, tip, rd, extra) {
   sunSymbol(svg, mx, my, 8).on('mousemove', (e) => tip(e, `Ls ${d.ls.toFixed(2)}° · ${hhmm(d.mtc)} MTC`)).on('mouseleave', () => tip(null));
   svg.append('circle').attr('class', 'hub').attr('r', 140);
   emblem(svg, 'mars', lens, 0, -104);
-  scriptText(svg, cal.short(d), { ...S, h: 30, x: 0, y: -62 });
+  scriptText(svg, st ? `${d.year} · ${st.index} · ${pad2(st.sol)}` : cal.short(d), { ...S, h: 30, x: 0, y: -62 });
   scriptText(svg, hhmm(d.mtc).replace(':', ' : '), { ...S, h: 16, x: 0, y: -14 });
-  const stamp = svg.append('g').attr('class', 'mars-stamp').attr('transform', 'translate(-70,34)');
+  const stamp = svg.append('g').attr('class', 'mars-stamp').attr('transform', 'translate(-70,34)').style('display', st ? 'none' : null);
+  if (st) {
+    // The station and the sol of it, in place of the month tally.
+    scriptText(svg, `${st.station.name.toUpperCase()} SOL ${st.sol} OF ${st.sols}`, { ...S, h: 11, x: 0, y: 36, en: `${st.station.name}, sol ${st.sol} of ${st.sols}` });
+    svg.append('rect').attr('class', 'hover-target').attr('x', -110).attr('y', 32).attr('width', 220).attr('height', cal.script === 'latin' ? 20 : 30)
+      .on('mousemove', (e) => tip(e, `${st.station.name}, station ${st.index} of 6, sol ${st.sol} of ${st.sols}: ${st.station.note}. The Gatekeepers’ six stations follow the weather, not twelve equal arcs, so they run from 56 to 216 sols.`)).on('mouseleave', () => tip(null));
+  }
   if (lens === 'indigenous') {
     // The Deep Brine's stamp begins with the last turn of the breath, not a gate.
     const last = [...N.breaths].map(([ls]) => ls).filter((ls) => ls <= d.ls).pop() ?? 345;
@@ -637,20 +658,20 @@ function drawMars(svg, d, cal, tip, rd, extra) {
     const p = marsPressure(d.ls);
     const rising = marsPressure(d.ls + 2) > p;
     scriptText(svg, rising ? 'BREATHING IN' : 'BREATHING OUT', { ...S, h: 11, x: 0, y: 78, en: rising ? 'Breathing in' : 'Breathing out' });
-  } else {
+  } else if (!st) { // the Settlers' station already names the weather
     const active = P.marsClimateAt(d.ls);
     if (active.length) scriptText(svg, active[0].name.toUpperCase(), { ...S, h: 11, x: 0, y: 78 });
   }
   if (lens === 'indigenous') weekLine(svg, cal, d, rd, tip, S, 0, scriptStory ? 70 : 96);
   if (lens === 'settlers') {
     // The five-sol Deimos week: which week of the month, which sol of it, and a five-slot strip.
-    const dw = P.deimosWeekOf(d.sol);
+    const dw = P.deimosWeekOf(st.sol);
     const brine = lens === 'indigenous';
     const days = brine ? N.deepDays : N.deimosDays;
     const dayName = days[dw.day - 1];
     const weekTip = brine
       ? `Hand ${dw.week} of month ${d.month}: sol ${dw.day} of 5, ${dayName.en}. The Deep Brine never see the sky; they count sols in hands of five, adopted from the settlers, and name them like a wave of the air they feel through the rock: Hush, Swell, Crest, Ebb, Still. Their year is the planet's breath: the air pressure rising and falling as the polar caps freeze and thaw (the month calendar shows it each sol).`
-      : `Deimos week ${dw.week} of month ${d.month}: sol ${dw.day} of 5, ${dayName.en}. The Gatekeepers count sols in fives because Deimos, Mars's outer moon, returns to the same place in the sky every ~5.3 sols; the five sols are named for its course: Risesol, Highsol, Setsol, then Darksol and Watchsol while it is below the horizon. The real Deimos slips about a third of a sol a week against the names (see the month calendar).`;
+      : `Deimos week ${dw.week} of ${st.station.name}: sol ${dw.day} of 5, ${dayName.en}. The Gatekeepers count sols in fives because Deimos, Mars's outer moon, returns to the same place in the sky every ~5.3 sols; the five sols are named for its course: Risesol, Highsol, Setsol, then Darksol and Watchsol while it is below the horizon. The real Deimos slips about a third of a sol a week against the names (see the month calendar).`;
     scriptText(svg, `${brine ? 'HAND' : 'WEEK'} ${dw.week} ${dayName.s}`, { ...S, h: 11, x: 0, y: scriptStory ? 70 : brine ? 96 : 92, en: `${brine ? 'Hand' : 'Deimos week'} ${dw.week} · ${dayName.en}, sol ${dw.day} of 5` });
     svg.append('rect').attr('class', 'hover-target').attr('x', -110).attr('y', scriptStory ? 66 : 88).attr('width', 220).attr('height', scriptStory ? 50 : 40)
       .on('mousemove', (e) => tip(e, weekTip)).on('mouseleave', () => tip(null));
@@ -673,7 +694,7 @@ function drawMars(svg, d, cal, tip, rd, extra) {
   ];
   if (lens === 'settlers') {
     legend.unshift(
-      ['Thaw … Clear Sky', 'the twelve months as the Gatekeepers name them, from the farming year and the dust season'],
+      ['Thaw · Cloudbelt · Stillness · Dustrise · Storm · Settling', 'the Gatekeepers’ six climate stations in place of twelve equal months: cut by the weather, from 56 sols (Settling) to 216 (Cloudbelt), because Mars moves slowly near aphelion and fast near perihelion. The hub gives the station number and the sol of it'],
       ['Deimos week', 'five sols — Risesol, Highsol, Setsol, Darksol, Watchsol — named for Deimos’s course: it returns to the same place in the sky every ~5.3 sols. The strip shows today’s sol of the week; the month calendar beside the face shows where Deimos really is each night'],
       ['◆', 'fictional holidays of the Gatekeepers; hover for each'],
     );

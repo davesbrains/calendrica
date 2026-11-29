@@ -1149,3 +1149,5 @@ button[aria-current="date"] .gg-mark { fill: var(--accent-ink); }
 button[aria-current="date"] .gg-pace.back { fill: var(--accent-ink); }
 .planet-grid .cell-pace { font-size: 0.56rem; line-height: 1; color: var(--muted); letter-spacing: -0.01em; }
 .planet-grid button[aria-current="date"] .cell-pace { color: var(--accent-ink); }
+.mars-sector.station.alt { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.mars-sector.station.current { fill: color-mix(in srgb, var(--accent) 32%, var(--surface)); }

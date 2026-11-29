@@ -232,3 +232,33 @@ describe('Triton’s seasons', () => {
     expect(lat(2050)).toBeGreaterThan(0);
   });
 });
+
+describe('Mars climate stations', () => {
+  const t0 = fixedFromGregorian({ year: 2026, month: 9, day: 30 }) + 0.5; // Mars Year 39 begins
+  test('six stations tile the year, from 56 to 216 sols', () => {
+    const seen = new Map();
+    for (let k = 0; k < 690; k += 1) {
+      const s = P.marsStationOf(t0 + k);
+      if (!seen.has(s.index)) seen.set(s.index, s.sols);
+    }
+    expect([...seen.keys()].sort()).toEqual([1, 2, 3, 4, 5, 6]);
+    const sols = [...seen.values()];
+    expect(sols.reduce((a, b) => a + b)).toBeGreaterThanOrEqual(668);
+    expect(sols.reduce((a, b) => a + b)).toBeLessThanOrEqual(670);
+    expect(Math.min(...sols)).toBeGreaterThanOrEqual(55);
+    expect(Math.max(...sols)).toBeLessThanOrEqual(217);
+  });
+  test('stations start with the months at Lₛ 0° and 180°, and the sol runs on without gaps', () => {
+    const mars = P.planetaryCalendar('planet-mars');
+    expect(P.marsStationOf(t0)).toMatchObject({ index: 1, sol: 1 });
+    expect(mars.dateAt(t0)).toMatchObject({ month: 1, sol: 1 });
+    let prev = P.marsStationOf(t0);
+    for (let k = 1; k < 700; k += 1) {
+      const s = P.marsStationOf(t0 + k);
+      if (s.index === prev.index) expect(s.sol - prev.sol).toBeLessThanOrEqual(1);
+      else expect(s.sol).toBe(1);
+      if (s.index === 4 && s.sol === 1) expect(mars.dateAt(t0 + k)).toMatchObject({ month: 7, sol: 1 });
+      prev = s;
+    }
+  });
+});

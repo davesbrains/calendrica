@@ -181,6 +181,7 @@ function venus(cal, d) {
 function mars(cal, d) {
   const lens = getLens();
   if (lens === 'indigenous') return marsIndigenous(cal, d);
+  if (lens === 'settlers') return marsSettlers(cal, d);
   const brine = lens === 'indigenous';
   const W = WEEKS.mars[lens];
   const settlers = lensNames('mars', 'settlers');
@@ -225,6 +226,46 @@ function mars(cal, d) {
     note: brine
       ? 'The Deep Brine never see the sky. They count sols in hands of five, named like a wave of the air felt through the rock — Hush, Swell, Crest, Ebb, Still — and keep the year by the planet’s breath: the air thickening and thinning by about a quarter as the polar caps freeze and thaw. The pressure is a schematic of the Viking record’s shape.'
       : `Rows are five-sol weeks; the date stamp’s bars count them. Each sol shows Deimos at local midnight over Jezero Crater. Deimos returns every ~5.3 sols, so it slips about a third of a sol a week against the five-sol week${W ? ' and its named sols' : ''}. Deimos positions from mean orbital elements.`,
+  };
+}
+
+/** Mars (the Gatekeepers): the current climate station in Deimos weeks, each sol showing Deimos at midnight; Watchsol is the rest day. */
+function marsSettlers(cal, d) {
+  const W = WEEKS.mars.settlers;
+  const st = P.marsStationOf(cal.lastRd + 0.5);
+  const l0 = st.station.ls;
+  const l1 = P.MARS_STATIONS[st.index]?.ls ?? 360;
+  const weeks = Math.ceil(st.sols / 5);
+  const now = Math.floor((st.sol - 1) / 5) + 1;
+  const from = Math.max(1, Math.min(now - 4, weeks - 9));
+  const to = Math.min(weeks, from + 9);
+  const rows = [];
+  for (let w = from; w <= to; w += 1) {
+    const cells = [];
+    for (let k = 0; k < 5; k += 1) {
+      const sol = (w - 1) * 5 + k + 1;
+      if (sol > st.sols) { cells.push(null); continue; }
+      const msd = st.startSol + sol - 1;
+      const a = P.deimosAspect(msd);
+      cells.push({
+        label: sol,
+        rd: firstNoon(P.momentFromMarsSolDate(msd)),
+        current: sol === st.sol,
+        title: `${st.station.name}, sol ${sol} (${W.days[k]}) · Deimos at midnight over Jezero: ${a.aspect === 'down' ? 'below the horizon' : `${a.altitude.toFixed(0)}° up, ${a.aspect}`}${k === 4 ? ' · rest' : ''}`,
+        glyph: { type: 'deimos', altitude: a.altitude, climbing: a.climbing, down: a.aspect === 'down' },
+        rest: k === 4,
+      });
+    }
+    rows.push({ label: `Week ${w}`, cells });
+  }
+  return {
+    title: `${st.station.name} · Year ${d.year}`,
+    subtitle: `Station ${st.index} of 6 · Lₛ ${l0}°–${l1}° · ${st.sols} sols: ${st.station.note}`,
+    key: `Deimos weeks ${from}–${to} of ${weeks}. Arc: the sky over Jezero at local midnight, east on the left; ● Deimos up, ○ below. Shaded: Watchsol, the rest day.`,
+    rowHead: 'Week',
+    columns: W.days.map((n, i) => ({ label: n.replace(/sol$/, ''), name: n, sub: `sol ${i + 1}` })),
+    rows,
+    note: 'The Gatekeepers divide the year by its weather into six stations — Thaw, Cloudbelt, Stillness, Dustrise, Storm, Settling — from 56 sols to 216, because Mars moves slowly near aphelion and fast near perihelion. Within a station they count Deimos weeks of five sols, working four and resting on Watchsol. Deimos returns every ~5.3 sols, so it slips about a third of a sol a week against the named sols.',
   };
 }
 

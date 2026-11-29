@@ -148,3 +148,43 @@ export function marsStamp({ month, sol }) {
  */
 export const deimosWeekOf = (sol) => ({ week: Math.floor((sol - 1) / 5) + 1, day: ((sol - 1) % 5) + 1 });
 
+/**
+ * Divisions of the Mars year by solar longitude, like the months but of any
+ * size: the division containing moment t (1-based index), the sol of it, and
+ * its start and length in sols. As with the months, a division begins on the
+ * sol (at Airy-0) containing the crossing of its starting Lₛ, judged by the
+ * Lₛ at the end of the sol. boundaries: ascending starting Lₛ, the first 0.
+ */
+export function marsDivisionOf(t, boundaries) {
+  const sol = solOf(t);
+  const endOfSol = momentFromMarsSolDate(sol + 1);
+  const ls = marsSolarLongitude(endOfSol);
+  let index = boundaries.length - 1;
+  while (index > 0 && ls < boundaries[index]) index -= 1;
+  const span = (i) => mod((boundaries[(i + 1) % boundaries.length] ?? 360) - boundaries[i] || 360, 360) || 360;
+  const crossing = marsSolarLongitudeAtOrAfter(boundaries[index], endOfSol - MARS_YEAR_DAYS * (span(index) / 360 + 0.15));
+  const next = marsSolarLongitudeAtOrAfter(boundaries[(index + 1) % boundaries.length], crossing + 1);
+  const startSol = solOf(crossing);
+  return { index: index + 1, sol: sol - startSol + 1, startSol, sols: solOf(next) - startSol, crossing };
+}
+
+/**
+ * The six climate stations of the Mars year: the Gatekeepers' months, cut by
+ * the weather rather than in twelve equal arcs. Unequal because Mars moves
+ * slowly near aphelion (Lₛ 71°) and fast near perihelion (Lₛ 251°).
+ */
+export const MARS_STATIONS = Object.freeze([
+  { name: 'Thaw', ls: 0, note: 'northern spring: the north polar frost sublimes' },
+  { name: 'Cloudbelt', ls: 40, note: 'near aphelion: cold and calm, water-ice clouds over the tropics' },
+  { name: 'Stillness', ls: 140, note: 'clear late northern summer, before the dust' },
+  { name: 'Dustrise', ls: 180, note: 'the dust season opens; the south polar frost retreats' },
+  { name: 'Storm', ls: 250, note: 'perihelion: regional and global dust storms' },
+  { name: 'Settling', ls: 330, note: 'the dust settles toward the new year' },
+].map(Object.freeze));
+
+/** The climate station containing moment t: { index, station, sol, startSol, sols }. */
+export const marsStationOf = (t) => {
+  const d = marsDivisionOf(t, MARS_STATIONS.map((s) => s.ls));
+  return { ...d, station: MARS_STATIONS[d.index - 1] };
+};
+
