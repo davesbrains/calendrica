@@ -1141,6 +1141,7 @@ button[aria-current="date"] .gg-mark { fill: var(--accent-ink); }
 .planet-grid.cols-8 thead th, .planet-grid.cols-7 thead th { font-size: 0.64rem; }
 .planet-grid button.rest { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .planet-grid button.half-rest { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.planet-grid button.feast { outline: 2px solid var(--silver); outline-offset: -2px; }
 .planet-grid button.rest[aria-current="date"], .planet-grid button.half-rest[aria-current="date"] { background: var(--accent); }
 .gg-haze { stroke: none; }
 .gg-haze.q0 { fill: #c9d4e2; } .gg-haze.q1 { fill: #8fa6c4; } .gg-haze.q2 { fill: #4f6a92; } .gg-haze.q3 { fill: #1d2b44; }
@@ -1168,3 +1169,36 @@ button[aria-current="date"] .gg-pace.back { fill: var(--accent-ink); }
 .witness-station.within { fill: color-mix(in srgb, var(--accent) 60%, var(--surface)); }
 .witness-station.current { stroke: var(--accent); stroke-width: 2; }
 .witness-mark { fill: var(--silver); stroke: var(--ink); stroke-width: 1.4; cursor: help; }
+
+/* The Gatekeepers' sundial (temporal hours). */
+.sundial-face { fill: color-mix(in srgb, var(--accent) 10%, var(--surface)); stroke: var(--line); }
+.sundial.night .sundial-face { fill: color-mix(in srgb, var(--ink) 55%, var(--surface)); }
+.sundial-line { stroke: var(--line); stroke-width: 0.8; }
+.sundial-line.major { stroke: var(--muted); }
+.sundial-num { font: 11px var(--sans); fill: var(--muted); text-anchor: middle; }
+.sundial.night .sundial-num { fill: var(--line); }
+.sundial-gnomon { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.sundial-base { stroke: var(--ink); stroke-width: 1.2; }
+.sundial-shadow { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; opacity: 0.7; }
+.sundial-hour-now { fill: var(--silver); }
+.sundial-label { font: 600 14px var(--sans); fill: var(--ink); text-anchor: middle; }
+.sundial-sub { font: 12px var(--sans); fill: var(--muted); text-anchor: middle; }
+
+/* The planets' own scripts (Planetary Script Kit). */
+@font-face { font-family: "Planetary Hinge Alphabet"; src: url("fonts/planetary/hinge-alphabet.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Boundary Signs"; src: url("fonts/planetary/boundary-signs.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Drift Hand"; src: url("fonts/planetary/drift-hand.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Layer Signs"; src: url("fonts/planetary/layer-signs.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Gate Script"; src: url("fonts/planetary/gate-script.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Pressure Marks"; src: url("fonts/planetary/pressure-marks.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Transit Alphabet"; src: url("fonts/planetary/transit-alphabet.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Wake Signs"; src: url("fonts/planetary/wake-signs.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Ring Syllabary"; src: url("fonts/planetary/ring-syllabary.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Edge Signs"; src: url("fonts/planetary/edge-signs.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Panel Alphabet"; src: url("fonts/planetary/panel-alphabet.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Route Stacks"; src: url("fonts/planetary/route-stacks.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Harbor Hand"; src: url("fonts/planetary/harbor-hand.woff") format("woff"); font-display: block; }
+@font-face { font-family: "Planetary Echo Syllabary"; src: url("fonts/planetary/echo-syllabary.woff") format("woff"); font-display: block; }
+.script-native { fill: var(--ink); }
+.script-native.on-color { fill: #ffffff; }
+.script-line-native { color: var(--ink); line-height: 1.2; }

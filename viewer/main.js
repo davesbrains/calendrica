@@ -19,6 +19,8 @@ import { renderMegalithic, renderTally } from './ancient.js';
 import { renderQuadrats } from './egypt.js';
 import { renderPlanetary } from './planets.js';
 import { scriptLine } from './script.js';
+import { setNativeScript } from './native-script.js';
+import { getLens } from './planet-lens.js';
 import { renderAstrolabe } from './astrolabe.js';
 import { renderPawukon } from './pawukon.js';
 import { runeText, runeLine, runesReady } from './runes.js';
@@ -41,7 +43,7 @@ const isLongCount = (cal) => cal.kind === 'long-count';
 // Calendars whose dates aren't { year, month, day } can supply a view that is.
 const VIEWS = { chinese: chineseView, tibetan: tibetanView };
 // The planetary calendars (markdowns/Planetary_Calendars_Transcription.md) as calendar-like objects for the selector and panel.
-// Two rows: the English edition (id planet-…) and the Star Wars script edition (id planet-…-sw).
+// Two rows: the English edition (id planet-…) and the native-script edition (id planet-…-sw), lettered in the planets' own scripts.
 const planetEntry = (c, starWars) => Object.freeze({
   id: starWars ? `${c.id}-sw` : c.id,
   name: c.name,
@@ -260,7 +262,7 @@ function renderSelector() {
       .on('click', (_, c) => setState({ calId: c.id })))
     .attr('aria-checked', (c) => String(c.id === state.calId));
   // A label before the planetary group.
-  for (const [cls, label] of [['planet', 'Planets'], ['planet-sw', 'Planets · Star Wars script'], ['instrument', 'Instruments']]) {
+  for (const [cls, label] of [['planet', 'Planets'], ['planet-sw', 'Planets · native scripts'], ['instrument', 'Instruments']]) {
     if (selector.select(`.selector-group.group-${cls}`).empty()) {
       const first = selector.select(`button.${cls}`).node();
       if (first) selector.insert('span', () => first).attr('class', `selector-group group-${cls}`).text(label);
@@ -555,6 +557,7 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
   d3.select('#date-script').attr('hidden', ancient.planet ? null : true);
   if (ancient.planet) {
     const pc = cal.planetary;
+    setNativeScript(pc.script === 'latin' ? null : pc.planet, getLens());
     scriptLine(d3.select('#date-script'), pc.short(ancient.planet), { script: pc.script, h: 30, style: pc.style });
   } else d3.select('#date-script').selectAll('*').remove();
   // The Egyptian date as a scribe wrote it, in hieroglyphs.
@@ -775,7 +778,7 @@ function renderPlanetGrid(cal, d) {
       const cell = row.cells[i];
       if (!cell) return;
       const btn = td.append('button').attr('type', 'button').attr('aria-current', cell.current ? 'date' : null).attr('title', cell.title)
-        .classed('rest', Boolean(cell.rest)).classed('half-rest', Boolean(cell.half))
+        .classed('rest', Boolean(cell.rest)).classed('half-rest', Boolean(cell.half)).classed('feast', Boolean(cell.feast))
         .on('click', () => setState({ rd: cell.rd }));
       btn.append('span').attr('class', 'mars-sol-num').text(cell.label);
       if (cell.glyph) drawGridGlyph(btn, cell.glyph);
@@ -796,6 +799,7 @@ function drawGridGlyph(btn, glyph) {
     const ang = Math.PI * (glyph.climbing ? along / 2 : 1 - along / 2);
     const [x, y] = glyph.down ? [0, 3.5] : [-9 * Math.cos(ang), -9 * Math.sin(ang)];
     svg.append('circle').attr('class', `dg-moon${glyph.down ? ' down' : ''}`).attr('cx', x).attr('cy', y).attr('r', 2.4);
+    if (glyph.twin) svg.append('path').attr('class', 'gg-mark').attr('d', 'M9,-11 L12,-7.5 L9,-4 L6,-7.5 Z'); // Twin Lamps
   } else if (glyph.type === 'pressure') {
     // The air pressure that sol (schematic), as a bar, with its trend.
     const f = glyph.scaled ?? glyph.level;

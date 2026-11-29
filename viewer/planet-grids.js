@@ -240,43 +240,92 @@ function mars(cal, d) {
   };
 }
 
-/** Mars (the Gatekeepers): the current climate station in Deimos weeks, each sol showing Deimos at midnight; Watchsol is the rest day. */
+/**
+ * Mars (the Gatekeepers): the current climate station, in Deimos weeks that
+ * run through the whole year (so a week can straddle two stations), with the
+ * Gate Days — the three or four sols after the last full week — outside the
+ * weeks. Each sol carries two names, like a Hindu civil day and its tithi: its
+ * place in the week, and the true Deimos day, the fifth of Deimos's own 5.3-sol
+ * cycle in force at midnight (so now and then one repeats). ◆ marks Twin Lamps,
+ * nights with both moons up at midnight.
+ */
+const TRUE_DEIMOS = ['Rise', 'High', 'Set', 'Dark', 'Watch'];
+const feastCache = new Map();
+function settlingFeast(cal, year) {
+  if (feastCache.has(year)) return feastCache.get(year);
+  const yearStart = cal.months(year)[0].startSol;
+  const yearSols = cal.months(year + 1)[0].startSol - yearStart;
+  let found = null;
+  for (let y = yearSols - 70; y <= yearSols && !found; y += 1) {
+    const msd = yearStart + y - 1;
+    if (P.marsStationOf(P.momentFromMarsSolDate(msd) + 0.5).station.name !== 'Settling') continue;
+    const wk = P.marsYearWeek(y, yearSols);
+    if (wk.day === 5 && P.deimosAspect(msd).aspect === 'high') found = { msd };
+  }
+  feastCache.set(year, found);
+  return found;
+}
 function marsSettlers(cal, d) {
   const W = WEEKS.mars.settlers;
   const st = P.marsStationOf(cal.lastRd + 0.5);
   const l0 = st.station.ls;
   const l1 = P.MARS_STATIONS[st.index]?.ls ?? 360;
-  const weeks = Math.ceil(st.sols / 5);
-  const now = Math.floor((st.sol - 1) / 5) + 1;
-  const from = Math.max(1, Math.min(now - 4, weeks - 9));
-  const to = Math.min(weeks, from + 9);
-  const rows = [];
-  for (let w = from; w <= to; w += 1) {
-    const cells = [];
-    for (let k = 0; k < 5; k += 1) {
-      const sol = (w - 1) * 5 + k + 1;
-      if (sol > st.sols) { cells.push(null); continue; }
-      const msd = st.startSol + sol - 1;
-      const a = P.deimosAspect(msd);
-      cells.push({
-        label: sol,
-        rd: firstNoon(P.momentFromMarsSolDate(msd)),
-        current: sol === st.sol,
-        title: `${st.station.name}, sol ${sol} (${W.days[k]}) · Deimos at midnight over Jezero: ${a.aspect === 'down' ? 'below the horizon' : `${a.altitude.toFixed(0)}° up, ${a.aspect}`}${k === 4 ? ' · rest' : ''}`,
-        glyph: { type: 'deimos', altitude: a.altitude, climbing: a.climbing, down: a.aspect === 'down' },
-        rest: k === 4,
-      });
-    }
-    rows.push({ label: `Week ${w}`, cells });
+  const yearStart = cal.months(d.year)[0].startSol;
+  const yearSols = cal.months(d.year + 1)[0].startSol - yearStart;
+  // Every sol of the station, with its year week (or Gate Day), Deimos at midnight and its true Deimos day.
+  const sols = [];
+  let prevFifth = P.deimosAspect(st.startSol - 1).fifth;
+  for (let s = 1; s <= st.sols; s += 1) {
+    const msd = st.startSol + s - 1;
+    const y = msd - yearStart + 1;
+    const wk = P.marsYearWeek(y, yearSols);
+    const a = P.deimosAspect(msd);
+    const repeat = a.fifth === prevFifth;
+    const skip = !repeat && a.fifth !== (prevFifth + 1) % 5;
+    prevFifth = a.fifth;
+    sols.push({ s, msd, y, wk, a, repeat, skip });
   }
+  const now = sols.find((x) => x.s === st.sol);
+  // The Settling Feast, a movable feast like Easter: the first Watchsol of the Settling with Deimos high at midnight.
+  const feast = settlingFeast(cal, d.year);
+  const groups = [];
+  for (const x of sols) {
+    const key = x.wk.gate ? 'gate' : x.wk.week;
+    if (!groups.length || groups[groups.length - 1].key !== key) groups.push({ key, items: [] });
+    groups[groups.length - 1].items.push(x);
+  }
+  const at = groups.findIndex((g) => g.items.includes(now));
+  const shown = groups.slice(Math.max(0, Math.min(at - 4, groups.length - 10)), Math.max(0, Math.min(at - 4, groups.length - 10)) + 10);
+  const rows = shown.map((g) => {
+    const cells = Array(5).fill(null);
+    for (const x of g.items) {
+      const col = x.wk.gate ? x.wk.gate - 1 : x.wk.day - 1;
+      const trueName = TRUE_DEIMOS[x.a.fifth];
+      const named = x.wk.gate ? `Gate Day ${x.wk.gate} of ${x.wk.gates}` : W.days[col];
+      cells[col] = {
+        label: x.s,
+        rd: firstNoon(P.momentFromMarsSolDate(x.msd)),
+        name: x.wk.gate ? `Gate Day ${x.wk.gate}` : `${named}, true ${trueName}`,
+        sub: `${trueName}${x.repeat ? ' ²' : ''}`,
+        current: x.s === st.sol,
+        title: `${st.station.name}, sol ${x.s} · ${named} · true Deimos day: ${trueName}${x.repeat ? ' again (a repeated Deimos day)' : x.skip ? ' (a Deimos day skipped before it)' : ''} · Deimos at midnight ${x.a.aspect === 'down' ? 'below the horizon' : `${x.a.altitude.toFixed(0)}° up`}${x.a.twinLamps ? ' · Twin Lamps: both moons up at midnight' : ''}${!x.wk.gate && col === 4 ? ' · rest' : ''}`,
+        glyph: { type: 'deimos', altitude: x.a.altitude, climbing: x.a.climbing, down: x.a.aspect === 'down', twin: x.a.twinLamps },
+        rest: Boolean(x.wk.gate) || col === 4,
+        feast: feast?.msd === x.msd,
+      };
+      if (feast?.msd === x.msd) cells[col].title = `The Settling Feast: the first Watchsol of the Settling with Deimos high at midnight · ${cells[col].title}`;
+    }
+    return { label: g.key === 'gate' ? 'Gate Days' : `Week ${g.key}`, name: g.key === 'gate' ? 'Gate Days' : `Deimos week ${g.key}`, cells };
+  });
+  const gateNote = now.wk.gate ? ` Today is Gate Day ${now.wk.gate} of ${now.wk.gates}: outside the weeks.` : '';
   return {
     title: `${st.station.name} · Year ${d.year}`,
-    subtitle: `Station ${st.index} of 6 · Lₛ ${l0}°–${l1}° · ${st.sols} sols: ${st.station.note}`,
-    key: `Deimos weeks ${from}–${to} of ${weeks}. Arc: the sky over Jezero at local midnight, east on the left; ● Deimos up, ○ below. Shaded: Watchsol, the rest day.`,
+    subtitle: `Station ${st.index} of 6 · Lₛ ${l0}°–${l1}° · ${st.sols} sols: ${st.station.note}.${gateNote}${feast ? ` The Settling Feast this year: ${fmtDay(firstNoon(P.momentFromMarsSolDate(feast.msd)))}.` : ''}`,
+    key: 'Rows: Deimos weeks of the year (a week can straddle two stations). Small word: the true Deimos day at midnight (² when it repeats). Arc: Deimos at midnight; ◆ Twin Lamps, both moons up. Shaded: Watchsol and the Gate Days.',
     rowHead: 'Week',
     columns: W.days.map((n, i) => ({ label: n.replace(/sol$/, ''), name: n, sub: `sol ${i + 1}` })),
     rows,
-    note: 'The Gatekeepers divide the year by its weather into six stations — Thaw, Cloudbelt, Stillness, Dustrise, Storm, Settling — from 56 sols to 216, because Mars moves slowly near aphelion and fast near perihelion. Within a station they count Deimos weeks of five sols, working four and resting on Watchsol. Deimos returns every ~5.3 sols, so it slips about a third of a sol a week against the named sols.',
+    note: `The Gatekeepers divide the year by its weather into six stations, and count it in Deimos weeks of five sols that run on through the stations: ${Math.floor(yearSols / 5)} weeks, then ${yearSols % 5 || 5} Gate Days that belong to no week, kept as a held breath before First Light — as the Egyptians kept their five days upon the year and the Maya their Wayeb. Each sol has two names, like a Hindu day and its tithi: its place in the week, and the true Deimos day, the fifth of Deimos’s real 5.3-sol cycle in force at midnight. Because a Deimos fifth is a little longer than a sol, about one sol in sixteen repeats its true name. On Twin Lamps nights both Phobos and Deimos are up at midnight. Their movable feast, the Settling Feast, falls like Easter by rule: the first Watchsol of the Settling on which Deimos is high at midnight (outlined in silver).`,
   };
 }
 
@@ -534,9 +583,14 @@ function venusSettlers(cal, d) {
   const cols = ['First light', 'Second light', 'First dark', 'Rest dark'];
   // Drift-days (station cycles from the start of the Venus year) whose middle falls in this door.
   const rows = [];
+  // The Feast of the Door, a movable feast: the first drift-day to begin after Earth's closest pass, if a pass falls in this door.
+  const pass = [soonest.visit - 583.924, soonest.visit].find((ta) => ta >= start - d.habitat && ta < end);
+  let feastAt = null;
   const c0 = Math.ceil((start - d.yearStart) / d.habitat - 0.5) + 1;
   for (let c = c0, n = 1; d.yearStart + (c - 0.5) * d.habitat < end; c += 1, n += 1) {
     const s0 = d.yearStart + (c - 1) * d.habitat;
+    const feast = pass != null && feastAt == null && s0 >= pass;
+    if (feast) feastAt = s0;
     const ground = P.localSolarTime('venus', s0 + d.habitat / 2);
     const lit = ground >= 6 && ground < 18;
     const cells = sleepsIn(s0, d.habitat, 4, (rd, col) => ({
@@ -544,18 +598,19 @@ function venusSettlers(cal, d) {
       title: `Door ${door.door}, drift-day ${n}, ${cols[col].toLowerCase()} sleep · ${fmtDay(rd)} · ${col < 2 ? 'the station in sunlight' : 'the station in the dark'}; the ground below ${lit ? 'in daylight' : 'in night, glowing dull red'}`,
       glyph: { type: 'ground', lit: col < 2 },
       rest: col === 3,
+      ...(feast && col === 0 ? { feast: true, title: `The Feast of the Door: the first drift-day after Earth’s closest pass (${fmtDay(Math.floor(pass))}) · ${fmtDay(rd)}` } : {}),
     }));
     rows.push({ label: `Drift day ${n}`, title: `Drift-day ${n} of Door ${door.door}: one trip round Venus on the 4-day winds`, cells });
   }
   return {
     title: `Door ${door.door} · Year ${d.year}`,
     facePrefix: `Door ${door.door}`,
-    subtitle: `A month of the orbit, ${Math.round(end - start)} days, between the doors where Earth passes; Earth’s next visit at this door: ${when(door.visit)}`,
+    subtitle: `A month of the orbit, ${Math.round(end - start)} days, between the doors where Earth passes; Earth’s next visit at this door: ${when(door.visit)}${feastAt ? ` · the Feast of the Door: ${fmtDay(firstNoon(feastAt))}` : ''}`,
     key: `${rows.length} drift-days, each a week of about four sleeps. Disc: the station in sunlight (full) or dark (hollow). Shaded: the rest sleep. An empty cell is a sleep the drift-day was too short to hold.`,
     rowHead: 'Drift day',
     columns: cols.map((c) => ({ label: c, name: c })),
     rows,
-    note: `The Cloudborne’s months are the five Doors: the arcs of Venus’s orbit between the points where Earth passes, which the next five visits trace as a pentagram over eight years. Venus’s orbit is nearly round, so each door is about 45 days, holding 11 or 12 drift-days. A drift-day is one trip round the planet on the 4-day winds, about two sleeps in sunlight and two in the dark; they work three sleeps and rest the fourth. Doors are numbered in the order Earth visits them, one every 584 days (Door I in March 2025, I again in 2033), so Venus meets them through its year in the order of the pentagram. The next visit is at Door ${soonest.door} (${when(soonest.visit)}).`,
+    note: `The Cloudborne’s months are the five Doors: the arcs of Venus’s orbit between the points where Earth passes, which the next five visits trace as a pentagram over eight years. Venus’s orbit is nearly round, so each door is about 45 days, holding 11 or 12 drift-days. A drift-day is one trip round the planet on the 4-day winds, about two sleeps in sunlight and two in the dark; they work three sleeps and rest the fourth. Doors are numbered in the order Earth visits them, one every 584 days (Door I in March 2025, I again in 2033), so Venus meets them through its year in the order of the pentagram. The next visit is at Door ${soonest.door} (${when(soonest.visit)}). Their great movable feast, the Feast of the Door, falls on the first drift-day after Earth’s closest pass, so, like Easter, its date must be worked out each time (outlined in silver).`,
   };
 }
 
@@ -591,32 +646,41 @@ function jupiterSettlers(cal, d) {
   };
 }
 
-/** Saturn (Titan): each long day in four haze weeks of four days, the last a rest day. */
+/**
+ * Saturn (Titan): each long day in four haze weeks of four days, the last a
+ * rest day. Long days are counted in the settlers' reckoned year (674, or 675
+ * in a leap year: four in seven), the 675th the Lantern Day.
+ */
 function saturnSettlers(cal, d) {
   const W = WEEKS.saturn.settlers;
+  const r = P.titanReckoning(cal.lastRd + 0.5);
   const rows = [];
-  for (const c of [d.titanCycle, d.titanCycle + 1]) {
-    const start = d.yearStart + (c - 1) * TITAN;
+  const dayLabel = (yr, ld) => (ld === 675 ? 'the Lantern Day' : `long day ${ld}`);
+  for (let k = 0; k < 2; k += 1) {
+    const start = r.start + k * TITAN;
+    const nxt = k === 0 ? r : P.titanReckoning(start + TITAN / 2);
     for (let q = 0; q < 4; q += 1) {
       const qs = start + (q * TITAN) / 4;
       const cells = sleepsIn(qs, TITAN / 4, 4, (rd, col) => ({
         label: col + 1,
-        title: `${W.quarters[q]} week of long day ${c}, day ${col + 1}${col === 3 ? ' · rest' : ''} · ${fmtDay(rd)}`,
+        title: `${W.quarters[q]} week of ${dayLabel(nxt.year, nxt.longDay)}${nxt.longDay === 1 && k ? ` of Year ${nxt.year}` : ''}, day ${col + 1}${col === 3 ? ' · rest' : ''}${nxt.lantern ? ' · the Lantern Day: a holiday' : ''} · ${fmtDay(rd)}`,
         glyph: { type: 'haze', q },
-        rest: col === 3,
+        rest: col === 3 || nxt.lantern,
       }));
-      rows.push({ label: c === d.titanCycle ? W.quarters[q] : `${W.quarters[q]} (${c})`, title: `The ${W.quarters[q]} week of long day ${c}`, cells });
+      const tag = k === 0 ? '' : nxt.lantern ? ' (Lantern)' : ` (${nxt.longDay})`;
+      rows.push({ label: `${W.quarters[q]}${tag}`, title: `The ${W.quarters[q]} week of ${dayLabel(nxt.year, nxt.longDay)}`, cells });
     }
   }
+  const which = r.lantern ? 'The Lantern Day' : `Long day ${r.longDay}`;
   return {
-    title: `Long day ${d.titanCycle} · Saturn Year ${d.year} (${d.season})`,
-    facePrefix: `Long day ${d.titanCycle}`,
-    subtitle: 'A month of one Titan day: four haze weeks of four days',
-    key: 'Shaded: the rest day closing each week. An empty cell: a week the long day was too short to fill (Titan’s day is 15.95 days, so now and then a week has three).',
+    title: `${which} · Saturn Year ${r.year}`,
+    facePrefix: which,
+    subtitle: `A month of one Titan day: four haze weeks of four days · Year ${r.year} is a ${r.leap ? 'leap year of 675 long days, ending in the Lantern Day' : 'common year of 674 long days'}`,
+    key: 'Shaded: the rest day closing each week (all of the Lantern Day). An empty cell: a week the long day was too short to fill (Titan’s day is 15.95 days, so now and then a week has three).',
     rowHead: 'Week',
     columns: ['First', 'Second', 'Third', 'Rest'].map((c) => ({ label: c, name: c })),
     rows,
-    note: 'Titan keeps one face to Saturn, so its day is its 16-day orbit. The settlers make each long day a month and split it by the light under the orange haze into four weeks — Glimmer, Amber, Rust, Murk — of three working days and a rest. Long days are counted from the start of the Saturn year.',
+    note: 'Titan keeps one face to Saturn, so its day is its 16-day orbit. The settlers make each long day a month and split it by the light under the orange haze into four weeks — Glimmer, Amber, Rust, Murk — of three working days and a rest. A Saturn year is 674.57 long days, so, as the Hebrew calendar adds seven leap months in nineteen years, the settlers add a 675th long day, the Lantern Day, in four years of every seven: a whole Titan day of holiday that keeps their count within half a long day of the true equinox.',
   };
 }
 
@@ -652,6 +716,20 @@ function uranusSettlers(cal, d) {
   };
 }
 
+/**
+ * The Archivists' long count, Maya-fashion: shelf . volume . quintet . week .
+ * day — three volumes (Neptune years) to a shelf, the quintets of the volume,
+ * five Triton weeks to a quintet, six sleeps to a week.
+ */
+export function archivistLongCount(d) {
+  const shelf = Math.ceil(d.year / 3);
+  const volume = ((d.year - 1) % 3) + 1;
+  const quintet = Math.floor((d.tritonCycle - 1) / 5) + 1;
+  const week = ((d.tritonCycle - 1) % 5) + 1;
+  const day = Math.min(d.stationDay, 6);
+  return { shelf, volume, quintet, week, day, text: `${shelf}.${volume}.${quintet}.${week}.${day}` };
+}
+
 /** Neptune (Triton): backward weeks of six sleeps, five to a quintet. */
 function neptuneSettlers(cal, d) {
   const W = WEEKS.neptune.settlers;
@@ -667,15 +745,16 @@ function neptuneSettlers(cal, d) {
     }));
     rows.push({ label: `Week ${c}`, cells });
   }
+  const lc = archivistLongCount(d);
   return {
     title: `Quintet ${quintet} · Volume ${d.year}`,
     facePrefix: `Quintet ${quintet}`,
-    subtitle: 'Backward weeks of six sleeps, five to a quintet of about 29 days',
+    subtitle: `Backward weeks of six sleeps, five to a quintet of about 29 days · long count ${lc.text}`,
     key: 'Dial: Triton on its backward orbit. Shaded: the feast, the day of rest. An empty cell: a week one sleep short (Triton’s day is 5.88 days).',
     rowHead: 'Week',
     columns: W.days.map((n, i) => ({ label: n, name: n, sub: `${6 - i}` })),
     rows,
-    note: 'Triton keeps one face to Neptune, so its day is its 5.88-day backward orbit: the Archivists’ week, counted down from Ledger to the Feast, their rest day; about one week in eight is a sleep short. Five weeks make a quintet, about 29 days, close enough to an Earth month for keeping in touch with Earth.',
+    note: `Triton keeps one face to Neptune, so its day is its 5.88-day backward orbit: the Archivists’ week, counted down from Ledger to the Feast, their rest day; about one week in eight is a sleep short. Five weeks make a quintet, about 29 days, close enough to an Earth month for keeping in touch with Earth. In their records a day is written as a long count, as the Maya wrote theirs, largest place first: shelf, volume, quintet, week, day — today ${lc.text}: shelf ${lc.shelf}, volume ${lc.volume} of it, quintet ${lc.quintet} of the volume, week ${lc.week} of the quintet, day ${lc.day} of the week.`,
   };
 }
 
@@ -809,32 +888,37 @@ function venusIndigenous(cal, d) {
 
 /** Mars: the Deep Brine live by the planet's breath — the air thickening and thinning — in stretches of the year, ten sols to a cell. */
 function marsIndigenous(cal, d) {
-  const months = cal.months(d.year);
-  const first = months[0].startSol;
-  const last = months[11].startSol + months[11].sols;
+  // The current breath, the Deep Brine's month, counted in ten-sols, six to a row (sixty sols).
+  const br = P.marsBreathOf(cal.lastRd + 0.5);
+  const first = br.startSol;
+  const last = br.startSol + br.sols;
   const items = [];
   for (let s0 = first, b = 1; s0 < last; s0 += 10, b += 1) {
-    const mid = Math.min(last, s0 + 5);
-    const ls = P.marsSolarLongitude(P.momentFromMarsSolDate(mid));
+    const s1 = Math.min(last, s0 + 10) - 1;
+    const ls = P.marsSolarLongitude(P.momentFromMarsSolDate((s0 + s1 + 1) / 2));
     const level = P.marsPressureSchematic(ls);
-    const slope = P.marsPressureSchematic(ls + 3) - P.marsPressureSchematic(ls - 3);
-    const state = level >= 0.88 ? 'Full' : level <= 0.12 ? 'Hush' : slope > 0.012 ? 'Swelling' : slope < -0.012 ? 'Ebbing' : 'Lull';
-    items.push({ b, s0, s1: Math.min(last, s0 + 10) - 1, ls, level, state });
+    const rising = P.marsPressureSchematic(ls + 2) > level;
+    items.push({ b, s0, s1, ls, level, rising });
   }
-  const { rows, runs } = stretchRows(items, 8, (it, i, n) => ({
-    label: i + 1, rd: firstNoon(P.momentFromMarsSolDate(it.s0)), name: `ten-sol ${i + 1} of ${n}`, sub: `${Math.round(it.level * 100)}%`,
+  const cells = items.map((it) => ({
+    label: it.b,
+    rd: firstNoon(P.momentFromMarsSolDate(it.s0)),
+    name: `ten-sol ${it.b}`,
+    sub: `${Math.round(it.level * 100)}%`,
     current: d.msd >= it.s0 && d.msd <= it.s1,
-    title: `${it.state}, ten-sol ${i + 1} of ${n} · sols ${it.s0 - first + 1}–${it.s1 - first + 1} of the year · Lₛ ${it.ls.toFixed(0)}° · the air ${Math.round(it.level * 100)}% of the way from its thinnest to its fullest`,
-    glyph: { type: 'pressure', level: it.level, rising: P.marsPressureSchematic(it.ls + 2) > it.level },
+    title: `${br.breath.name}, ten-sol ${it.b} · sols ${it.s0 - first + 1}–${it.s1 - first + 1} of the breath · Lₛ ${it.ls.toFixed(0)}° · the air ${Math.round(it.level * 100)}% of the way from its thinnest to its fullest, ${it.rising ? 'rising' : 'falling'}`,
+    glyph: { type: 'pressure', level: it.level, rising: it.rising },
   }));
+  const next = P.MARS_BREATHS[br.index % 4];
   return {
-    title: `Year ${d.year} · the breath`,
-    subtitle: 'Stretches of the breath, as the Deep Brine feel the air through the rock',
-    key: 'Each row a stretch of the breath; each cell ten sols. Bar and number: the air, from its thinnest (0%) to its fullest (100%) in the year; ▲ rising, ▼ falling.',
-    rowHead: 'Breath',
-    columns: Array.from({ length: 8 }, (_, i) => ({ label: String(i + 1) })),
-    rows,
-    note: `The Deep Brine never see the sky; they live by the planet’s breath, the air thickening and thinning by about a quarter as carbon dioxide freezes onto each pole in its winter and returns in spring. Their stretches are its moods — Swelling, Full, Ebbing, Hush, and the Lulls between — each as long as the breath holds. The pressure is a schematic of the Viking record’s shape. This year: ${runs.map((r) => `${r.state} ${r.items.length * 10}`).join(', ')} sols.`,
+    title: `${br.breath.name} · Year ${d.year}`,
+    facePrefix: br.breath.name.replace(/^The /, ''),
+    subtitle: `Breath ${br.index} of 4 · ${br.sols} sols, from the ${br.breath.turn} to the ${next.turn}: ${br.breath.note}`,
+    key: 'Each cell ten sols, six to a row. Bar and number: the air, from its thinnest (0%) to its fullest (100%) in the year; ▲ rising, ▼ falling.',
+    rowHead: 'Sols',
+    columns: Array.from({ length: 6 }, (_, i) => ({ label: String(i + 1) })),
+    rows: chunk(cells, 6).map((cs, k) => ({ label: `${k * 60 + 1}–${Math.min(br.sols, (k + 1) * 60)}`, name: `sol ${br.sol} of ${br.sols}`, cells: cs })),
+    note: `The Deep Brine never see the sky; they live by the planet’s breath, the air thickening and thinning by about a quarter as carbon dioxide freezes onto each pole in its winter and returns in spring. The breath turns four times a year — the Lesser Fullness, the Deep Exhale, the Full Breath and the Lesser Exhale — and the stretches between are their months, the four breaths: the Long Exhale, the Great Inhale, the Great Exhale and the Lesser Inhale, of 154 to 191 sols. Twelve equal months would follow the orbit, which they cannot feel. The pressure is a schematic of the Viking record’s shape.`,
   };
 }
 

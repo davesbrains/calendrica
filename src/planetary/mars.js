@@ -161,6 +161,7 @@ export function marsDivisionOf(t, boundaries) {
   const ls = marsSolarLongitude(endOfSol);
   let index = boundaries.length - 1;
   while (index > 0 && ls < boundaries[index]) index -= 1;
+  if (ls < boundaries[0]) index = boundaries.length - 1; // a division running over the new year
   const span = (i) => mod((boundaries[(i + 1) % boundaries.length] ?? 360) - boundaries[i] || 360, 360) || 360;
   const crossing = marsSolarLongitudeAtOrAfter(boundaries[index], endOfSol - MARS_YEAR_DAYS * (span(index) / 360 + 0.15));
   const next = marsSolarLongitudeAtOrAfter(boundaries[(index + 1) % boundaries.length], crossing + 1);
@@ -186,5 +187,37 @@ export const MARS_STATIONS = Object.freeze([
 export const marsStationOf = (t) => {
   const d = marsDivisionOf(t, MARS_STATIONS.map((s) => s.ls));
   return { ...d, station: MARS_STATIONS[d.index - 1] };
+};
+
+/**
+ * The Gatekeepers' weeks run through the whole year, five sols each; the
+ * three or four sols left after the last full week (the year is 668.6 sols)
+ * belong to no week: the Gate Days before First Light, like the Egyptian
+ * epagomenal days or the Maya Wayeb. solOfYear counts from 1.
+ */
+export function marsYearWeek(solOfYear, yearSols) {
+  const full = Math.floor(yearSols / 5) * 5;
+  if (solOfYear > full) return { gate: solOfYear - full, gates: yearSols - full };
+  return { week: Math.floor((solOfYear - 1) / 5) + 1, day: ((solOfYear - 1) % 5) + 1 };
+}
+
+/**
+ * The Deep Brine's year: four breaths between the four turns of the air
+ * pressure (marsPressureSchematic, after Viking) — the lesser fullness (Lₛ 60°),
+ * the Deep Exhale (150°, the thinnest air, south cap largest), the Full Breath
+ * (250°, the fullest) and the Lesser Exhale (345°). Nearly equal: 191, 166,
+ * 154 and 157 sols. The Lesser Inhale runs over the settlers' new year.
+ */
+export const MARS_BREATHS = Object.freeze([
+  { name: 'The Long Exhale', ls: 60, turn: 'Lesser Fullness', note: 'the air thins slowly toward its thinnest, as the south cap grows in the southern winter' },
+  { name: 'The Great Inhale', ls: 150, turn: 'Deep Exhale', note: 'the air fills fast as the south cap returns its carbon dioxide in the southern spring' },
+  { name: 'The Great Exhale', ls: 250, turn: 'Full Breath', note: 'from the fullest air, thinning as the north cap begins to freeze' },
+  { name: 'The Lesser Inhale', ls: 345, turn: 'Lesser Exhale', note: 'a smaller filling, as the north cap gives back its frost in the northern spring' },
+].map(Object.freeze));
+
+/** The breath containing moment t: { index, breath, sol, startSol, sols }. */
+export const marsBreathOf = (t) => {
+  const d = marsDivisionOf(t, MARS_BREATHS.map((b) => b.ls));
+  return { ...d, breath: MARS_BREATHS[d.index - 1] };
 };
 

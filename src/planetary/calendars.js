@@ -1,7 +1,7 @@
 // The planetary calendars of markdowns/Planetary_Calendars_Transcription.md (Earth's is left out: the
 // Earth calendars cover it). Each pairs a
 // planetary cycle with a civil clock, shows the longest cycle first, and is
-// lettered in one script (Aurebesh or Mandalorian). The script assignments,
+// lettered in its peoples' own scripts in the viewer. The script assignments,
 // civil rules and epochs are design proposals; the astronomy is real.
 //
 // Conventions (where the design leaves them open):
@@ -149,6 +149,31 @@ function saturn(t) {
   const quarter = Math.floor(base.ls / 90) + 1;
   const elapsed = t - base.yearStart;
   return { ...base, quarter, titanCycle: Math.floor(elapsed / TITAN) + 1, titanDay: Math.floor(mod(elapsed, TITAN)) + 1, ringOpening: base.declination };
+}
+
+/**
+ * The Titan settlers' reckoned year: whole long days (Titan orbits), 674 in a
+ * common year and 675 in a leap year, four leap years in every seven — as the
+ * Hebrew calendar puts seven leap months in nineteen years — so the count
+ * keeps within about half a long day of the true Saturn year (674.57 long
+ * days in this model). The 675th long day of a leap year is the Lantern Day.
+ * Epoch: the start of Saturn Year 68 (August 2009).
+ */
+const TITAN_EPOCH = 722877.4284482626;
+const TITAN_EPOCH_YEAR = 68;
+const TITAN_PATTERN = [1, 0, 1, 0, 1, 0, 1];
+const titanYearStart = (n) => { const q = Math.floor(n / 7); const r = n - 7 * q; return 674 * n + 4 * q + TITAN_PATTERN.slice(0, r).reduce((a, b) => a + b, 0); };
+export const titanLeapYear = (year) => TITAN_PATTERN[mod(year - TITAN_EPOCH_YEAR, 7)] === 1;
+export function titanReckoning(t) {
+  const L = Math.floor((t - TITAN_EPOCH) / TITAN);
+  let n = Math.floor(L / (674 + 4 / 7));
+  while (titanYearStart(n) > L) n -= 1;
+  while (titanYearStart(n + 1) <= L) n += 1;
+  const year = n + TITAN_EPOCH_YEAR;
+  const leap = titanLeapYear(year);
+  const longDay = L - titanYearStart(n) + 1;
+  const start = TITAN_EPOCH + L * TITAN;
+  return { year, longDay, leap, length: leap ? 675 : 674, lantern: longDay === 675, start, day: Math.floor(t - start) + 1 };
 }
 
 function uranus(t) {

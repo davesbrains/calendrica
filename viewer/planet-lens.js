@@ -114,8 +114,9 @@ Object.assign(NAMES, {
       peri: n('PERIHELION'), aph: n('APHELION'),
       // A hand of five sols, the Deep Brine's count: named like a wave of the air they feel through the rock.
       deepDays: months(['HUSH', 'SWELL', 'CREST', 'EBB', 'STILL']),
-      breaths: [[150, n('DEEP EXHALE', 'Deep Exhale')], [250, n('FULL BREATH', 'Full Breath')], [345, n('LESSER EXHALE', 'Lesser Exhale')]],
+      breaths: [[60, n('LESSER FULLNESS', 'Lesser Fullness')], [150, n('DEEP EXHALE', 'Deep Exhale')], [250, n('FULL BREATH', 'Full Breath')], [345, n('LESSER EXHALE', 'Lesser Exhale')]],
       holidays: [
+        [60, 'The Lesser Fullness: the smaller swell of the air, as the north cap gives up its frost'],
         [150, 'The Deep Exhale: the thinnest air of the year, when the south cap is largest — the Deep Brine’s holiest day'],
         [250, 'The Full Breath: the air at its thickest'],
         [345, 'The Lesser Exhale: the north cap freezes and the air thins again'],

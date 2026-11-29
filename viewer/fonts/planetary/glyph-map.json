@@ -1,0 +1,2932 @@
+{
+  "version": 3,
+  "notes": "Codes are private-use and scoped to each font family. Select the font before rendering. Alphabetic lowercase maps to the capital forms.",
+  "scripts": [
+    {
+      "planet": "Mercury",
+      "people": "Dawnwalkers",
+      "name": "Hinge Alphabet",
+      "kind": "Alphabet",
+      "family": "Planetary Hinge Alphabet",
+      "slug": "hinge-alphabet",
+      "mapping": {},
+      "signs": {},
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": true,
+      "examples": [
+        {
+          "label": "Orbit",
+          "reading": "ara",
+          "pronunciation": "AH-rah",
+          "encoded": "ARA",
+          "performance": ""
+        },
+        {
+          "label": "Full solar cycle",
+          "reading": "ara ara",
+          "pronunciation": "AH-rah AH-rah",
+          "encoded": "ARA ARA",
+          "performance": ""
+        }
+      ]
+    },
+    {
+      "planet": "Mercury",
+      "people": "Underfrost",
+      "name": "Boundary Signs",
+      "kind": "Pictograms",
+      "family": "Planetary Boundary Signs",
+      "slug": "boundary-signs",
+      "mapping": {
+        "first-light": "U+E000",
+        "shelter": "U+E001",
+        "sun-edge": "U+E002",
+        "sun-high": "U+E003",
+        "sun-hidden": "U+E004",
+        "second-dawn": "U+E005",
+        "last-light": "U+E006",
+        "shelter-open": "U+E007",
+        "shelter-sealed": "U+E008",
+        "refuge-ahead": "U+E009",
+        "refuge-behind": "U+E00A",
+        "refuge-lost": "U+E00B",
+        "outbound": "U+E00C",
+        "return": "U+E00D",
+        "wait": "U+E00E",
+        "cross-boundary": "U+E00F",
+        "halt": "U+E010",
+        "start": "U+E011",
+        "end": "U+E012",
+        "cycle": "U+E013",
+        "complete-cycle": "U+E014",
+        "missed-cycle": "U+E015"
+      },
+      "signs": {
+        "sun-edge": {
+          "type": "pictogram",
+          "gloss": "sun edge",
+          "subject": "light",
+          "slot": 1
+        },
+        "sun-high": {
+          "type": "pictogram",
+          "gloss": "sun high",
+          "subject": "light",
+          "slot": 2
+        },
+        "sun-hidden": {
+          "type": "pictogram",
+          "gloss": "sun hidden",
+          "subject": "light",
+          "slot": 3
+        },
+        "second-dawn": {
+          "type": "pictogram",
+          "gloss": "second dawn",
+          "subject": "light",
+          "slot": 4
+        },
+        "last-light": {
+          "type": "pictogram",
+          "gloss": "last light",
+          "subject": "light",
+          "slot": 5
+        },
+        "shelter-open": {
+          "type": "pictogram",
+          "gloss": "shelter open",
+          "subject": "shelter",
+          "slot": 1
+        },
+        "shelter-sealed": {
+          "type": "pictogram",
+          "gloss": "shelter sealed",
+          "subject": "shelter",
+          "slot": 2
+        },
+        "refuge-ahead": {
+          "type": "pictogram",
+          "gloss": "refuge ahead",
+          "subject": "shelter",
+          "slot": 3
+        },
+        "refuge-behind": {
+          "type": "pictogram",
+          "gloss": "refuge behind",
+          "subject": "shelter",
+          "slot": 4
+        },
+        "refuge-lost": {
+          "type": "pictogram",
+          "gloss": "refuge lost",
+          "subject": "shelter",
+          "slot": 5
+        },
+        "outbound": {
+          "type": "pictogram",
+          "gloss": "outbound",
+          "subject": "travel",
+          "slot": 1
+        },
+        "return": {
+          "type": "pictogram",
+          "gloss": "return",
+          "subject": "travel",
+          "slot": 2
+        },
+        "wait": {
+          "type": "pictogram",
+          "gloss": "wait",
+          "subject": "travel",
+          "slot": 3
+        },
+        "cross-boundary": {
+          "type": "pictogram",
+          "gloss": "cross boundary",
+          "subject": "travel",
+          "slot": 4
+        },
+        "halt": {
+          "type": "pictogram",
+          "gloss": "halt",
+          "subject": "travel",
+          "slot": 5
+        },
+        "start": {
+          "type": "pictogram",
+          "gloss": "start",
+          "subject": "time",
+          "slot": 1
+        },
+        "end": {
+          "type": "pictogram",
+          "gloss": "end",
+          "subject": "time",
+          "slot": 2
+        },
+        "cycle": {
+          "type": "pictogram",
+          "gloss": "cycle",
+          "subject": "time",
+          "slot": 3
+        },
+        "complete-cycle": {
+          "type": "pictogram",
+          "gloss": "complete cycle",
+          "subject": "time",
+          "slot": 4
+        },
+        "missed-cycle": {
+          "type": "pictogram",
+          "gloss": "missed cycle",
+          "subject": "time",
+          "slot": 5
+        },
+        "first-light": {
+          "type": "pictogram",
+          "gloss": "first light"
+        },
+        "shelter": {
+          "type": "pictogram",
+          "gloss": "shelter"
+        }
+      },
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": false,
+      "examples": [
+        {
+          "label": "First direct light",
+          "reading": "kheth",
+          "pronunciation": "KETH",
+          "encoded": "",
+          "performance": "Click followed by a hiss."
+        },
+        {
+          "label": "Shelter",
+          "reading": "—",
+          "pronunciation": "—",
+          "encoded": "",
+          "performance": ""
+        }
+      ]
+    },
+    {
+      "planet": "Venus",
+      "people": "Cloudborne",
+      "name": "Drift Hand",
+      "kind": "Syllabary",
+      "family": "Planetary Drift Hand",
+      "slug": "drift-hand",
+      "mapping": {
+        "sa": "U+E000",
+        "lo": "U+E001",
+        "a": "U+E002",
+        "e": "U+E003",
+        "i": "U+E004",
+        "o": "U+E005",
+        "u": "U+E006",
+        "pa": "U+E007",
+        "pe": "U+E008",
+        "pi": "U+E009",
+        "po": "U+E00A",
+        "pu": "U+E00B",
+        "ba": "U+E00C",
+        "be": "U+E00D",
+        "bi": "U+E00E",
+        "bo": "U+E00F",
+        "bu": "U+E010",
+        "ta": "U+E011",
+        "te": "U+E012",
+        "ti": "U+E013",
+        "to": "U+E014",
+        "tu": "U+E015",
+        "da": "U+E016",
+        "de": "U+E017",
+        "di": "U+E018",
+        "do": "U+E019",
+        "du": "U+E01A",
+        "ka": "U+E01B",
+        "ke": "U+E01C",
+        "ki": "U+E01D",
+        "ko": "U+E01E",
+        "ku": "U+E01F",
+        "ga": "U+E020",
+        "ge": "U+E021",
+        "gi": "U+E022",
+        "go": "U+E023",
+        "gu": "U+E024",
+        "ma": "U+E025",
+        "me": "U+E026",
+        "mi": "U+E027",
+        "mo": "U+E028",
+        "mu": "U+E029",
+        "na": "U+E02A",
+        "ne": "U+E02B",
+        "ni": "U+E02C",
+        "no": "U+E02D",
+        "nu": "U+E02E",
+        "se": "U+E02F",
+        "si": "U+E030",
+        "so": "U+E031",
+        "su": "U+E032",
+        "za": "U+E033",
+        "ze": "U+E034",
+        "zi": "U+E035",
+        "zo": "U+E036",
+        "zu": "U+E037",
+        "la": "U+E038",
+        "le": "U+E039",
+        "li": "U+E03A",
+        "lu": "U+E03B",
+        "ra": "U+E03C",
+        "re": "U+E03D",
+        "ri": "U+E03E",
+        "ro": "U+E03F",
+        "ru": "U+E040",
+        "ha": "U+E041",
+        "he": "U+E042",
+        "hi": "U+E043",
+        "ho": "U+E044",
+        "hu": "U+E045",
+        "wa": "U+E046",
+        "we": "U+E047",
+        "wi": "U+E048",
+        "wo": "U+E049",
+        "wu": "U+E04A",
+        "ya": "U+E04B",
+        "ye": "U+E04C",
+        "yi": "U+E04D",
+        "yo": "U+E04E",
+        "yu": "U+E04F"
+      },
+      "signs": {
+        "a": {
+          "type": "syllable",
+          "ipa": "a"
+        },
+        "e": {
+          "type": "syllable",
+          "ipa": "e"
+        },
+        "i": {
+          "type": "syllable",
+          "ipa": "i"
+        },
+        "o": {
+          "type": "syllable",
+          "ipa": "o"
+        },
+        "u": {
+          "type": "syllable",
+          "ipa": "u"
+        },
+        "pa": {
+          "type": "syllable",
+          "ipa": "pa"
+        },
+        "pe": {
+          "type": "syllable",
+          "ipa": "pe"
+        },
+        "pi": {
+          "type": "syllable",
+          "ipa": "pi"
+        },
+        "po": {
+          "type": "syllable",
+          "ipa": "po"
+        },
+        "pu": {
+          "type": "syllable",
+          "ipa": "pu"
+        },
+        "ba": {
+          "type": "syllable",
+          "ipa": "ba"
+        },
+        "be": {
+          "type": "syllable",
+          "ipa": "be"
+        },
+        "bi": {
+          "type": "syllable",
+          "ipa": "bi"
+        },
+        "bo": {
+          "type": "syllable",
+          "ipa": "bo"
+        },
+        "bu": {
+          "type": "syllable",
+          "ipa": "bu"
+        },
+        "ta": {
+          "type": "syllable",
+          "ipa": "ta"
+        },
+        "te": {
+          "type": "syllable",
+          "ipa": "te"
+        },
+        "ti": {
+          "type": "syllable",
+          "ipa": "ti"
+        },
+        "to": {
+          "type": "syllable",
+          "ipa": "to"
+        },
+        "tu": {
+          "type": "syllable",
+          "ipa": "tu"
+        },
+        "da": {
+          "type": "syllable",
+          "ipa": "da"
+        },
+        "de": {
+          "type": "syllable",
+          "ipa": "de"
+        },
+        "di": {
+          "type": "syllable",
+          "ipa": "di"
+        },
+        "do": {
+          "type": "syllable",
+          "ipa": "do"
+        },
+        "du": {
+          "type": "syllable",
+          "ipa": "du"
+        },
+        "ka": {
+          "type": "syllable",
+          "ipa": "ka"
+        },
+        "ke": {
+          "type": "syllable",
+          "ipa": "ke"
+        },
+        "ki": {
+          "type": "syllable",
+          "ipa": "ki"
+        },
+        "ko": {
+          "type": "syllable",
+          "ipa": "ko"
+        },
+        "ku": {
+          "type": "syllable",
+          "ipa": "ku"
+        },
+        "ga": {
+          "type": "syllable",
+          "ipa": "ɡa"
+        },
+        "ge": {
+          "type": "syllable",
+          "ipa": "ɡe"
+        },
+        "gi": {
+          "type": "syllable",
+          "ipa": "ɡi"
+        },
+        "go": {
+          "type": "syllable",
+          "ipa": "ɡo"
+        },
+        "gu": {
+          "type": "syllable",
+          "ipa": "ɡu"
+        },
+        "ma": {
+          "type": "syllable",
+          "ipa": "ma"
+        },
+        "me": {
+          "type": "syllable",
+          "ipa": "me"
+        },
+        "mi": {
+          "type": "syllable",
+          "ipa": "mi"
+        },
+        "mo": {
+          "type": "syllable",
+          "ipa": "mo"
+        },
+        "mu": {
+          "type": "syllable",
+          "ipa": "mu"
+        },
+        "na": {
+          "type": "syllable",
+          "ipa": "na"
+        },
+        "ne": {
+          "type": "syllable",
+          "ipa": "ne"
+        },
+        "ni": {
+          "type": "syllable",
+          "ipa": "ni"
+        },
+        "no": {
+          "type": "syllable",
+          "ipa": "no"
+        },
+        "nu": {
+          "type": "syllable",
+          "ipa": "nu"
+        },
+        "sa": {
+          "type": "syllable",
+          "ipa": "sa"
+        },
+        "se": {
+          "type": "syllable",
+          "ipa": "se"
+        },
+        "si": {
+          "type": "syllable",
+          "ipa": "si"
+        },
+        "so": {
+          "type": "syllable",
+          "ipa": "so"
+        },
+        "su": {
+          "type": "syllable",
+          "ipa": "su"
+        },
+        "za": {
+          "type": "syllable",
+          "ipa": "za"
+        },
+        "ze": {
+          "type": "syllable",
+          "ipa": "ze"
+        },
+        "zi": {
+          "type": "syllable",
+          "ipa": "zi"
+        },
+        "zo": {
+          "type": "syllable",
+          "ipa": "zo"
+        },
+        "zu": {
+          "type": "syllable",
+          "ipa": "zu"
+        },
+        "la": {
+          "type": "syllable",
+          "ipa": "la"
+        },
+        "le": {
+          "type": "syllable",
+          "ipa": "le"
+        },
+        "li": {
+          "type": "syllable",
+          "ipa": "li"
+        },
+        "lo": {
+          "type": "syllable",
+          "ipa": "lo"
+        },
+        "lu": {
+          "type": "syllable",
+          "ipa": "lu"
+        },
+        "ra": {
+          "type": "syllable",
+          "ipa": "ɾa"
+        },
+        "re": {
+          "type": "syllable",
+          "ipa": "ɾe"
+        },
+        "ri": {
+          "type": "syllable",
+          "ipa": "ɾi"
+        },
+        "ro": {
+          "type": "syllable",
+          "ipa": "ɾo"
+        },
+        "ru": {
+          "type": "syllable",
+          "ipa": "ɾu"
+        },
+        "ha": {
+          "type": "syllable",
+          "ipa": "ha"
+        },
+        "he": {
+          "type": "syllable",
+          "ipa": "he"
+        },
+        "hi": {
+          "type": "syllable",
+          "ipa": "hi"
+        },
+        "ho": {
+          "type": "syllable",
+          "ipa": "ho"
+        },
+        "hu": {
+          "type": "syllable",
+          "ipa": "hu"
+        },
+        "wa": {
+          "type": "syllable",
+          "ipa": "wa"
+        },
+        "we": {
+          "type": "syllable",
+          "ipa": "we"
+        },
+        "wi": {
+          "type": "syllable",
+          "ipa": "wi"
+        },
+        "wo": {
+          "type": "syllable",
+          "ipa": "wo"
+        },
+        "wu": {
+          "type": "syllable",
+          "ipa": "wu"
+        },
+        "ya": {
+          "type": "syllable",
+          "ipa": "ja"
+        },
+        "ye": {
+          "type": "syllable",
+          "ipa": "je"
+        },
+        "yi": {
+          "type": "syllable",
+          "ipa": "ji"
+        },
+        "yo": {
+          "type": "syllable",
+          "ipa": "jo"
+        },
+        "yu": {
+          "type": "syllable",
+          "ipa": "ju"
+        }
+      },
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": false,
+      "examples": [
+        {
+          "label": "Station circuit",
+          "reading": "sa-lo",
+          "pronunciation": "SAH-loh",
+          "encoded": "",
+          "performance": ""
+        }
+      ]
+    },
+    {
+      "planet": "Venus",
+      "people": "Veil",
+      "name": "Layer Signs",
+      "kind": "Pictograms",
+      "family": "Planetary Layer Signs",
+      "slug": "layer-signs",
+      "mapping": {
+        "upward-passage": "U+E000",
+        "lower-deck": "U+E001",
+        "middle-deck": "U+E002",
+        "upper-deck": "U+E003",
+        "above-cloud": "U+E004",
+        "below-cloud": "U+E005",
+        "descend": "U+E006",
+        "drift": "U+E007",
+        "hold-altitude": "U+E008",
+        "climb-fast": "U+E009",
+        "settle": "U+E00A",
+        "clear": "U+E00B",
+        "cloud-heavy": "U+E00C",
+        "wind-shear": "U+E00D",
+        "turbulence": "U+E00E",
+        "stable-air": "U+E00F",
+        "station-dawn": "U+E010",
+        "station-dusk": "U+E011",
+        "circuit-begins": "U+E012",
+        "circuit-ends": "U+E013",
+        "hold-watch": "U+E014"
+      },
+      "signs": {
+        "lower-deck": {
+          "type": "pictogram",
+          "gloss": "lower deck",
+          "subject": "altitude",
+          "slot": 1
+        },
+        "middle-deck": {
+          "type": "pictogram",
+          "gloss": "middle deck",
+          "subject": "altitude",
+          "slot": 2
+        },
+        "upper-deck": {
+          "type": "pictogram",
+          "gloss": "upper deck",
+          "subject": "altitude",
+          "slot": 3
+        },
+        "above-cloud": {
+          "type": "pictogram",
+          "gloss": "above cloud",
+          "subject": "altitude",
+          "slot": 4
+        },
+        "below-cloud": {
+          "type": "pictogram",
+          "gloss": "below cloud",
+          "subject": "altitude",
+          "slot": 5
+        },
+        "descend": {
+          "type": "pictogram",
+          "gloss": "descend",
+          "subject": "movement",
+          "slot": 1
+        },
+        "drift": {
+          "type": "pictogram",
+          "gloss": "drift",
+          "subject": "movement",
+          "slot": 2
+        },
+        "hold-altitude": {
+          "type": "pictogram",
+          "gloss": "hold altitude",
+          "subject": "movement",
+          "slot": 3
+        },
+        "climb-fast": {
+          "type": "pictogram",
+          "gloss": "climb fast",
+          "subject": "movement",
+          "slot": 4
+        },
+        "settle": {
+          "type": "pictogram",
+          "gloss": "settle",
+          "subject": "movement",
+          "slot": 5
+        },
+        "clear": {
+          "type": "pictogram",
+          "gloss": "clear",
+          "subject": "conditions",
+          "slot": 1
+        },
+        "cloud-heavy": {
+          "type": "pictogram",
+          "gloss": "cloud heavy",
+          "subject": "conditions",
+          "slot": 2
+        },
+        "wind-shear": {
+          "type": "pictogram",
+          "gloss": "wind shear",
+          "subject": "conditions",
+          "slot": 3
+        },
+        "turbulence": {
+          "type": "pictogram",
+          "gloss": "turbulence",
+          "subject": "conditions",
+          "slot": 4
+        },
+        "stable-air": {
+          "type": "pictogram",
+          "gloss": "stable air",
+          "subject": "conditions",
+          "slot": 5
+        },
+        "station-dawn": {
+          "type": "pictogram",
+          "gloss": "station dawn",
+          "subject": "time",
+          "slot": 1
+        },
+        "station-dusk": {
+          "type": "pictogram",
+          "gloss": "station dusk",
+          "subject": "time",
+          "slot": 2
+        },
+        "circuit-begins": {
+          "type": "pictogram",
+          "gloss": "circuit begins",
+          "subject": "time",
+          "slot": 3
+        },
+        "circuit-ends": {
+          "type": "pictogram",
+          "gloss": "circuit ends",
+          "subject": "time",
+          "slot": 4
+        },
+        "hold-watch": {
+          "type": "pictogram",
+          "gloss": "hold watch",
+          "subject": "time",
+          "slot": 5
+        },
+        "upward-passage": {
+          "type": "pictogram",
+          "gloss": "upward passage"
+        }
+      },
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": false,
+      "examples": [
+        {
+          "label": "Clear passage upward",
+          "reading": "vū",
+          "pronunciation": "VOO",
+          "encoded": "",
+          "performance": "Three rising flashes."
+        }
+      ]
+    },
+    {
+      "planet": "Mars",
+      "people": "Gatekeepers",
+      "name": "Gate Script",
+      "kind": "Syllabary and date marks",
+      "family": "Planetary Gate Script",
+      "slug": "gate-script",
+      "mapping": {
+        "ta": "U+E000",
+        "ren": "U+E001",
+        "du": "U+E002",
+        "mar": "U+E003",
+        "first-light-gate": "U+E004",
+        "month-cut": "U+E005",
+        "five-sol-bar": "U+E006",
+        "one-sol-notch": "U+E007",
+        "a": "U+E008",
+        "e": "U+E009",
+        "i": "U+E00A",
+        "o": "U+E00B",
+        "u": "U+E00C",
+        "pa": "U+E00D",
+        "pe": "U+E00E",
+        "pi": "U+E00F",
+        "po": "U+E010",
+        "pu": "U+E011",
+        "ba": "U+E012",
+        "be": "U+E013",
+        "bi": "U+E014",
+        "bo": "U+E015",
+        "bu": "U+E016",
+        "te": "U+E017",
+        "ti": "U+E018",
+        "to": "U+E019",
+        "tu": "U+E01A",
+        "da": "U+E01B",
+        "de": "U+E01C",
+        "di": "U+E01D",
+        "do": "U+E01E",
+        "ka": "U+E01F",
+        "ke": "U+E020",
+        "ki": "U+E021",
+        "ko": "U+E022",
+        "ku": "U+E023",
+        "ga": "U+E024",
+        "ge": "U+E025",
+        "gi": "U+E026",
+        "go": "U+E027",
+        "gu": "U+E028",
+        "ma": "U+E029",
+        "me": "U+E02A",
+        "mi": "U+E02B",
+        "mo": "U+E02C",
+        "mu": "U+E02D",
+        "na": "U+E02E",
+        "ne": "U+E02F",
+        "ni": "U+E030",
+        "no": "U+E031",
+        "nu": "U+E032",
+        "sa": "U+E033",
+        "se": "U+E034",
+        "si": "U+E035",
+        "so": "U+E036",
+        "su": "U+E037",
+        "sha": "U+E038",
+        "she": "U+E039",
+        "shi": "U+E03A",
+        "sho": "U+E03B",
+        "shu": "U+E03C",
+        "la": "U+E03D",
+        "le": "U+E03E",
+        "li": "U+E03F",
+        "lo": "U+E040",
+        "lu": "U+E041",
+        "ra": "U+E042",
+        "re": "U+E043",
+        "ri": "U+E044",
+        "ro": "U+E045",
+        "ru": "U+E046",
+        "ha": "U+E047",
+        "he": "U+E048",
+        "hi": "U+E049",
+        "ho": "U+E04A",
+        "hu": "U+E04B",
+        "wa": "U+E04C",
+        "we": "U+E04D",
+        "wi": "U+E04E",
+        "wo": "U+E04F",
+        "wu": "U+E050",
+        "ya": "U+E051",
+        "ye": "U+E052",
+        "yi": "U+E053",
+        "yo": "U+E054",
+        "yu": "U+E055"
+      },
+      "signs": {
+        "a": {
+          "type": "syllable",
+          "ipa": "a"
+        },
+        "e": {
+          "type": "syllable",
+          "ipa": "e"
+        },
+        "i": {
+          "type": "syllable",
+          "ipa": "i"
+        },
+        "o": {
+          "type": "syllable",
+          "ipa": "o"
+        },
+        "u": {
+          "type": "syllable",
+          "ipa": "u"
+        },
+        "pa": {
+          "type": "syllable",
+          "ipa": "pa"
+        },
+        "pe": {
+          "type": "syllable",
+          "ipa": "pe"
+        },
+        "pi": {
+          "type": "syllable",
+          "ipa": "pi"
+        },
+        "po": {
+          "type": "syllable",
+          "ipa": "po"
+        },
+        "pu": {
+          "type": "syllable",
+          "ipa": "pu"
+        },
+        "ba": {
+          "type": "syllable",
+          "ipa": "ba"
+        },
+        "be": {
+          "type": "syllable",
+          "ipa": "be"
+        },
+        "bi": {
+          "type": "syllable",
+          "ipa": "bi"
+        },
+        "bo": {
+          "type": "syllable",
+          "ipa": "bo"
+        },
+        "bu": {
+          "type": "syllable",
+          "ipa": "bu"
+        },
+        "ta": {
+          "type": "syllable",
+          "ipa": "ta"
+        },
+        "te": {
+          "type": "syllable",
+          "ipa": "te"
+        },
+        "ti": {
+          "type": "syllable",
+          "ipa": "ti"
+        },
+        "to": {
+          "type": "syllable",
+          "ipa": "to"
+        },
+        "tu": {
+          "type": "syllable",
+          "ipa": "tu"
+        },
+        "da": {
+          "type": "syllable",
+          "ipa": "da"
+        },
+        "de": {
+          "type": "syllable",
+          "ipa": "de"
+        },
+        "di": {
+          "type": "syllable",
+          "ipa": "di"
+        },
+        "do": {
+          "type": "syllable",
+          "ipa": "do"
+        },
+        "du": {
+          "type": "syllable",
+          "ipa": "du"
+        },
+        "ka": {
+          "type": "syllable",
+          "ipa": "ka"
+        },
+        "ke": {
+          "type": "syllable",
+          "ipa": "ke"
+        },
+        "ki": {
+          "type": "syllable",
+          "ipa": "ki"
+        },
+        "ko": {
+          "type": "syllable",
+          "ipa": "ko"
+        },
+        "ku": {
+          "type": "syllable",
+          "ipa": "ku"
+        },
+        "ga": {
+          "type": "syllable",
+          "ipa": "ɡa"
+        },
+        "ge": {
+          "type": "syllable",
+          "ipa": "ɡe"
+        },
+        "gi": {
+          "type": "syllable",
+          "ipa": "ɡi"
+        },
+        "go": {
+          "type": "syllable",
+          "ipa": "ɡo"
+        },
+        "gu": {
+          "type": "syllable",
+          "ipa": "ɡu"
+        },
+        "ma": {
+          "type": "syllable",
+          "ipa": "ma"
+        },
+        "me": {
+          "type": "syllable",
+          "ipa": "me"
+        },
+        "mi": {
+          "type": "syllable",
+          "ipa": "mi"
+        },
+        "mo": {
+          "type": "syllable",
+          "ipa": "mo"
+        },
+        "mu": {
+          "type": "syllable",
+          "ipa": "mu"
+        },
+        "na": {
+          "type": "syllable",
+          "ipa": "na"
+        },
+        "ne": {
+          "type": "syllable",
+          "ipa": "ne"
+        },
+        "ni": {
+          "type": "syllable",
+          "ipa": "ni"
+        },
+        "no": {
+          "type": "syllable",
+          "ipa": "no"
+        },
+        "nu": {
+          "type": "syllable",
+          "ipa": "nu"
+        },
+        "sa": {
+          "type": "syllable",
+          "ipa": "sa"
+        },
+        "se": {
+          "type": "syllable",
+          "ipa": "se"
+        },
+        "si": {
+          "type": "syllable",
+          "ipa": "si"
+        },
+        "so": {
+          "type": "syllable",
+          "ipa": "so"
+        },
+        "su": {
+          "type": "syllable",
+          "ipa": "su"
+        },
+        "sha": {
+          "type": "syllable",
+          "ipa": "ʃa"
+        },
+        "she": {
+          "type": "syllable",
+          "ipa": "ʃe"
+        },
+        "shi": {
+          "type": "syllable",
+          "ipa": "ʃi"
+        },
+        "sho": {
+          "type": "syllable",
+          "ipa": "ʃo"
+        },
+        "shu": {
+          "type": "syllable",
+          "ipa": "ʃu"
+        },
+        "la": {
+          "type": "syllable",
+          "ipa": "la"
+        },
+        "le": {
+          "type": "syllable",
+          "ipa": "le"
+        },
+        "li": {
+          "type": "syllable",
+          "ipa": "li"
+        },
+        "lo": {
+          "type": "syllable",
+          "ipa": "lo"
+        },
+        "lu": {
+          "type": "syllable",
+          "ipa": "lu"
+        },
+        "ra": {
+          "type": "syllable",
+          "ipa": "ɾa"
+        },
+        "re": {
+          "type": "syllable",
+          "ipa": "ɾe"
+        },
+        "ri": {
+          "type": "syllable",
+          "ipa": "ɾi"
+        },
+        "ro": {
+          "type": "syllable",
+          "ipa": "ɾo"
+        },
+        "ru": {
+          "type": "syllable",
+          "ipa": "ɾu"
+        },
+        "ha": {
+          "type": "syllable",
+          "ipa": "ha"
+        },
+        "he": {
+          "type": "syllable",
+          "ipa": "he"
+        },
+        "hi": {
+          "type": "syllable",
+          "ipa": "hi"
+        },
+        "ho": {
+          "type": "syllable",
+          "ipa": "ho"
+        },
+        "hu": {
+          "type": "syllable",
+          "ipa": "hu"
+        },
+        "wa": {
+          "type": "syllable",
+          "ipa": "wa"
+        },
+        "we": {
+          "type": "syllable",
+          "ipa": "we"
+        },
+        "wi": {
+          "type": "syllable",
+          "ipa": "wi"
+        },
+        "wo": {
+          "type": "syllable",
+          "ipa": "wo"
+        },
+        "wu": {
+          "type": "syllable",
+          "ipa": "wu"
+        },
+        "ya": {
+          "type": "syllable",
+          "ipa": "ja"
+        },
+        "ye": {
+          "type": "syllable",
+          "ipa": "je"
+        },
+        "yi": {
+          "type": "syllable",
+          "ipa": "ji"
+        },
+        "yo": {
+          "type": "syllable",
+          "ipa": "jo"
+        },
+        "yu": {
+          "type": "syllable",
+          "ipa": "ju"
+        },
+        "ren": {
+          "type": "syllable",
+          "ipa": "ɾen"
+        },
+        "mar": {
+          "type": "syllable",
+          "ipa": "maɾ"
+        },
+        "first-light-gate": {
+          "type": "date mark",
+          "gloss": "first light gate"
+        },
+        "month-cut": {
+          "type": "date mark",
+          "gloss": "month cut"
+        },
+        "five-sol-bar": {
+          "type": "date mark",
+          "gloss": "five sol bar"
+        },
+        "one-sol-notch": {
+          "type": "date mark",
+          "gloss": "one sol notch"
+        }
+      },
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": false,
+      "examples": [
+        {
+          "label": "First Light",
+          "reading": "ta-ren",
+          "pronunciation": "TAH-ren",
+          "encoded": "",
+          "performance": ""
+        },
+        {
+          "label": "Stormclose",
+          "reading": "du-mar",
+          "pronunciation": "DOO-mar",
+          "encoded": "",
+          "performance": ""
+        },
+        {
+          "label": "Month 1, Sol 59",
+          "reading": "First Light gate · 11 bars · 4 notches",
+          "pronunciation": "—",
+          "encoded": "  ",
+          "performance": ""
+        }
+      ]
+    },
+    {
+      "planet": "Mars",
+      "people": "Deep Brine",
+      "name": "Pressure Marks",
+      "kind": "Pictograms",
+      "family": "Planetary Pressure Marks",
+      "slug": "pressure-marks",
+      "mapping": {
+        "deep-exhale": "U+E000",
+        "held-breath": "U+E001",
+        "shallow-inhale": "U+E002",
+        "pressure-low": "U+E003",
+        "pressure-high": "U+E004",
+        "pressure-steady": "U+E005",
+        "pressure-variable": "U+E006",
+        "pressure-unknown": "U+E007",
+        "deep-inhale": "U+E008",
+        "pressure-rise": "U+E009",
+        "pressure-fall": "U+E00A",
+        "sudden-release": "U+E00B",
+        "slow-release": "U+E00C",
+        "upper-aquifer": "U+E00D",
+        "lower-aquifer": "U+E00E",
+        "inlet": "U+E00F",
+        "outlet": "U+E010",
+        "sealed-pocket": "U+E011",
+        "brief-event": "U+E012",
+        "long-event": "U+E013",
+        "recurring-breath": "U+E014",
+        "breath-begins": "U+E015",
+        "breath-ends": "U+E016"
+      },
+      "signs": {
+        "pressure-low": {
+          "type": "pictogram",
+          "gloss": "pressure low",
+          "subject": "state",
+          "slot": 1
+        },
+        "pressure-high": {
+          "type": "pictogram",
+          "gloss": "pressure high",
+          "subject": "state",
+          "slot": 2
+        },
+        "pressure-steady": {
+          "type": "pictogram",
+          "gloss": "pressure steady",
+          "subject": "state",
+          "slot": 3
+        },
+        "pressure-variable": {
+          "type": "pictogram",
+          "gloss": "pressure variable",
+          "subject": "state",
+          "slot": 4
+        },
+        "pressure-unknown": {
+          "type": "pictogram",
+          "gloss": "pressure unknown",
+          "subject": "state",
+          "slot": 5
+        },
+        "deep-inhale": {
+          "type": "pictogram",
+          "gloss": "deep inhale",
+          "subject": "change",
+          "slot": 1
+        },
+        "pressure-rise": {
+          "type": "pictogram",
+          "gloss": "pressure rise",
+          "subject": "change",
+          "slot": 2
+        },
+        "pressure-fall": {
+          "type": "pictogram",
+          "gloss": "pressure fall",
+          "subject": "change",
+          "slot": 3
+        },
+        "sudden-release": {
+          "type": "pictogram",
+          "gloss": "sudden release",
+          "subject": "change",
+          "slot": 4
+        },
+        "slow-release": {
+          "type": "pictogram",
+          "gloss": "slow release",
+          "subject": "change",
+          "slot": 5
+        },
+        "upper-aquifer": {
+          "type": "pictogram",
+          "gloss": "upper aquifer",
+          "subject": "place",
+          "slot": 1
+        },
+        "lower-aquifer": {
+          "type": "pictogram",
+          "gloss": "lower aquifer",
+          "subject": "place",
+          "slot": 2
+        },
+        "inlet": {
+          "type": "pictogram",
+          "gloss": "inlet",
+          "subject": "place",
+          "slot": 3
+        },
+        "outlet": {
+          "type": "pictogram",
+          "gloss": "outlet",
+          "subject": "place",
+          "slot": 4
+        },
+        "sealed-pocket": {
+          "type": "pictogram",
+          "gloss": "sealed pocket",
+          "subject": "place",
+          "slot": 5
+        },
+        "brief-event": {
+          "type": "pictogram",
+          "gloss": "brief event",
+          "subject": "time",
+          "slot": 1
+        },
+        "long-event": {
+          "type": "pictogram",
+          "gloss": "long event",
+          "subject": "time",
+          "slot": 2
+        },
+        "recurring-breath": {
+          "type": "pictogram",
+          "gloss": "recurring breath",
+          "subject": "time",
+          "slot": 3
+        },
+        "breath-begins": {
+          "type": "pictogram",
+          "gloss": "breath begins",
+          "subject": "time",
+          "slot": 4
+        },
+        "breath-ends": {
+          "type": "pictogram",
+          "gloss": "breath ends",
+          "subject": "time",
+          "slot": 5
+        },
+        "deep-exhale": {
+          "type": "pictogram",
+          "gloss": "deep exhale"
+        },
+        "held-breath": {
+          "type": "pictogram",
+          "gloss": "held breath"
+        },
+        "shallow-inhale": {
+          "type": "pictogram",
+          "gloss": "shallow inhale"
+        }
+      },
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": false,
+      "examples": [
+        {
+          "label": "Deep Exhale",
+          "reading": "sūm",
+          "pronunciation": "SOOM",
+          "encoded": "",
+          "performance": "A sustained low tone fading away."
+        },
+        {
+          "label": "Held breath",
+          "reading": "nāk",
+          "pronunciation": "NAHK",
+          "encoded": "",
+          "performance": "A steady tone with a sharp cutoff."
+        },
+        {
+          "label": "Shallow breath in",
+          "reading": "—",
+          "pronunciation": "—",
+          "encoded": "",
+          "performance": "Proposed counterpart for the viewing date."
+        }
+      ]
+    },
+    {
+      "planet": "Jupiter",
+      "people": "Callistans",
+      "name": "Transit Alphabet",
+      "kind": "Alphabet",
+      "family": "Planetary Transit Alphabet",
+      "slug": "transit-alphabet",
+      "mapping": {},
+      "signs": {},
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": true,
+      "examples": [
+        {
+          "label": "Transit watch",
+          "reading": "vela",
+          "pronunciation": "VEH-lah",
+          "encoded": "VELA",
+          "performance": ""
+        }
+      ]
+    },
+    {
+      "planet": "Jupiter",
+      "people": "Tideborn",
+      "name": "Wake Signs",
+      "kind": "Pictograms",
+      "family": "Planetary Wake Signs",
+      "slug": "wake-signs",
+      "mapping": {
+        "shadow-crossing": "U+E000",
+        "shadow-following": "U+E001",
+        "shadow-behind": "U+E002",
+        "wake-forming": "U+E003",
+        "wake-drifting": "U+E004",
+        "wake-still": "U+E005",
+        "wake-splitting": "U+E006",
+        "wake-dissolving": "U+E007",
+        "bright-band": "U+E008",
+        "dark-band": "U+E009",
+        "boundary-band": "U+E00A",
+        "upper-flow": "U+E00B",
+        "lower-flow": "U+E00C",
+        "shadow-arrives": "U+E00D",
+        "shadow-departs": "U+E00E",
+        "paired-shadows": "U+E00F",
+        "vortex-crossing": "U+E010",
+        "vortex-returns": "U+E011",
+        "watch-begins": "U+E012",
+        "watch-ends": "U+E013",
+        "watch-repeats": "U+E014",
+        "long-watch": "U+E015",
+        "short-watch": "U+E016"
+      },
+      "signs": {
+        "wake-forming": {
+          "type": "pictogram",
+          "gloss": "wake forming",
+          "subject": "motion",
+          "slot": 1
+        },
+        "wake-drifting": {
+          "type": "pictogram",
+          "gloss": "wake drifting",
+          "subject": "motion",
+          "slot": 2
+        },
+        "wake-still": {
+          "type": "pictogram",
+          "gloss": "wake still",
+          "subject": "motion",
+          "slot": 3
+        },
+        "wake-splitting": {
+          "type": "pictogram",
+          "gloss": "wake splitting",
+          "subject": "motion",
+          "slot": 4
+        },
+        "wake-dissolving": {
+          "type": "pictogram",
+          "gloss": "wake dissolving",
+          "subject": "motion",
+          "slot": 5
+        },
+        "bright-band": {
+          "type": "pictogram",
+          "gloss": "bright band",
+          "subject": "layer",
+          "slot": 1
+        },
+        "dark-band": {
+          "type": "pictogram",
+          "gloss": "dark band",
+          "subject": "layer",
+          "slot": 2
+        },
+        "boundary-band": {
+          "type": "pictogram",
+          "gloss": "boundary band",
+          "subject": "layer",
+          "slot": 3
+        },
+        "upper-flow": {
+          "type": "pictogram",
+          "gloss": "upper flow",
+          "subject": "layer",
+          "slot": 4
+        },
+        "lower-flow": {
+          "type": "pictogram",
+          "gloss": "lower flow",
+          "subject": "layer",
+          "slot": 5
+        },
+        "shadow-arrives": {
+          "type": "pictogram",
+          "gloss": "shadow arrives",
+          "subject": "event",
+          "slot": 1
+        },
+        "shadow-departs": {
+          "type": "pictogram",
+          "gloss": "shadow departs",
+          "subject": "event",
+          "slot": 2
+        },
+        "paired-shadows": {
+          "type": "pictogram",
+          "gloss": "paired shadows",
+          "subject": "event",
+          "slot": 3
+        },
+        "vortex-crossing": {
+          "type": "pictogram",
+          "gloss": "vortex crossing",
+          "subject": "event",
+          "slot": 4
+        },
+        "vortex-returns": {
+          "type": "pictogram",
+          "gloss": "vortex returns",
+          "subject": "event",
+          "slot": 5
+        },
+        "watch-begins": {
+          "type": "pictogram",
+          "gloss": "watch begins",
+          "subject": "time",
+          "slot": 1
+        },
+        "watch-ends": {
+          "type": "pictogram",
+          "gloss": "watch ends",
+          "subject": "time",
+          "slot": 2
+        },
+        "watch-repeats": {
+          "type": "pictogram",
+          "gloss": "watch repeats",
+          "subject": "time",
+          "slot": 3
+        },
+        "long-watch": {
+          "type": "pictogram",
+          "gloss": "long watch",
+          "subject": "time",
+          "slot": 4
+        },
+        "short-watch": {
+          "type": "pictogram",
+          "gloss": "short watch",
+          "subject": "time",
+          "slot": 5
+        },
+        "shadow-crossing": {
+          "type": "pictogram",
+          "gloss": "shadow crossing"
+        },
+        "shadow-following": {
+          "type": "pictogram",
+          "gloss": "shadow following"
+        },
+        "shadow-behind": {
+          "type": "pictogram",
+          "gloss": "shadow behind"
+        }
+      },
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": false,
+      "examples": [
+        {
+          "label": "Shadow crossing a band",
+          "reading": "ghor",
+          "pronunciation": "GOR",
+          "encoded": "",
+          "performance": "A moving dim spot."
+        },
+        {
+          "label": "Shadow following a band",
+          "reading": "—",
+          "pronunciation": "—",
+          "encoded": "",
+          "performance": ""
+        },
+        {
+          "label": "Shadow disappearing behind a band",
+          "reading": "—",
+          "pronunciation": "—",
+          "encoded": "",
+          "performance": ""
+        }
+      ]
+    },
+    {
+      "planet": "Saturn",
+      "people": "Ring stations",
+      "name": "Ring Syllabary",
+      "kind": "Syllabary",
+      "family": "Planetary Ring Syllabary",
+      "slug": "ring-syllabary",
+      "mapping": {
+        "ti": "U+E000",
+        "ma": "U+E001",
+        "a": "U+E002",
+        "e": "U+E003",
+        "i": "U+E004",
+        "o": "U+E005",
+        "u": "U+E006",
+        "pa": "U+E007",
+        "pe": "U+E008",
+        "pi": "U+E009",
+        "po": "U+E00A",
+        "pu": "U+E00B",
+        "ta": "U+E00C",
+        "te": "U+E00D",
+        "to": "U+E00E",
+        "tu": "U+E00F",
+        "ka": "U+E010",
+        "ke": "U+E011",
+        "ki": "U+E012",
+        "ko": "U+E013",
+        "ku": "U+E014",
+        "me": "U+E015",
+        "mi": "U+E016",
+        "mo": "U+E017",
+        "mu": "U+E018",
+        "na": "U+E019",
+        "ne": "U+E01A",
+        "ni": "U+E01B",
+        "no": "U+E01C",
+        "nu": "U+E01D",
+        "sa": "U+E01E",
+        "se": "U+E01F",
+        "si": "U+E020",
+        "so": "U+E021",
+        "su": "U+E022",
+        "la": "U+E023",
+        "le": "U+E024",
+        "li": "U+E025",
+        "lo": "U+E026",
+        "lu": "U+E027",
+        "ra": "U+E028",
+        "re": "U+E029",
+        "ri": "U+E02A",
+        "ro": "U+E02B",
+        "ru": "U+E02C",
+        "ha": "U+E02D",
+        "he": "U+E02E",
+        "hi": "U+E02F",
+        "ho": "U+E030",
+        "hu": "U+E031",
+        "wa": "U+E032",
+        "we": "U+E033",
+        "wi": "U+E034",
+        "wo": "U+E035",
+        "wu": "U+E036",
+        "ya": "U+E037",
+        "ye": "U+E038",
+        "yi": "U+E039",
+        "yo": "U+E03A",
+        "yu": "U+E03B"
+      },
+      "signs": {
+        "a": {
+          "type": "syllable",
+          "ipa": "a"
+        },
+        "e": {
+          "type": "syllable",
+          "ipa": "e"
+        },
+        "i": {
+          "type": "syllable",
+          "ipa": "i"
+        },
+        "o": {
+          "type": "syllable",
+          "ipa": "o"
+        },
+        "u": {
+          "type": "syllable",
+          "ipa": "u"
+        },
+        "pa": {
+          "type": "syllable",
+          "ipa": "pa"
+        },
+        "pe": {
+          "type": "syllable",
+          "ipa": "pe"
+        },
+        "pi": {
+          "type": "syllable",
+          "ipa": "pi"
+        },
+        "po": {
+          "type": "syllable",
+          "ipa": "po"
+        },
+        "pu": {
+          "type": "syllable",
+          "ipa": "pu"
+        },
+        "ta": {
+          "type": "syllable",
+          "ipa": "ta"
+        },
+        "te": {
+          "type": "syllable",
+          "ipa": "te"
+        },
+        "ti": {
+          "type": "syllable",
+          "ipa": "ti"
+        },
+        "to": {
+          "type": "syllable",
+          "ipa": "to"
+        },
+        "tu": {
+          "type": "syllable",
+          "ipa": "tu"
+        },
+        "ka": {
+          "type": "syllable",
+          "ipa": "ka"
+        },
+        "ke": {
+          "type": "syllable",
+          "ipa": "ke"
+        },
+        "ki": {
+          "type": "syllable",
+          "ipa": "ki"
+        },
+        "ko": {
+          "type": "syllable",
+          "ipa": "ko"
+        },
+        "ku": {
+          "type": "syllable",
+          "ipa": "ku"
+        },
+        "ma": {
+          "type": "syllable",
+          "ipa": "ma"
+        },
+        "me": {
+          "type": "syllable",
+          "ipa": "me"
+        },
+        "mi": {
+          "type": "syllable",
+          "ipa": "mi"
+        },
+        "mo": {
+          "type": "syllable",
+          "ipa": "mo"
+        },
+        "mu": {
+          "type": "syllable",
+          "ipa": "mu"
+        },
+        "na": {
+          "type": "syllable",
+          "ipa": "na"
+        },
+        "ne": {
+          "type": "syllable",
+          "ipa": "ne"
+        },
+        "ni": {
+          "type": "syllable",
+          "ipa": "ni"
+        },
+        "no": {
+          "type": "syllable",
+          "ipa": "no"
+        },
+        "nu": {
+          "type": "syllable",
+          "ipa": "nu"
+        },
+        "sa": {
+          "type": "syllable",
+          "ipa": "sa"
+        },
+        "se": {
+          "type": "syllable",
+          "ipa": "se"
+        },
+        "si": {
+          "type": "syllable",
+          "ipa": "si"
+        },
+        "so": {
+          "type": "syllable",
+          "ipa": "so"
+        },
+        "su": {
+          "type": "syllable",
+          "ipa": "su"
+        },
+        "la": {
+          "type": "syllable",
+          "ipa": "la"
+        },
+        "le": {
+          "type": "syllable",
+          "ipa": "le"
+        },
+        "li": {
+          "type": "syllable",
+          "ipa": "li"
+        },
+        "lo": {
+          "type": "syllable",
+          "ipa": "lo"
+        },
+        "lu": {
+          "type": "syllable",
+          "ipa": "lu"
+        },
+        "ra": {
+          "type": "syllable",
+          "ipa": "ɾa"
+        },
+        "re": {
+          "type": "syllable",
+          "ipa": "ɾe"
+        },
+        "ri": {
+          "type": "syllable",
+          "ipa": "ɾi"
+        },
+        "ro": {
+          "type": "syllable",
+          "ipa": "ɾo"
+        },
+        "ru": {
+          "type": "syllable",
+          "ipa": "ɾu"
+        },
+        "ha": {
+          "type": "syllable",
+          "ipa": "ha"
+        },
+        "he": {
+          "type": "syllable",
+          "ipa": "he"
+        },
+        "hi": {
+          "type": "syllable",
+          "ipa": "hi"
+        },
+        "ho": {
+          "type": "syllable",
+          "ipa": "ho"
+        },
+        "hu": {
+          "type": "syllable",
+          "ipa": "hu"
+        },
+        "wa": {
+          "type": "syllable",
+          "ipa": "wa"
+        },
+        "we": {
+          "type": "syllable",
+          "ipa": "we"
+        },
+        "wi": {
+          "type": "syllable",
+          "ipa": "wi"
+        },
+        "wo": {
+          "type": "syllable",
+          "ipa": "wo"
+        },
+        "wu": {
+          "type": "syllable",
+          "ipa": "wu"
+        },
+        "ya": {
+          "type": "syllable",
+          "ipa": "ja"
+        },
+        "ye": {
+          "type": "syllable",
+          "ipa": "je"
+        },
+        "yi": {
+          "type": "syllable",
+          "ipa": "ji"
+        },
+        "yo": {
+          "type": "syllable",
+          "ipa": "jo"
+        },
+        "yu": {
+          "type": "syllable",
+          "ipa": "ju"
+        }
+      },
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": false,
+      "examples": [
+        {
+          "label": "Titan cycle",
+          "reading": "ti-ma",
+          "pronunciation": "TEE-mah",
+          "encoded": "",
+          "performance": ""
+        }
+      ]
+    },
+    {
+      "planet": "Saturn",
+      "people": "Slow Ones",
+      "name": "Edge Signs",
+      "kind": "Pictograms",
+      "family": "Planetary Edge Signs",
+      "slug": "edge-signs",
+      "mapping": {
+        "edge-on": "U+E000",
+        "rings-wide": "U+E001",
+        "rings-narrow": "U+E002",
+        "rings-opening": "U+E003",
+        "rings-closing": "U+E004",
+        "rings-dark": "U+E005",
+        "north-face-lit": "U+E006",
+        "south-face-lit": "U+E007",
+        "first-ring-light": "U+E008",
+        "last-ring-light": "U+E009",
+        "ring-shadow": "U+E00A",
+        "station-arrival": "U+E00B",
+        "station-departure": "U+E00C",
+        "station-hold": "U+E00D",
+        "station-crossing": "U+E00E",
+        "station-return": "U+E00F",
+        "watch-start": "U+E010",
+        "watch-end": "U+E011",
+        "equinox-approaches": "U+E012",
+        "equinox-passed": "U+E013",
+        "cycle-complete": "U+E014"
+      },
+      "signs": {
+        "rings-wide": {
+          "type": "pictogram",
+          "gloss": "rings wide",
+          "subject": "rings",
+          "slot": 1
+        },
+        "rings-narrow": {
+          "type": "pictogram",
+          "gloss": "rings narrow",
+          "subject": "rings",
+          "slot": 2
+        },
+        "rings-opening": {
+          "type": "pictogram",
+          "gloss": "rings opening",
+          "subject": "rings",
+          "slot": 3
+        },
+        "rings-closing": {
+          "type": "pictogram",
+          "gloss": "rings closing",
+          "subject": "rings",
+          "slot": 4
+        },
+        "rings-dark": {
+          "type": "pictogram",
+          "gloss": "rings dark",
+          "subject": "rings",
+          "slot": 5
+        },
+        "north-face-lit": {
+          "type": "pictogram",
+          "gloss": "north face lit",
+          "subject": "light",
+          "slot": 1
+        },
+        "south-face-lit": {
+          "type": "pictogram",
+          "gloss": "south face lit",
+          "subject": "light",
+          "slot": 2
+        },
+        "first-ring-light": {
+          "type": "pictogram",
+          "gloss": "first ring light",
+          "subject": "light",
+          "slot": 3
+        },
+        "last-ring-light": {
+          "type": "pictogram",
+          "gloss": "last ring light",
+          "subject": "light",
+          "slot": 4
+        },
+        "ring-shadow": {
+          "type": "pictogram",
+          "gloss": "ring shadow",
+          "subject": "light",
+          "slot": 5
+        },
+        "station-arrival": {
+          "type": "pictogram",
+          "gloss": "station arrival",
+          "subject": "station",
+          "slot": 1
+        },
+        "station-departure": {
+          "type": "pictogram",
+          "gloss": "station departure",
+          "subject": "station",
+          "slot": 2
+        },
+        "station-hold": {
+          "type": "pictogram",
+          "gloss": "station hold",
+          "subject": "station",
+          "slot": 3
+        },
+        "station-crossing": {
+          "type": "pictogram",
+          "gloss": "station crossing",
+          "subject": "station",
+          "slot": 4
+        },
+        "station-return": {
+          "type": "pictogram",
+          "gloss": "station return",
+          "subject": "station",
+          "slot": 5
+        },
+        "watch-start": {
+          "type": "pictogram",
+          "gloss": "watch start",
+          "subject": "time",
+          "slot": 1
+        },
+        "watch-end": {
+          "type": "pictogram",
+          "gloss": "watch end",
+          "subject": "time",
+          "slot": 2
+        },
+        "equinox-approaches": {
+          "type": "pictogram",
+          "gloss": "equinox approaches",
+          "subject": "time",
+          "slot": 3
+        },
+        "equinox-passed": {
+          "type": "pictogram",
+          "gloss": "equinox passed",
+          "subject": "time",
+          "slot": 4
+        },
+        "cycle-complete": {
+          "type": "pictogram",
+          "gloss": "cycle complete",
+          "subject": "time",
+          "slot": 5
+        },
+        "edge-on": {
+          "type": "pictogram",
+          "gloss": "edge on"
+        }
+      },
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": false,
+      "examples": [
+        {
+          "label": "Rings edge-on",
+          "reading": "ēsh",
+          "pronunciation": "AYSH",
+          "encoded": "",
+          "performance": "Two distinct pitches converge into one."
+        }
+      ]
+    },
+    {
+      "planet": "Uranus",
+      "people": "Generations",
+      "name": "Panel Alphabet",
+      "kind": "Alphabet",
+      "family": "Planetary Panel Alphabet",
+      "slug": "panel-alphabet",
+      "mapping": {},
+      "signs": {},
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": true,
+      "examples": [
+        {
+          "label": "Return of light",
+          "reading": "sena",
+          "pronunciation": "SEH-nah",
+          "encoded": "SENA",
+          "performance": ""
+        }
+      ]
+    },
+    {
+      "planet": "Uranus",
+      "people": "Migrants",
+      "name": "Route Stacks",
+      "kind": "Pictograms",
+      "family": "Planetary Route Stacks",
+      "slug": "route-stacks",
+      "mapping": {
+        "long-brightening": "U+E000",
+        "first-brightness": "U+E001",
+        "full-light": "U+E002",
+        "fading-light": "U+E003",
+        "deep-dark": "U+E004",
+        "light-returns": "U+E005",
+        "depart-waypoint": "U+E006",
+        "reach-waypoint": "U+E007",
+        "pass-waypoint": "U+E008",
+        "hold-waypoint": "U+E009",
+        "return-waypoint": "U+E00A",
+        "spring-panel": "U+E00B",
+        "summer-panel": "U+E00C",
+        "autumn-panel": "U+E00D",
+        "winter-panel": "U+E00E",
+        "transition-panel": "U+E00F",
+        "watch-begins": "U+E010",
+        "watch-ends": "U+E011",
+        "long-stay": "U+E012",
+        "short-stay": "U+E013",
+        "generational-return": "U+E014"
+      },
+      "signs": {
+        "first-brightness": {
+          "type": "pictogram",
+          "gloss": "first brightness",
+          "subject": "light",
+          "slot": 1
+        },
+        "full-light": {
+          "type": "pictogram",
+          "gloss": "full light",
+          "subject": "light",
+          "slot": 2
+        },
+        "fading-light": {
+          "type": "pictogram",
+          "gloss": "fading light",
+          "subject": "light",
+          "slot": 3
+        },
+        "deep-dark": {
+          "type": "pictogram",
+          "gloss": "deep dark",
+          "subject": "light",
+          "slot": 4
+        },
+        "light-returns": {
+          "type": "pictogram",
+          "gloss": "light returns",
+          "subject": "light",
+          "slot": 5
+        },
+        "depart-waypoint": {
+          "type": "pictogram",
+          "gloss": "depart waypoint",
+          "subject": "route",
+          "slot": 1
+        },
+        "reach-waypoint": {
+          "type": "pictogram",
+          "gloss": "reach waypoint",
+          "subject": "route",
+          "slot": 2
+        },
+        "pass-waypoint": {
+          "type": "pictogram",
+          "gloss": "pass waypoint",
+          "subject": "route",
+          "slot": 3
+        },
+        "hold-waypoint": {
+          "type": "pictogram",
+          "gloss": "hold waypoint",
+          "subject": "route",
+          "slot": 4
+        },
+        "return-waypoint": {
+          "type": "pictogram",
+          "gloss": "return waypoint",
+          "subject": "route",
+          "slot": 5
+        },
+        "spring-panel": {
+          "type": "pictogram",
+          "gloss": "spring panel",
+          "subject": "season",
+          "slot": 1
+        },
+        "summer-panel": {
+          "type": "pictogram",
+          "gloss": "summer panel",
+          "subject": "season",
+          "slot": 2
+        },
+        "autumn-panel": {
+          "type": "pictogram",
+          "gloss": "autumn panel",
+          "subject": "season",
+          "slot": 3
+        },
+        "winter-panel": {
+          "type": "pictogram",
+          "gloss": "winter panel",
+          "subject": "season",
+          "slot": 4
+        },
+        "transition-panel": {
+          "type": "pictogram",
+          "gloss": "transition panel",
+          "subject": "season",
+          "slot": 5
+        },
+        "watch-begins": {
+          "type": "pictogram",
+          "gloss": "watch begins",
+          "subject": "time",
+          "slot": 1
+        },
+        "watch-ends": {
+          "type": "pictogram",
+          "gloss": "watch ends",
+          "subject": "time",
+          "slot": 2
+        },
+        "long-stay": {
+          "type": "pictogram",
+          "gloss": "long stay",
+          "subject": "time",
+          "slot": 3
+        },
+        "short-stay": {
+          "type": "pictogram",
+          "gloss": "short stay",
+          "subject": "time",
+          "slot": 4
+        },
+        "generational-return": {
+          "type": "pictogram",
+          "gloss": "generational return",
+          "subject": "time",
+          "slot": 5
+        },
+        "long-brightening": {
+          "type": "pictogram",
+          "gloss": "long brightening"
+        }
+      },
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": false,
+      "examples": [
+        {
+          "label": "Long brightening at a destination",
+          "reading": "hālen",
+          "pronunciation": "HAH-len",
+          "encoded": "",
+          "performance": "A gradual crescendo."
+        }
+      ]
+    },
+    {
+      "planet": "Neptune",
+      "people": "Archivists",
+      "name": "Harbor Hand",
+      "kind": "Alphabet",
+      "family": "Planetary Harbor Hand",
+      "slug": "harbor-hand",
+      "mapping": {},
+      "signs": {},
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": true,
+      "examples": [
+        {
+          "label": "Triton watch",
+          "reading": "neru",
+          "pronunciation": "NEH-roo",
+          "encoded": "NERU",
+          "performance": ""
+        }
+      ]
+    },
+    {
+      "planet": "Neptune",
+      "people": "Fallen",
+      "name": "Echo Syllabary",
+      "kind": "Syllabary",
+      "family": "Planetary Echo Syllabary",
+      "slug": "echo-syllabary",
+      "mapping": {
+        "ko": "U+E000",
+        "lū": "U+E001",
+        "a": "U+E002",
+        "e": "U+E003",
+        "i": "U+E004",
+        "o": "U+E005",
+        "u": "U+E006",
+        "pa": "U+E007",
+        "pe": "U+E008",
+        "pi": "U+E009",
+        "po": "U+E00A",
+        "pu": "U+E00B",
+        "ta": "U+E00C",
+        "te": "U+E00D",
+        "ti": "U+E00E",
+        "to": "U+E00F",
+        "tu": "U+E010",
+        "ka": "U+E011",
+        "ke": "U+E012",
+        "ki": "U+E013",
+        "ku": "U+E014",
+        "ma": "U+E015",
+        "me": "U+E016",
+        "mi": "U+E017",
+        "mo": "U+E018",
+        "mu": "U+E019",
+        "na": "U+E01A",
+        "ne": "U+E01B",
+        "ni": "U+E01C",
+        "no": "U+E01D",
+        "nu": "U+E01E",
+        "sa": "U+E01F",
+        "se": "U+E020",
+        "si": "U+E021",
+        "so": "U+E022",
+        "su": "U+E023",
+        "la": "U+E024",
+        "le": "U+E025",
+        "li": "U+E026",
+        "lo": "U+E027",
+        "lu": "U+E028",
+        "ra": "U+E029",
+        "re": "U+E02A",
+        "ri": "U+E02B",
+        "ro": "U+E02C",
+        "ru": "U+E02D",
+        "ha": "U+E02E",
+        "he": "U+E02F",
+        "hi": "U+E030",
+        "ho": "U+E031",
+        "hu": "U+E032",
+        "wa": "U+E033",
+        "we": "U+E034",
+        "wi": "U+E035",
+        "wo": "U+E036",
+        "wu": "U+E037",
+        "ya": "U+E038",
+        "ye": "U+E039",
+        "yi": "U+E03A",
+        "yo": "U+E03B",
+        "yu": "U+E03C"
+      },
+      "signs": {
+        "a": {
+          "type": "syllable",
+          "ipa": "a"
+        },
+        "e": {
+          "type": "syllable",
+          "ipa": "e"
+        },
+        "i": {
+          "type": "syllable",
+          "ipa": "i"
+        },
+        "o": {
+          "type": "syllable",
+          "ipa": "o"
+        },
+        "u": {
+          "type": "syllable",
+          "ipa": "u"
+        },
+        "pa": {
+          "type": "syllable",
+          "ipa": "pa"
+        },
+        "pe": {
+          "type": "syllable",
+          "ipa": "pe"
+        },
+        "pi": {
+          "type": "syllable",
+          "ipa": "pi"
+        },
+        "po": {
+          "type": "syllable",
+          "ipa": "po"
+        },
+        "pu": {
+          "type": "syllable",
+          "ipa": "pu"
+        },
+        "ta": {
+          "type": "syllable",
+          "ipa": "ta"
+        },
+        "te": {
+          "type": "syllable",
+          "ipa": "te"
+        },
+        "ti": {
+          "type": "syllable",
+          "ipa": "ti"
+        },
+        "to": {
+          "type": "syllable",
+          "ipa": "to"
+        },
+        "tu": {
+          "type": "syllable",
+          "ipa": "tu"
+        },
+        "ka": {
+          "type": "syllable",
+          "ipa": "ka"
+        },
+        "ke": {
+          "type": "syllable",
+          "ipa": "ke"
+        },
+        "ki": {
+          "type": "syllable",
+          "ipa": "ki"
+        },
+        "ko": {
+          "type": "syllable",
+          "ipa": "ko"
+        },
+        "ku": {
+          "type": "syllable",
+          "ipa": "ku"
+        },
+        "ma": {
+          "type": "syllable",
+          "ipa": "ma"
+        },
+        "me": {
+          "type": "syllable",
+          "ipa": "me"
+        },
+        "mi": {
+          "type": "syllable",
+          "ipa": "mi"
+        },
+        "mo": {
+          "type": "syllable",
+          "ipa": "mo"
+        },
+        "mu": {
+          "type": "syllable",
+          "ipa": "mu"
+        },
+        "na": {
+          "type": "syllable",
+          "ipa": "na"
+        },
+        "ne": {
+          "type": "syllable",
+          "ipa": "ne"
+        },
+        "ni": {
+          "type": "syllable",
+          "ipa": "ni"
+        },
+        "no": {
+          "type": "syllable",
+          "ipa": "no"
+        },
+        "nu": {
+          "type": "syllable",
+          "ipa": "nu"
+        },
+        "sa": {
+          "type": "syllable",
+          "ipa": "sa"
+        },
+        "se": {
+          "type": "syllable",
+          "ipa": "se"
+        },
+        "si": {
+          "type": "syllable",
+          "ipa": "si"
+        },
+        "so": {
+          "type": "syllable",
+          "ipa": "so"
+        },
+        "su": {
+          "type": "syllable",
+          "ipa": "su"
+        },
+        "la": {
+          "type": "syllable",
+          "ipa": "la"
+        },
+        "le": {
+          "type": "syllable",
+          "ipa": "le"
+        },
+        "li": {
+          "type": "syllable",
+          "ipa": "li"
+        },
+        "lo": {
+          "type": "syllable",
+          "ipa": "lo"
+        },
+        "lu": {
+          "type": "syllable",
+          "ipa": "lu"
+        },
+        "ra": {
+          "type": "syllable",
+          "ipa": "ɾa"
+        },
+        "re": {
+          "type": "syllable",
+          "ipa": "ɾe"
+        },
+        "ri": {
+          "type": "syllable",
+          "ipa": "ɾi"
+        },
+        "ro": {
+          "type": "syllable",
+          "ipa": "ɾo"
+        },
+        "ru": {
+          "type": "syllable",
+          "ipa": "ɾu"
+        },
+        "ha": {
+          "type": "syllable",
+          "ipa": "ha"
+        },
+        "he": {
+          "type": "syllable",
+          "ipa": "he"
+        },
+        "hi": {
+          "type": "syllable",
+          "ipa": "hi"
+        },
+        "ho": {
+          "type": "syllable",
+          "ipa": "ho"
+        },
+        "hu": {
+          "type": "syllable",
+          "ipa": "hu"
+        },
+        "wa": {
+          "type": "syllable",
+          "ipa": "wa"
+        },
+        "we": {
+          "type": "syllable",
+          "ipa": "we"
+        },
+        "wi": {
+          "type": "syllable",
+          "ipa": "wi"
+        },
+        "wo": {
+          "type": "syllable",
+          "ipa": "wo"
+        },
+        "wu": {
+          "type": "syllable",
+          "ipa": "wu"
+        },
+        "ya": {
+          "type": "syllable",
+          "ipa": "ja"
+        },
+        "ye": {
+          "type": "syllable",
+          "ipa": "je"
+        },
+        "yi": {
+          "type": "syllable",
+          "ipa": "ji"
+        },
+        "yo": {
+          "type": "syllable",
+          "ipa": "jo"
+        },
+        "yu": {
+          "type": "syllable",
+          "ipa": "ju"
+        },
+        "lū": {
+          "type": "syllable",
+          "ipa": "luː"
+        }
+      },
+      "digits": {
+        "0": "U+0030",
+        "1": "U+0031",
+        "2": "U+0032",
+        "3": "U+0033",
+        "4": "U+0034",
+        "5": "U+0035",
+        "6": "U+0036",
+        "7": "U+0037",
+        "8": "U+0038",
+        "9": "U+0039"
+      },
+      "alphabet": false,
+      "examples": [
+        {
+          "label": "Returning passage",
+          "reading": "ko-lū",
+          "pronunciation": "KOH-loo",
+          "encoded": "",
+          "performance": "Long–short–short, pause, short–short–long."
+        }
+      ]
+    }
+  ],
+  "wordShapes": {
+    "paths": {
+      "drift": "M 2,77 C 16,103 84,103 98,77",
+      "gate": "M 2,24 L 12,5 H 83 L 93,24 V 76 L 83,95 H 12 L 2,76 Z M 98,28 V 72",
+      "layer": "M 14,5 H 2 V 95 H 14 M 86,5 H 98 V 95 H 86"
+    },
+    "examples": [
+      {
+        "script": "drift-hand",
+        "meaning": "This station circuit begins.",
+        "units": [
+          {
+            "shape": "drift",
+            "reading": "sa-lo",
+            "encoded": ""
+          },
+          {
+            "shape": "drift",
+            "reading": "na",
+            "encoded": ""
+          },
+          {
+            "shape": "drift",
+            "reading": "pe-la",
+            "encoded": ""
+          }
+        ]
+      },
+      {
+        "script": "gate-script",
+        "meaning": "The watch begins on First Light, Sol 59.",
+        "units": [
+          {
+            "shape": "gate",
+            "reading": "ta-ren",
+            "encoded": ""
+          },
+          {
+            "shape": null,
+            "reading": "59",
+            "encoded": "59"
+          },
+          {
+            "shape": null,
+            "reading": "me-la",
+            "encoded": ""
+          }
+        ]
+      },
+      {
+        "script": "layer-signs",
+        "meaning": "Wind shear. Hold altitude. Descend to the lower deck.",
+        "units": [
+          {
+            "shape": "layer",
+            "reading": "wind shear",
+            "encoded": ""
+          },
+          {
+            "shape": "layer",
+            "reading": "hold altitude",
+            "encoded": ""
+          },
+          {
+            "shape": "layer",
+            "reading": "descend to lower deck",
+            "encoded": ""
+          }
+        ]
+      }
+    ]
+  }
+}

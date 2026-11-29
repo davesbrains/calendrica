@@ -288,3 +288,63 @@ describe('Pluto', () => {
     expect(years.reduce((a, b) => (r(b) < r(a) ? b : a))).toBe(1989);
   });
 });
+
+describe('calendar mechanics borrowed from Earth', () => {
+  test('Mars: 133 Deimos weeks and the Gate Days outside them', () => {
+    expect(P.marsYearWeek(1, 668)).toEqual({ week: 1, day: 1 });
+    expect(P.marsYearWeek(665, 668)).toEqual({ week: 133, day: 5 });
+    expect(P.marsYearWeek(666, 668)).toEqual({ gate: 1, gates: 3 });
+    expect(P.marsYearWeek(669, 669)).toEqual({ gate: 4, gates: 4 });
+  });
+
+  test('Mars: the true Deimos day advances, repeating now and then, never skipping', () => {
+    let repeats = 0;
+    let prev = P.deimosAspect(52000).fifth;
+    for (let msd = 52001; msd < 52200; msd += 1) {
+      const f = P.deimosAspect(msd).fifth;
+      expect([prev, (prev + 1) % 5]).toContain(f);
+      if (f === prev) repeats += 1;
+      prev = f;
+    }
+    expect(repeats).toBeGreaterThan(5);
+    expect(repeats).toBeLessThan(25);
+  });
+
+  test('Saturn: the Titan leap rule keeps four leap years in seven and matches the true year', () => {
+    let leaps = 0;
+    for (let y = 60; y < 74; y += 1) leaps += P.titanLeapYear(y) ? 1 : 0;
+    expect(leaps).toBe(8);
+    const cal = P.planetaryCalendar('planet-saturn');
+    for (const t of [722900.5, 739947.5, 760000.5, 700000.5]) {
+      const r = P.titanReckoning(t);
+      const d = cal.dateAt(t);
+      expect(Math.abs((r.year - d.year) * 674.57 + (r.longDay - d.titanCycle))).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('Mars: temporal hours at Jezero stretch in northern summer and shrink in winter', () => {
+    const hours = [];
+    for (let t = 739947.5; t < 739947.5 + 687; t += 20) hours.push(P.marsTemporalHours(t).dayHour);
+    expect(Math.min(...hours)).toBeGreaterThan(54);
+    expect(Math.min(...hours)).toBeLessThan(58);
+    expect(Math.max(...hours)).toBeGreaterThan(66);
+    expect(Math.max(...hours)).toBeLessThan(70);
+    const h = P.marsTemporalHours(739947.5);
+    expect((h.dayHour + h.nightHour) * 12).toBeCloseTo(1.0274912517 * 1440, 0);
+  });
+});
+
+describe('the Deep Brine breaths', () => {
+  test('four breaths of 150 to 195 sols, the Lesser Inhale running over the new year', () => {
+    const seen = new Map();
+    for (let t = 739947.5; t < 739947.5 + 700; t += 7) {
+      const b = P.marsBreathOf(t);
+      seen.set(b.breath.name, b.sols);
+      expect(b.sol).toBeGreaterThanOrEqual(1);
+      expect(b.sol).toBeLessThanOrEqual(b.sols);
+    }
+    expect([...seen.keys()].sort()).toEqual(P.MARS_BREATHS.map((b) => b.name).sort());
+    for (const n of seen.values()) { expect(n).toBeGreaterThan(148); expect(n).toBeLessThan(196); }
+    expect([...seen.values()].reduce((a, b) => a + b, 0)).toBeCloseTo(668.6, -1);
+  });
+});

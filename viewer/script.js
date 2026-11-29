@@ -5,12 +5,21 @@
 // both scripts. Lettering styles vary width, weight and spacing per planet,
 // keeping each glyph's silhouette (markdowns/Planetary_Calendars_Transcription.md, shared rules).
 
+import { nativeReady, nativeRuns, inkFit } from './native-script.js';
+
 let manifest = { height: 160, scripts: {} };
 const base = new URL('./img/scripts/', import.meta.url);
-export const scriptsReady = fetch(new URL('manifest.json', base))
+export const scriptsReady = Promise.all([fetch(new URL('manifest.json', base))
   .then((r) => (r.ok ? r.json() : manifest))
   .then((m) => { manifest = m; })
-  .catch(() => {});
+  .catch(() => {}), nativeReady, document.fonts?.ready]);
+
+/** Append runs of native-script text (each in its own face) to a <text> or <textPath>. */
+function appendRuns(el, runs, h) {
+  for (const r of runs) el.append('tspan').attr('class', 'native-run').attr('font-size', inkFit(r.family, h).size).style('font-family', `"${r.family}", sans-serif`).text(r.text);
+  return el;
+}
+const NATIVE_H = 0.9; // ink height, as a share of the label height
 
 const WIDTH = { narrow: 0.78, compact: 0.9, regular: 1, broad: 1.18, wide: 1.32 };
 /** Mandalorian letters are tall and fine-stroked: draw them larger and wider (and thickened in CSS). */
@@ -84,6 +93,20 @@ export function scriptText(parent, text, { script, h: h0 = 20, x = 0, y = 0, anc
     return parent.append('text').attr('class', `script-latin weight-${h0 >= 18 ? style.weight ?? 'regular' : 'regular'}${ink === 'white' ? ' on-color' : ''}`)
       .attr('x', x).attr('y', y + h0 * 0.95).attr('text-anchor', anchor).attr('font-size', latinSize(h0)).text(latinOf(text, en));
   }
+  const runs = nativeRuns(text);
+  if (runs) {
+    const hn = h0 * NATIVE_H;
+    const t = parent.append('text').attr('class', `script-native${ink === 'white' ? ' on-color' : ''}`)
+      .attr('x', x).attr('y', y + inkFit(runs[0].family, hn).baseline).attr('text-anchor', anchor).attr('aria-label', title ?? englishOf(text, en) ?? text);
+    appendRuns(t, runs, hn);
+    const english = englishOf(text, en);
+    if (english) {
+      const fs = enSize(h0);
+      parent.append('text').attr('class', `script-en${ink === 'white' ? ' on-color' : ''}`).attr('x', x).attr('y', y + h0 * 1.2 + fs + 2)
+        .attr('text-anchor', anchor).attr('font-size', fs).text(english);
+    }
+    return t;
+  }
   const h = scaled(script, h0);
   const { width, items } = layoutScript(text, script, h, style);
   const dx = anchor === 'middle' ? -width / 2 : anchor === 'end' ? -width : 0;
@@ -132,6 +155,35 @@ export function scriptOnArc(parent, text, { script, h: h0 = 14, r, at, style = {
       .append('textPath').attr('href', `#${id}`).attr('startOffset', '50%').attr('text-anchor', 'middle').text(latinOf(text, en));
     return g;
   }
+  const runs = nativeRuns(text);
+  if (runs) {
+    const lower = Math.cos((at * Math.PI) / 180) < -0.2;
+    const arcPath = (re, spread) => {
+      const a0 = ((at - spread) * Math.PI) / 180;
+      const a1 = ((at + spread) * Math.PI) / 180;
+      const p = (a) => [Math.sin(a) * re, -Math.cos(a) * re];
+      return lower ? `M${p(a1).join(',')} A${re},${re} 0 0 0 ${p(a0).join(',')}` : `M${p(a0).join(',')} A${re},${re} 0 0 1 ${p(a1).join(',')}`;
+    };
+    const g = parent.append('g').attr('class', 'script-arc script-native-arc').attr('aria-label', englishOf(text, en) ?? text);
+    const re = lower ? r + h0 * 0.05 : r - h0 * 0.05;
+    const id = `script-arc-${(arcId += 1)}`;
+    g.append('path').attr('id', id).attr('d', arcPath(re, 80)).attr('fill', 'none');
+    const hn = h0 * NATIVE_H;
+    appendRuns(g.append('text').attr('class', `script-native${ink === 'white' ? ' on-color' : ''}`)
+      .attr('dominant-baseline', lower ? 'hanging' : 'auto')
+      .append('textPath').attr('href', `#${id}`).attr('startOffset', '50%').attr('text-anchor', 'middle'), runs, hn);
+    const english = englishOf(text, en);
+    if (english) {
+      const fs = enSize(h0);
+      const re2 = lower ? r + h0 * 1.35 + fs * 0.15 : r - h0 * 1.35 - fs * 0.25;
+      const id2 = `script-arc-${(arcId += 1)}`;
+      g.append('path').attr('id', id2).attr('d', arcPath(re2, 70)).attr('fill', 'none');
+      g.append('text').attr('class', `script-en${ink === 'white' ? ' on-color' : ''}`).attr('font-size', fs)
+        .attr('dominant-baseline', lower ? 'hanging' : 'auto')
+        .append('textPath').attr('href', `#${id2}`).attr('startOffset', '50%').attr('text-anchor', 'middle').text(english);
+    }
+    return g;
+  }
   const h = scaled(script, h0);
   const { width, items } = layoutScript(text, script, h, style);
   const lower = Math.cos((at * Math.PI) / 180) < -0.2;
@@ -176,6 +228,13 @@ export function scriptLine(selection, text, { script, h: h0 = 26, style = {} } =
   if (script === LATIN) {
     selection.selectAll('*').remove();
     return selection.append('span').attr('class', 'script-line-latin').text(text);
+  }
+  const runs = nativeRuns(text);
+  if (runs) {
+    selection.selectAll('*').remove();
+    const line = selection.append('span').attr('class', 'script-line-native');
+    for (const r of runs) line.append('span').style('font-family', `"${r.family}", sans-serif`).style('font-size', `${inkFit(r.family, h0 * 0.8).size}px`).text(r.text);
+    return line;
   }
   const h = scaled(script, h0);
   const { width } = layoutScript(text, script, h, style);

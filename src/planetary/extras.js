@@ -127,6 +127,9 @@ export function marsSky(t, site = JEZERO) {
   return { sun: { lon: sunLon, altitude: altitude(sunVec), declination: sun.declination }, moons };
 }
 
+/** Angular distance from the sub-Deimos point to the horizon, as seen from the surface: arccos(R / a). */
+const DEIMOS_HORIZON = (Math.acos(3389.5 / 23458) * 180) / Math.PI;
+
 /**
  * Deimos over a site at local mean midnight in the night after Mars Sol Date
  * msd (an Airy-0 sol): its altitude, whether it is climbing, and an aspect —
@@ -139,13 +142,50 @@ export function deimosAspect(msd, site = JEZERO) {
   const altitude = at(midnight);
   const climbing = at(midnight + 1 / 24) > altitude;
   const aspect = altitude < 0 ? 'down' : altitude >= 30 ? 'high' : climbing ? 'rising' : 'setting';
-  return { msd, midnight, altitude, climbing, aspect };
+  const sky = marsSky(midnight, site);
+  const phobos = sky.moons.find((m) => m.id === 'phobos').altitude;
+  // Deimos's own cycle, rise to rise (~5.3 sols), as a phase 0–1 from its rising: it drifts west over the ground,
+  // rising when it is about 81.7° east of the site (where its orbit meets the horizon) and setting 81.7° west.
+  const deimos = sky.moons.find((m) => m.id === 'deimos');
+  const east = mod(deimos.lon - site.longitude + 180, 360) - 180;
+  const phase = mod(DEIMOS_HORIZON - east, 360) / 360;
+  return { msd, midnight, altitude, climbing, aspect, phobosAltitude: phobos, twinLamps: altitude > 0 && phobos > 0, phase, fifth: Math.floor(phase * 5) };
 }
 
 /** Moment of local mean midnight at the site that begins the sol containing t. */
 export function marsLocalSolStart(t, site = JEZERO) {
   const shift = site.longitude / 360;
   return momentFromMarsSolDate(Math.floor(marsSolDate(t) + shift) - shift);
+}
+
+/**
+ * Temporal hours on Mars, as Roman and medieval sundials kept them: daylight,
+ * sunrise to sunset, divided into twelve equal hours, and the night into
+ * twelve more, so a day hour is longer in summer than in winter. For the
+ * local sol containing moment t at the site: sunrise and sunset (moments,
+ * the Sun's centre on the horizon), the lengths of a day hour and a night
+ * hour (Earth minutes), and the current hour (1–12) and whether it is day.
+ */
+export function marsTemporalHours(t, site = JEZERO) {
+  const sol = 1.0274912517;
+  const start = marsLocalSolStart(t, site);
+  const alt = (x) => marsSky(x, site).sun.altitude;
+  const cross = (a, b, up) => { for (let i = 0; i < 40; i += 1) { const m = (a + b) / 2; if ((alt(m) > 0) === up) b = m; else a = m; } return (a + b) / 2; };
+  const noon = start + sol / 2;
+  const sunrise = cross(start, noon, true);
+  const sunset = cross(noon, start + sol, false);
+  const day = sunset - sunrise;
+  const dayHour = (day / 12) * 1440;
+  const nightHour = ((sol - day) / 12) * 1440;
+  let isDay = t >= sunrise && t < sunset;
+  let hour;
+  if (isDay) hour = Math.floor(((t - sunrise) / day) * 12) + 1;
+  else {
+    // The night runs from the previous sunset (approximated by this sol's) to the next sunrise.
+    const since = t >= sunset ? t - sunset : t - (sunset - sol);
+    hour = Math.min(12, Math.floor((since / (sol - day)) * 12) + 1);
+  }
+  return { sunrise, sunset, daylight: day, dayHour, nightHour, isDay, hour, noonAltitude: alt(noon) };
 }
 
 /** Altitudes over one sol from moment t0, sampled evenly. */
