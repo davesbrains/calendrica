@@ -8,7 +8,7 @@
 // faceWeek() gives the same reckoning for the face's centre.
 
 import { planetary as P, astronomy as A, gregorianFromFixed, fixedFromGregorian } from '../src/index.js';
-import { getLens, lensNames, WEEKS, venusAlignments, doorOfVisit } from './planet-lens.js';
+import { getLens, lensNames, WEEKS, venusAlignments, doorOfVisit, EMBRACE_NAMES } from './planet-lens.js';
 
 const firstNoon = (moment) => Math.ceil(moment - 0.5); // the Earth date whose noon (U.T.) is the first at or after moment
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -90,35 +90,46 @@ function mercurySettlers(cal, d) {
     const pace = paceOf(v);
     days.push({ k, rd, v, pace, leg: pace === 'Standstill' || pace === 'Backstep' ? 'Halt' : pace });
   }
-  // Legs: runs of days at one pace. They are the Dawnwalkers' weeks, as uneven as the orbit.
+  // Weeks: marches of eight days, eleven to a Burn; each day keeps its pace, and each march is named for the pace it is mostly in.
+  const dominant = (list) => { const c = {}; for (const x of list) c[x] = (c[x] ?? 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; };
   const legs = [];
   for (const day of days) {
     if (!legs.length || legs[legs.length - 1].leg !== day.leg) legs.push({ leg: day.leg, days: [] });
     legs[legs.length - 1].days.push(day);
   }
-  const rows = [];
-  for (const leg of legs) {
-    const n = leg.days.length;
-    const cells = leg.days.map((day, i) => ({
-      label: i + 1,
-      rd: day.rd,
-      name: `day ${i + 1} of ${n}`,
-      sub: leg.leg === 'Halt' ? day.pace : `${day.v.toFixed(1)}`,
-      current: day.k === d.day,
-      title: `${leg.leg}, day ${i + 1} of ${n} · ${fmtDay(day.rd)} · the terminator ${day.v >= 0 ? `moving west at ${day.v.toFixed(1)} km/h` : `backing east at ${(-day.v).toFixed(1)} km/h`}${leg.leg === 'Halt' ? ` (${day.pace}) · the habitats halt` : ''}`,
-      glyph: { type: 'pace', speed: day.v },
-      rest: leg.leg === 'Halt',
-    }));
-    chunk(cells, 8).forEach((cs, j) => rows.push({ label: j === 0 ? `${leg.leg} · ${n}` : '', name: leg.leg, title: `${leg.leg}: ${n} days`, cells: cs }));
-  }
+  const rows = chunk(days, 8).map((week, w) => {
+    const pace = dominant(week.map((x) => x.leg));
+    return {
+      label: `March ${w + 1}`,
+      name: `March ${w + 1}`,
+      title: `March ${w + 1}: mostly ${pace}`,
+      paceLabel: pace,
+      cells: week.map((day, i) => {
+        const camp = i === 7;
+        const halt = day.leg === 'Halt';
+        return {
+          label: i + 1,
+          rd: day.rd,
+          name: `day ${i + 1}${camp ? ' (Camp)' : ''} · ${halt ? day.pace : day.leg}`,
+          sub: halt ? day.pace : `${day.v.toFixed(1)}`,
+          current: day.k === d.day,
+          title: `March ${w + 1}, day ${i + 1}${camp ? ', Camp (rest)' : ''} · ${fmtDay(day.rd)} · ${halt ? `the Halt (${day.pace}): the habitats stop` : `${day.leg}: the terminator moving west at ${day.v.toFixed(1)} km/h`}`,
+          glyph: { type: 'pace', speed: day.v },
+          rest: halt,
+          half: camp && !halt,
+        };
+      }),
+    };
+  });
+  for (const r of rows) r.label = `${r.label.replace('March ', '')} · ${r.paceLabel}`;
   return {
     title: `${N.rings[d.ring - 1].en} · ${N.cycle.en} ${d.cycle}`,
-    subtitle: 'Legs of the march, each as long as the terminator holds its pace',
-    key: 'Each row a leg, named for its pace, with its length in days. Bar and number: the terminator’s speed that day, km/h west (left when it backs east). Shaded: the Halt.',
-    rowHead: 'Leg',
-    columns: Array.from({ length: 8 }, (_, i) => ({ label: String(i + 1), title: `Day ${i + 1} of the leg (long legs wrap onto further rows)` })),
+    subtitle: 'Marches of eight days, eleven to a Burn; each named for the pace it is mostly in',
+    key: 'Each row a march (the week), with the pace it is mostly in. Bar and number: the terminator’s speed that day, km/h west (left when it backs east). Light shading: Camp, the weekly rest; dark: the Halt, when the habitats stop.',
+    rowHead: 'March',
+    columns: [...Array.from({ length: 7 }, (_, i) => ({ label: String(i + 1) })), { label: 'Camp', name: 'Camp', sub: 'rest' }],
     rows,
-    note: `The rail habitats keep to the twilight, so the Dawnwalkers travel at the terminator’s pace, and it changes over the orbit. Their weeks are legs as long as a pace holds: Hurry (5.5 km/h and up) near aphelion, where the Sun crosses Mercury’s sky fastest; Press, Cruise and Ease either side; and near perihelion the Halt, when Mercury’s orbital motion catches its spin and the Sun stands still or slips back east (Standstill, Backstep). The Halt is their rest and their festival, Hot Noon. This Burn: ${legs.map((l) => `${l.leg} ${l.days.length}`).join(', ')} days.`,
+    note: `The rail habitats keep to the twilight, so the Dawnwalkers travel at the terminator’s pace, and it changes over the orbit. The paces run in stretches as long as the terminator holds them: Hurry (5.5 km/h and up) near aphelion, where the Sun crosses Mercury’s sky fastest; Press, Cruise and Ease either side; and near perihelion the Halt, when Mercury’s orbital motion catches its spin and the Sun stands still or slips back east (Standstill, Backstep). Their week is a march of eight days, Camp the eighth a day of rest; the Halt is their long rest and festival, Hot Noon. This Burn: ${legs.map((l) => `${l.leg} ${l.days.length}`).join(', ')} days.`,
   };
 }
 
@@ -709,19 +720,31 @@ function mercuryIndigenous(cal, d) {
     const state = level >= 0.62 && Math.abs(trend) < 4 ? 'Glow' : trend > 1.5 ? (level < 0.35 ? 'Stirring' : 'Warming') : trend < -1.5 ? 'Cooling' : level < 0.3 ? 'Deep cold' : 'Glow';
     items.push({ k, rd, f, level, trend, state });
   }
-  const { rows, runs } = stretchRows(items, 8, (it, i, n) => ({
-    label: i + 1, rd: it.rd, name: `pulse-day ${i + 1} of ${n}`, sub: `${Math.round(it.f)}°`, current: it.k === d.day,
-    title: `${it.state}, pulse-day ${i + 1} of ${n} · ${fmtDay(it.rd)} · the warmth reaching the ice ≈ ${Math.round(it.f)} °C (${it.trend >= 0 ? 'rising' : 'falling'})`,
-    glyph: { type: 'heat', level: it.level },
-  }));
+  // Weeks: beats of eight pulse-days, each named for the stretch of the pulse it is mostly in.
+  const runs = [];
+  for (const it of items) { if (!runs.length || runs[runs.length - 1].state !== it.state) runs.push({ state: it.state, items: [] }); runs[runs.length - 1].items.push(it); }
+  const dominant = (list) => { const c = {}; for (const x of list) c[x] = (c[x] ?? 0) + 1; return Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; };
+  const rows = chunk(items, 8).map((week, w) => {
+    const state = dominant(week.map((x) => x.state));
+    return {
+      label: `${w + 1} · ${state}`,
+      name: `Beat ${w + 1}`,
+      title: `Beat ${w + 1}: mostly ${state}`,
+      cells: week.map((it, i) => ({
+        label: i + 1, rd: it.rd, name: `day ${i + 1} · ${it.state}`, sub: `${Math.round(it.f)}°`, current: it.k === d.day,
+        title: `Beat ${w + 1}, pulse-day ${i + 1} · ${it.state} · ${fmtDay(it.rd)} · the warmth reaching the ice ≈ ${Math.round(it.f)} °C (${it.trend >= 0 ? 'rising' : 'falling'})`,
+        glyph: { type: 'heat', level: it.level },
+      })),
+    };
+  });
   return {
     title: `${N.rings[d.ring - 1].en} · ${N.cycle.en} ${d.cycle}`,
-    subtitle: 'Stretches of the felt pulse, as the Underfrost know them in the ice',
-    key: 'Each row a stretch of the pulse, with its length in days. Shade and number: the warmth reaching the ice that day (°C, blurred and about three weeks late).',
-    rowHead: 'Pulse',
+    subtitle: 'Beats of eight pulse-days, each named for the stretch of the pulse it is mostly in',
+    key: 'Each row a beat (the week), with the stretch it is mostly in. Shade and number: the warmth reaching the ice that day (°C, blurred and about three weeks late).',
+    rowHead: 'Beat',
     columns: Array.from({ length: 8 }, (_, i) => ({ label: String(i + 1) })),
     rows,
-    note: `The Underfrost never see the sun. The heat of each Mercury noon soaks down through the rock and reaches the crater ice weeks late and blurred, and they live by its stretches: Deep cold, Stirring, Warming, Glow, Cooling. The felt warmth here is a story model — the surface temperature about ${lag} days before, averaged over nineteen days — not a calculation of heat flow. This orbit: ${runs.map((r) => `${r.state} ${r.items.length}`).join(', ')} days.`,
+    note: `The Underfrost never see the sun. The heat of each Mercury noon soaks down through the rock and reaches the crater ice weeks late and blurred, and they live by its stretches — Deep cold, Stirring, Warming, Glow, Cooling — counted in beats of eight pulse-days. The felt warmth here is a story model — the surface temperature about ${lag} days before, averaged over nineteen days — not a calculation of heat flow. This orbit: ${runs.map((r) => `${r.state} ${r.items.length}`).join(', ')} days.`,
   };
 }
 
@@ -735,33 +758,52 @@ function mercuryIndigenous(cal, d) {
 function venusIndigenous(cal, d) {
   const t = cal.lastRd + 0.5;
   const { door, soonest, start, end } = venusDoorAt(t);
+  const [name, gloss] = EMBRACE_NAMES[door.door];
+  const nextName = EMBRACE_NAMES[soonest.door][0];
   const when = (x) => P.fmtUT(x).replace(/^\d+ /, '').replace(/,.*$/, '');
   const dist = (x) => { const e = A.heliocentricPosition('earth', x); const v = A.heliocentricPosition('venus', x); return Math.hypot(e.x - v.x, e.y - v.y, e.z - v.z); };
-  const cells = [];
+  // A turn is the Veil's week: one ride round the world on the winds, in four phases of about 23½ hours —
+  // Open and Bask in the sunlight, Fold and Dream in the dark.
+  const PHASES = [
+    ['Open', 'the light returns and the colony spreads to catch it'],
+    ['Bask', 'full sunlight, taken in'],
+    ['Fold', 'dusk: the colony closes'],
+    ['Dream', 'deep dark, at rest until the next Open'],
+  ];
+  const rows = [];
+  const moods = [];
   const c0 = Math.ceil((start - d.yearStart) / d.habitat - 0.5) + 1;
   for (let c = c0, n = 1; d.yearStart + (c - 0.5) * d.habitat < end; c += 1, n += 1) {
-    const mid = d.yearStart + (c - 0.5) * d.habitat;
-    const r = dist(mid);
-    const trend = dist(mid + 5) - dist(mid - 5);
-    const mood = r < 0.6 ? 'near' : r > 1.5 ? 'far' : trend < 0 ? 'approaching' : 'leaving';
     const s0 = d.yearStart + (c - 1) * d.habitat;
-    cells.push({
-      label: n, rd: firstNoon(s0), name: `turn ${n}`, mood, sub: r.toFixed(2), // (the count is added below) current: t >= s0 && t < s0 + d.habitat,
-      title: `Embrace ${door.door}, turn ${n} · from ${fmtDay(Math.floor(s0))} · the Visitor ${mood}, ${r.toFixed(2)} AU`,
-      glyph: { type: 'visitor', size: Math.min(1, 0.3 / r) },
+    const r = dist(s0 + d.habitat / 2);
+    const trend = dist(s0 + d.habitat / 2 + 5) - dist(s0 + d.habitat / 2 - 5);
+    moods.push(r < 0.6 ? 'near' : r > 1.5 ? 'far' : trend < 0 ? 'approaching' : 'leaving');
+    const q = d.habitat / 4;
+    const cells = PHASES.map(([name, what], k) => {
+      const q0 = s0 + k * q;
+      return {
+        label: k + 1,
+        rd: Math.floor(q0 + q / 2),
+        name,
+        current: t >= q0 && t < q0 + q,
+        keep: true,
+        title: `${n} ${EMBRACE_NAMES[door.door][0]}: ${name} — ${what} · from ${fmtDay(Math.floor(q0))} ${String(Math.floor((q0 % 1) * 24)).padStart(2, '0')}:00 U.T. · the Visitor ${r.toFixed(2)} AU`,
+        glyph: { type: 'ground', lit: k < 2 },
+      };
     });
+    // Maya-fashion, each week is a word: its turn number and the Embrace's name.
+    rows.push({ label: `${n} ${name} · ${r.toFixed(2)} AU`, name: `${n} ${name}`, title: `${n} ${name}: turn ${n} of ${gloss}, the Visitor ${r.toFixed(2)} AU away`, cells });
   }
-  for (const c of cells) c.name = `${c.name} of ${cells.length} · the Visitor ${c.mood}`;
-  const moods = cells.map((c) => c.mood).filter((m, i, all) => m !== all[i - 1]);
-  const moodLine = moods.length === 1 ? `the Visitor ${moods[0]} throughout` : `the Visitor ${moods.join(', then ')}`;
+  const runs = moods.filter((m, i) => m !== moods[i - 1]);
+  const moodLine = runs.length === 1 ? `the Visitor ${runs[0]} throughout` : `the Visitor ${runs.join(', then ')}`;
   return {
-    title: `Embrace ${door.door} · Year ${d.year}`,
-    subtitle: `One of the Five Embraces, ${Math.round(end - start)} days: ${moodLine}. The Visitor’s next embrace here: ${when(door.visit)}`,
-    key: `${cells.length} turns, one ride round the world on the 4-day winds. Disc and number: the Visitor (Earth) and its distance that turn, in AU — larger and smaller as it nears.`,
-    rowHead: 'Turns',
-    columns: Array.from({ length: 6 }, (_, i) => ({ label: String(i + 1) })),
-    rows: chunk(cells, 6).map((cs, i) => ({ label: `${i * 6 + 1}–${i * 6 + cs.length}`, name: `Embrace ${door.door}`, cells: cs })),
-    note: `The Veil keep the same divisions as the Cloudborne, in their own words. Their weeks are turns, each one ride round the world on the winds. Their months are the Five Embraces, the arcs of the orbit where the Visitor comes closest, numbered in the order it embraces them, one every 584 days; the next is Embrace ${soonest.door} (${when(soonest.visit)}). Between embraces the Visitor shrinks to a faint spark and swells again.`,
+    title: `${name}, ${gloss} · Year ${d.year}`,
+    subtitle: `Embrace ${door.door}, a month of ${rows.length} turns, ${Math.round(end - start)} days: ${moodLine}. The Visitor’s next embrace here: ${when(door.visit)}`,
+    key: `Each row a turn, the Veil’s week, named Maya-fashion by its number and the Embrace (${rows.length > 1 ? `1 ${name} … ${rows.length} ${name}` : `1 ${name}`}), with the Visitor’s distance that turn (AU). Its four phases: Open and Bask in the sunlight (full disc), Fold and Dream in the dark (hollow).`,
+    rowHead: 'Turn',
+    columns: PHASES.map(([name], k) => ({ label: name, name, sub: k < 2 ? 'light' : 'dark' })),
+    rows,
+    note: `The Veil keep the same divisions as the Cloudborne, in their own words. A turn is their week: the winds carry them once round the world in about four Earth days, and they Open to the returning light, Bask, Fold at dusk and Dream through the dark. Their months are the Five Embraces, the arcs of the orbit where the Visitor comes closest — Aru the Ember, Ilo the Pearl, Sela the Hush, Vey the Spark, Nima the Drift, in the order it embraces them, one every 584 days; the next is ${nextName} (${when(soonest.visit)}). Each week is a word, Maya-fashion: its turn number and its Embrace, from 1 ${name} to ${rows.length} ${name}. Between embraces the Visitor shrinks to a faint spark and swells again: the distance beside each turn shows it.`,
   };
 }
 

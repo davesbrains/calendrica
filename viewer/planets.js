@@ -23,7 +23,7 @@ import { scriptText, scriptOnArc, scriptsReady } from './script.js';
 import { moonPath } from './tithi.js';
 import { drawWhy, drawLore } from './planet-notes.js';
 import { drawStory } from './planet-stories.js';
-import { getLens, lensNames, lensBar, venusAlignments, doorOfVisit } from './planet-lens.js';
+import { getLens, lensNames, lensBar, venusAlignments, doorOfVisit, EMBRACE_NAMES } from './planet-lens.js';
 import { faceWeek } from './planet-grids.js';
 
 const TAU = Math.PI * 2;
@@ -440,8 +440,9 @@ function drawVenus(svg, d, cal, tip, rd, extra) {
         const days = ((l1 - l0) / 360) * P.PERIODS.venus.orbit;
         svg.append('path').attr('class', `venus-station${i % 2 ? ' alt' : ''}${current ? ' current' : ''}`)
           .attr('d', d3.arc()({ innerRadius: 270, outerRadius: 312, startAngle: (l0 / 360) * TAU, endAngle: (l1 / 360) * TAU }))
-          .on('mousemove', (e) => tip(e, `${word} ${p.door}: the arc of the orbit from the point where ${lens === 'settlers' ? 'Earth' : 'the Visitor'} next passes, in ${p.when}, to the next · about ${Math.round(days)} days`)).on('mouseleave', () => tip(null));
-        scriptOnArc(svg, `${word.toUpperCase()} ${p.door}`, { ...S, h: 12, r: 291, at: (l0 + l1) / 2, en: `${word} ${p.door} · ${p.when}` });
+          .on('mousemove', (e) => tip(e, `${lens === 'indigenous' ? `${EMBRACE_NAMES[p.door][0]} (${EMBRACE_NAMES[p.door][1]}), Embrace` : word} ${p.door}: the arc of the orbit from the point where ${lens === 'settlers' ? 'Earth' : 'the Visitor'} next passes, in ${p.when}, to the next · about ${Math.round(days)} days`)).on('mouseleave', () => tip(null));
+        const veilName = lens === 'indigenous' ? EMBRACE_NAMES[p.door] : null;
+        scriptOnArc(svg, veilName ? veilName[0].toUpperCase() : `${word.toUpperCase()} ${p.door}`, { ...S, h: 12, r: 291, at: (l0 + l1) / 2, en: veilName ? `${veilName[0]}, ${veilName[1]} · ${p.when}` : `${word} ${p.door} · ${p.when}` });
       });
     }
   }

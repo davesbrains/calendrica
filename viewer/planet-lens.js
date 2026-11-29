@@ -222,6 +222,10 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
  * numbered in the order Earth visits them: Door I is that of 23 March 2025,
  * II the next visit, and so on, Door I again eight years (five visits) later.
  */
+/** The Veil's names for the Five Embraces (by visit order, I–V), with what each means to them. A week is its turn number and the Embrace's name, Maya-fashion: “9 Ilo”. */
+export const EMBRACE_NAMES = Object.freeze({
+  I: ['Aru', 'the Ember'], II: ['Ilo', 'the Pearl'], III: ['Sela', 'the Hush'], IV: ['Vey', 'the Spark'], V: ['Nima', 'the Drift'],
+});
 export const doorOfVisit = (ta) => ROMAN[(((Math.round((ta - VENUS_ALIGN) / 583.924)) % 5) + 5) % 5];
 export const venusAlignments = (t, count = 5) => {
   const first = VENUS_ALIGN + Math.ceil((t - VENUS_ALIGN) / 583.924) * 583.924;
