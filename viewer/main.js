@@ -38,18 +38,24 @@ const isLongCount = (cal) => cal.kind === 'long-count';
 // Calendars whose dates aren't { year, month, day } can supply a view that is.
 const VIEWS = { chinese: chineseView, tibetan: tibetanView };
 // The planetary calendars (markdowns/Planetary_Calendars_Transcription.md) as calendar-like objects for the selector and panel.
-const PLANET_CALENDARS = planetary.PLANETARY_CALENDARS.map((c) => Object.freeze({
-  id: c.id,
+// Two rows: the English edition (id planet-…) and the Star Wars script edition (id planet-…-sw).
+const planetEntry = (c, starWars) => Object.freeze({
+  id: starWars ? `${c.id}-sw` : c.id,
   name: c.name,
   kind: 'planetary',
-  planetary: c,
+  edition: starWars ? 'star-wars' : 'english',
+  planetary: Object.freeze(starWars ? { ...c, galactic: true } : { ...c, script: 'latin', galactic: false }),
   epoch: Math.floor(planetary.RD_J2000),
   dayStart: 'midnight',
   fromFixed: (rd) => c.dateAt(rd + 0.5),
   format: c.format,
   notes: `${c.design} Natural clocks: ${c.clocks}. A design proposal on real astronomy: years begin at the northern spring equinox (Mars Years after Piqueux 2015; Mercury from perihelion), with year 1 containing 1 January 2000; dates are for noon U.T. of the selected Earth day.`,
   source: { book: 'markdowns/Planetary_Calendars_Transcription.md (design proposal)' },
-}));
+});
+const PLANET_CALENDARS = [
+  ...planetary.PLANETARY_CALENDARS.map((c) => planetEntry(c, false)),
+  ...planetary.PLANETARY_CALENDARS.map((c) => planetEntry(c, true)),
+];
 const isPlanetary = (cal) => cal.kind === 'planetary';
 // Instruments: the astrolabe, with its astrology calendar.
 const INSTRUMENTS = [Object.freeze({
@@ -221,13 +227,13 @@ function renderSelector() {
     .join((enter) => enter.append('button')
       .attr('type', 'button')
       .attr('role', 'radio')
-      .attr('class', (c) => (isPlanetary(c) ? 'planet' : isInstrument(c) ? 'instrument' : null))
+      .attr('class', (c) => (isPlanetary(c) ? (c.edition === 'star-wars' ? 'planet-sw' : 'planet') : isInstrument(c) ? 'instrument' : null))
       .text((c) => c.name.replace(/ \(.*\)$/, ''))
       .attr('title', (c) => c.name)
       .on('click', (_, c) => setState({ calId: c.id })))
     .attr('aria-checked', (c) => String(c.id === state.calId));
   // A label before the planetary group.
-  for (const [cls, label] of [['planet', 'Planets'], ['instrument', 'Instruments']]) {
+  for (const [cls, label] of [['planet', 'Planets'], ['planet-sw', 'Planets · Star Wars script'], ['instrument', 'Instruments']]) {
     if (selector.select(`.selector-group.group-${cls}`).empty()) {
       const first = selector.select(`button.${cls}`).node();
       if (first) selector.insert('span', () => first).attr('class', `selector-group group-${cls}`).text(label);
@@ -590,7 +596,7 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
       ['Solar day', solar < 2 ? `${(solar * 24).toFixed(2)} Earth hours` : `${solar.toFixed(2)} Earth days`],
       ['Year', `${(planetary.PERIODS[pc.planet].orbit / 365.25).toFixed(pc.planet === 'mercury' || pc.planet === 'venus' ? 3 : 2)} Earth years`],
     );
-    if (pd.galactic) {
+    if (pd.galactic && pc.galactic) {
       const G = pd.galactic;
       facts.push(['Galactic Standard', `${G.weekday}, ${G.segment.name} ${G.dayIn}${G.festivals.length ? ` · ${G.festivals.map((f) => f.name).join(', ')}` : ''}${G.next ? ` · next: ${G.next.name} in ${G.next.inDays.toLocaleString('en-US')} ${G.unit}s` : ''}`]);
     }
@@ -800,7 +806,7 @@ function renderGrid(cal, model, date) {
 function renderElsewhere(cal) {
 
   d3.select('#elsewhere').selectAll('li')
-    .data([...Object.values(CALENDARS), ...PLANET_CALENDARS].filter((c) => c.id !== cal.id), (c) => c.id)
+    .data([...Object.values(CALENDARS), ...PLANET_CALENDARS.filter((c) => c.edition === 'english')].filter((c) => c.id !== cal.id && c.id !== cal.id.replace(/-sw$/, '')), (c) => c.id)
     .join((enter) => {
       const li = enter.append('li');
       const button = li.append('button').attr('type', 'button');

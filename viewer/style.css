@@ -9,6 +9,9 @@
   --accent: #006fcf;
   --accent-ink: #ffffff;
   --silver: #8793a3;
+  --merc-night: #1d2b44;
+  --merc-cool: #2f4a72;
+  --merc-hot: #b4c4d9;
   --hand: #13203a;
   --moon-dark: #13203a;
   --moon-lit: #eef4fc;
@@ -31,6 +34,9 @@
     --accent: #4ba0ff;
     --accent-ink: #0b1220;
     --silver: #c9d2de;
+  --merc-night: #22324d;
+  --merc-cool: #34527d;
+  --merc-hot: #9fb2cb;
     --hand: #e4eaf3;
     --moon-dark: #0b1220;
     --moon-lit: #e9f1fc;
@@ -51,6 +57,9 @@
   --accent: #4ba0ff;
   --accent-ink: #0b1220;
   --silver: #c9d2de;
+  --merc-night: #22324d;
+  --merc-cool: #34527d;
+  --merc-hot: #9fb2cb;
   --hand: #e4eaf3;
   --moon-dark: #0b1220;
   --moon-lit: #e9f1fc;
@@ -717,6 +726,11 @@ h1 {
 .cell-runes { display: block; line-height: 0; margin-top: 2px; }
 .month-grid th .wd-native .rune-line { display: block; margin: 2px auto 0; }
 .native-date .rune-line { display: block; }
+.script-latin { fill: var(--ink); font-family: var(--sans); letter-spacing: 0.04em; }
+.script-latin.weight-heavy { font-weight: 700; }
+.script-latin.weight-light { font-weight: 300; }
+.script-latin.on-color { fill: #f2f6fb; }
+.script-line-latin { display: block; font-family: var(--sans); font-size: 1.25rem; letter-spacing: 0.06em; color: var(--accent); }
 .script-en { fill: var(--muted); font-family: var(--sans); letter-spacing: 0.02em; }
 .script-en.on-color { fill: #dfe8f5; opacity: 0.85; }
 
@@ -889,3 +903,43 @@ h1 {
 .paw-cycle { font-family: var(--sans); font-size: 11.5px; fill: var(--muted); }
 .paw-value { font-family: var(--serif); font-size: 13px; fill: var(--ink); }
 .paw-value.none { fill: var(--muted); }
+
+/* Planetary editions (planet-notes.js) */
+.planet-why { border-top: 1px solid var(--line); padding-top: 12px; max-width: 680px; margin: 0 auto; }
+.planet-why h3 { font-family: var(--serif); font-weight: 600; font-size: 1.15rem; margin: 0 0 8px; color: var(--ink); }
+.planet-why p { color: var(--ink); line-height: 1.55; margin: 0 0 12px; font-size: 0.95rem; }
+.planet-why .planet-extra { border-top: none; padding-top: 0; margin: 4px 0 12px; }
+.why-orbit-path { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.why-sun { fill: var(--silver); stroke: var(--ink); stroke-width: 1; }
+.why-season-spoke { stroke: var(--line); stroke-dasharray: 3 3; }
+.why-season-dot { fill: var(--surface); stroke: var(--ink); stroke-width: 1.4; }
+.why-peri { font-family: var(--sans); font-size: 15px; fill: var(--ink); }
+.why-today { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.why-today-label { font-family: var(--sans); font-size: 12px; font-weight: 600; fill: var(--accent); }
+.why-head { font-family: var(--serif); font-size: 14px; fill: var(--ink); }
+.why-bar { fill: color-mix(in srgb, var(--accent) 55%, var(--surface)); }
+.why-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 4px; }
+.why-table th { text-align: left; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.why-table td { padding: 5px 6px; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: top; }
+.why-table td:first-child, .why-table td:last-child { color: var(--muted); }
+.lore-bar.real { fill: var(--accent); }
+.lore-bar.lore { fill: var(--silver); }
+.lore-note { max-width: 640px; margin: -6px auto 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5; text-align: center; }
+@media (max-width: 640px) { .why-table { font-size: 0.78rem; } }
+.planet-why p.why-caption { color: var(--muted); font-size: 0.82rem; margin-top: -6px; }
+
+/* Mercury heat ring and resonance diagram */
+.merc-base { fill: var(--merc-night); }
+.merc-heat { fill: var(--merc-cool); stroke: none; cursor: help; }
+.merc-heat.night { fill: transparent; }
+/* Labels that sit on the heat ring: light lettering with a navy halo reads on every shade. */
+.ring-halo text, text.ring-halo { paint-order: stroke; stroke: var(--merc-night); stroke-width: 3px; stroke-linejoin: round; }
+.merc-apsis { stroke: var(--accent); stroke-width: 3; cursor: help; }
+.merc-apsis.aphelion { stroke: var(--silver); stroke-dasharray: 3 2; }
+.merc-hub-fact { font-family: var(--sans); font-size: 11.5px; fill: var(--muted); }
+.res-orbit { fill: none; stroke: var(--line); stroke-width: 1.2; }
+.res-night { fill: color-mix(in srgb, var(--ink) 75%, var(--surface)); }
+.res-day { fill: #e8edf4; }
+.res-meridian { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
+.res-meridian.noon { stroke: var(--accent); stroke-width: 3; }
+.res-meridian.midnight { stroke: var(--silver); stroke-width: 3; }

@@ -1,6 +1,6 @@
 // Calendar faces for the eight planetary calendars (markdowns/Planetary_Calendars_Transcription.md).
-// Every label on a face is in the planet's own script; English translations
-// sit in a separate legend beneath (the “bilingual edition”).
+// Two editions: in English (script 'latin'), and in the planet's Star Wars
+// script with English beneath, plus the Galactic Standard overlay (cal.galactic).
 
 import * as d3 from 'https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm';
 import { planetary as P, gregorianFromFixed, fixedFromGregorian } from '../src/index.js';
@@ -21,6 +21,7 @@ function wrapped(svg, text, { x, y, chars = 90, cls = 'axis-label', anchor = 'st
 }
 import { scriptText, scriptOnArc, scriptsReady } from './script.js';
 import { moonPath } from './tithi.js';
+import { drawWhy, drawLore } from './planet-notes.js';
 
 const TAU = Math.PI * 2;
 const at = (deg, r) => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r];
@@ -62,16 +63,47 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
   const days = 88;
   const arc = d3.arc();
   for (const R of rings) {
-    // Night and day halves: ring 1 is midnight→dawn→noon; ring 2 noon→dusk→midnight.
-    const halves = R.ring === 1 ? ['night', 'day'] : ['day', 'night'];
-    halves.forEach((kind, i) => svg.append('path').attr('class', `merc-${kind}`)
-      .attr('d', arc({ innerRadius: R.r - 22, outerRadius: R.r + 22, startAngle: i * Math.PI, endAngle: (i + 1) * Math.PI })));
+    // A heat ring: each day shaded by the surface temperature at the reference meridian.
+    const cycle = P.solarDayLength('mercury');
+    svg.append('path').attr('class', 'merc-base').attr('d', arc({ innerRadius: R.r - 22, outerRadius: R.r + 22, startAngle: 0, endAngle: TAU }));
+    for (let k = 0; k < days; k += 1) {
+      const t = d.cycleStart + (((R.ring - 1) * days + k + 0.5) / (2 * days)) * cycle;
+      const alt = P.mercurySunAltitude(t, 0);
+      const temp = P.mercuryTemperature(alt, P.sunFromPlanet('mercury', t).distance);
+      const heat = Math.max(0, Math.min(1, (temp + 180) / 610));
+      svg.append('path').attr('class', `merc-heat${alt > 0 ? '' : ' night'}`)
+        .style('fill', alt > 0 ? `color-mix(in srgb, var(--merc-hot) ${Math.round(heat * 100)}%, var(--merc-cool))` : null)
+        .attr('d', arc({ innerRadius: R.r - 22, outerRadius: R.r + 22, startAngle: (k / days) * TAU, endAngle: ((k + 1) / days) * TAU }))
+        .on('mousemove', (e) => tip(e, `Orbit ${R.ring}, day ${k + 1}: ${P.fmtUT(t)} · sun ${alt > 0 ? `${Math.round(alt)}° high` : 'below the horizon'} · about ${Math.round(temp)} °C at the reference meridian`))
+        .on('mouseleave', () => tip(null));
+    }
+    // Perihelion and aphelion fall once in each orbit ring.
+    let peri = null;
+    let aph = null;
+    for (let k = 0; k <= days * 4; k += 1) {
+      const t = d.cycleStart + (((R.ring - 1) * days + k / 4) / (2 * days)) * cycle;
+      const r = P.sunFromPlanet('mercury', t).distance;
+      if (!peri || r < peri.r) peri = { k: k / 4, r, t };
+      if (!aph || r > aph.r) aph = { k: k / 4, r, t };
+    }
+    for (const [m, label] of [[peri, 'PERIHELION'], [aph, 'APHELION']]) {
+      const a = (m.k / days) * 360;
+      const [x1, y1] = at(a, R.r - 22);
+      const [x2, y2] = at(a, R.r + 22);
+      svg.append('line').attr('class', `merc-apsis ${label.toLowerCase()}`).attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2)
+        .on('mousemove', (e) => tip(e, `${label === 'PERIHELION' ? 'Perihelion' : 'Aphelion'} ${P.fmtUT(m.t)}: ${m.r.toFixed(3)} AU, sunlight ${Math.round((1 / m.r) ** 2 * 100)}% of Earth’s`))
+        .on('mouseleave', () => tip(null));
+      const tall = cal.script !== 'latin'; // script lettering carries an English caption beneath
+      const out = R.ring === 1 ? R.r + (tall ? 52 : 40) : R.r - (tall ? 42 : 46);
+      const [lx, ly] = at(a, out);
+      scriptText(svg, label, { ...S, h: 10, x: lx, y: ly - (tall ? 10 : 6), en: label === 'PERIHELION' ? 'Perihelion' : 'Aphelion' });
+    }
     for (let k = 0; k < days; k += 1) {
       const [x1, y1] = at((k / days) * 360, R.r - 22);
       const [x2, y2] = at((k / days) * 360, R.r - (k % 11 === 0 ? 8 : 15));
       svg.append('line').attr('class', 'tick').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2);
     }
-    scriptText(svg, `ORBIT ${R.ring}`, { ...S, h: 13, x: 0, y: -R.r - 9, anchor: 'middle' });
+    scriptText(svg, `ORBIT ${R.ring}`, { ...S, h: 13, x: 0, y: -R.r - 9, anchor: 'middle', ink: 'white' }).classed('ring-halo', true);
   }
   // Dawn, noon, dusk, midnight at the quarter points.
   const marks = [[0, 'MIDNIGHT', 1], [180, 'DAWN', 1], [0, 'NOON', 2], [180, 'DUSK', 2]];
@@ -92,10 +124,17 @@ function drawMercury(svg, d, cal, tip, rd, extra) {
   scriptText(svg, `${d.cycle} ${d.ring} ${pad2(d.day)}`, { ...S, h: 30, x: 0, y: -40 });
   scriptText(svg, hhmm(d.hour).replace(':', ' : '), { ...S, h: 18, x: 0, y: 6 });
   scriptText(svg, d.part.toUpperCase(), { ...S, h: 13, x: 0, y: 40 });
+  const nowSun = P.sunFromPlanet('mercury', rd + 0.5);
+  const nowTemp = P.mercuryTemperature(P.mercurySunAltitude(rd + 0.5, 0), nowSun.distance);
+  svg.append('text').attr('class', 'merc-hub-fact').attr('y', 82).attr('text-anchor', 'middle')
+    .text(`${Math.round(nowTemp)} °C · sun ${(1 / nowSun.distance).toFixed(1)}× wider than from Earth`);
   drawMercurySun(extra, d, cal, tip, rd);
+  drawMercuryResonance(extra, cal);
   return [
     ['ORBIT 1 / ORBIT 2', 'first orbit (midnight → noon) and second orbit (noon → midnight) of the 176-day solar cycle'],
     ['MIDNIGHT · DAWN · NOON · DUSK', 'the four marks of local solar time at the reference meridian'],
+    ['Heat ring', 'each day shaded by the surface temperature at the reference meridian: dark is night (about −180 °C), silver the perihelion noon (about 430 °C); hover for each day'],
+    ['PERIHELION · APHELION', 'closest to and farthest from the sun, once in each orbit; at the reference meridian (a “hot pole”) perihelion comes at noon every other orbit'],
     [`${d.cycle} ${d.ring} ${pad2(d.day)}`, `solar cycle ${d.cycle}, orbit ${d.ring}, habitat day ${d.day}`],
   ];
 }
@@ -133,6 +172,61 @@ function drawMercurySun(extra, d, cal, tip, rd) {
   const temp = P.mercuryTemperature(alt, P.sunFromPlanet('mercury', rd + 0.5).distance);
   svg.attr('viewBox', `0 0 ${W} ${H + 40}`);
   wrapped(svg, `At the prime meridian now: about ${Math.round(temp)} °C. The terminator crawls at ${P.MERCURY_TERMINATOR_SPEED.toFixed(1)} km/h — you could walk ahead of the sunset.`, { x: W / 2, y: H + 2, chars: 80, cls: 'extra-value', anchor: 'middle', lh: 17 });
+}
+
+/**
+ * The 3 : 2 spin–orbit resonance: Mercury at eight points in each of two
+ * orbits (Kepler’s equation, e = 0.2056), with the reference meridian drawn
+ * as a spoke. It faces the sun at the first perihelion and away at the second.
+ */
+function drawMercuryResonance(extra, cal) {
+  const S = { script: cal.script, style: cal.style };
+  const W = 680;
+  const H = 420;
+  const e = 0.2056;
+  const orbit = P.PERIODS.mercury.orbit;
+  const spin = P.PERIODS.mercury.rotation;
+  const svg = extra.append('svg').attr('class', 'planet-extra mercury-resonance').attr('viewBox', `0 0 ${W} ${H}`);
+  scriptText(svg, 'THREE TURNS TWO ORBITS', { ...S, h: 14, x: W / 2, y: 2, en: 'Three turns, two orbits: the 3 : 2 lock' });
+  const a = 105;
+  const b = a * Math.sqrt(1 - e * e);
+  const kepler = (t) => {
+    const M = (TAU * t) / orbit;
+    let E = M;
+    for (let i = 0; i < 8; i += 1) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    return [a * (Math.cos(E) - e), b * Math.sin(E)]; // sun at the origin (focus), perihelion along +x
+  };
+  [0, 1].forEach((n) => {
+    const ox = 170 + n * 340;
+    const oy = 160;
+    const g = svg.append('g').attr('transform', `translate(${ox},${oy})`);
+    g.append('ellipse').attr('class', 'res-orbit').attr('cx', -a * e).attr('cy', 0).attr('rx', a).attr('ry', b);
+    sunSymbol(g, 0, 0, 8);
+    scriptText(svg, `ORBIT ${n + 1}`, { ...S, h: 12, x: ox - a * e, y: oy + b + 14 });
+    for (let k = 0; k < 8; k += 1) {
+      const t = n * orbit + (k * orbit) / 8;
+      const [x, y] = kepler(t);
+      // The meridian’s direction in space: it points at the sun (−x) at the first perihelion.
+      const theta = Math.PI + (TAU * t) / spin;
+      const toSun = Math.atan2(-y, -x);
+      const pg = g.append('g').attr('transform', `translate(${x},${-y})`);
+      // Day side toward the sun.
+      pg.append('circle').attr('class', 'res-night').attr('r', 9);
+      const sa = toSun - Math.PI / 2;
+      const p1 = [Math.cos(sa) * 9, -Math.sin(sa) * 9];
+      const p2 = [-p1[0], -p1[1]];
+      pg.append('path').attr('class', 'res-day').attr('d', `M${p1.join(',')} A9,9 0 0 ${1} ${p2.join(',')} Z`)
+        .attr('transform', null);
+      const facing = Math.cos(theta - toSun);
+      pg.append('line').attr('class', `res-meridian${facing > 0.95 ? ' noon' : facing < -0.95 ? ' midnight' : ''}`)
+        .attr('x1', 0).attr('y1', 0).attr('x2', Math.cos(theta) * 16).attr('y2', -Math.sin(theta) * 16);
+      if (k === 0) {
+        const label = facing > 0 ? 'NOON' : 'MIDNIGHT';
+        scriptText(svg, label, { ...S, h: 11, x: ox - a * e, y: oy + b + 40, en: `${label === 'NOON' ? 'Noon' : 'Midnight'} at perihelion` });
+      }
+    }
+  });
+  wrapped(svg, 'Mercury turns three times on its axis for every two trips around the sun (positions every 11 days). The spoke is one spot on the equator, its reference meridian. At the first perihelion it points at the sun: noon. One orbit later it has turned one and a half times, and points away: midnight. So a single day lasts two years, and the hot poles are the two longitudes that see noon at perihelion.', { x: W / 2, y: H - 60, chars: 100, anchor: 'middle' });
 }
 
 // ---------------------------------------------------------------------------
@@ -640,8 +734,8 @@ function drawUranusLife(extra, d, cal, tip, rd) {
     svg.append('text').attr('class', 'axis-label').attr('x', x(ev.t)).attr('y', i % 2 ? 178 : 132).attr('text-anchor', 'middle').text(`age ${age}`);
     svg.append('text').attr('class', 'axis-label').attr('x', x(ev.t)).attr('y', i % 2 ? 192 : 118).attr('text-anchor', 'middle').text(ev.name.split(' · ')[0]);
   });
-  wrapped(svg, 'A child born today sees the poles trade 42 years of daylight for 42 of night: one Uranus year is a long human life.', { x: x0, y: 232, chars: 58, cls: 'extra-value', lh: 17 });
-  wrapped(svg, 'Voyager 2 (1986) saw the south pole facing the Sun; the 2007 equinox began the north’s long day.', { x: x0, y: 274, chars: 75 });
+  const n = wrapped(svg, 'A child born today sees the poles trade 42 years of daylight for 42 of night: one Uranus year is a long human life.', { x: x0, y: 232, chars: 58, cls: 'extra-value', lh: 17 });
+  wrapped(svg, 'Voyager 2 (1986) saw the south pole facing the Sun; the 2007 equinox began the north’s long day.', { x: x0, y: 232 + n * 17 + 8, chars: 75 });
 }
 
 // ---------------------------------------------------------------------------
@@ -706,6 +800,7 @@ function drawNeptune(svg, d, cal, tip) {
 
 /** Festival diamonds on a year ring, placed by the planet's solar longitude at each festival's start. */
 function festivalMarks(svg, d, cal, tip, place) {
+  if (!cal.galactic) return;
   const span = d.yearEnd - d.yearStart;
   for (const f of P.GALACTIC_FESTIVALS) {
     const t = d.yearStart + f.from * span;
@@ -742,8 +837,11 @@ export async function renderPlanetary(container, rd, cal, { tooltip }) {
   const extra = wrap.selectAll('.planet-extras').data([0]).join('div').attr('class', 'planet-extras');
   extra.selectAll('*').remove();
   const legend = DRAW[cal.planet](svg, d, cal, tip, rd, extra);
-  drawGalactic(extra, d, cal);
-  legend.push(['◆', 'Galactic Standard festivals and holidays (Star Wars lore), placed through this planet’s year; hover for names']);
+  if (cal.galactic) {
+    drawLore(extra, d, cal, rd);
+    drawGalactic(extra, d, cal);
+    legend.push(['◆', 'Galactic Standard festivals and holidays (Star Wars lore), placed through this planet’s year; hover for names']);
+  } else drawWhy(extra, d, cal, rd);
   const list = wrap.selectAll('dl.planet-legend').data([0]).join('dl').attr('class', 'planet-legend');
   list.selectAll('div').data(legend).join((e) => { const r = e.append('div'); r.append('dt'); r.append('dd'); return r; })
     .call((r) => { r.select('dt').text((x) => x[0]); r.select('dd').text((x) => x[1]); });

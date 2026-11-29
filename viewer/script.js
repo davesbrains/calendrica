@@ -57,6 +57,13 @@ const englishOf = (text, en) => {
 const enSize = (h) => Math.max(8.5, Math.min(13, h * 0.55));
 let arcId = 0;
 
+// 'latin': the English edition. The same layouts, in plain lettering: labels
+// in title case (or their given English), sized so capitals match the glyph
+// height; no caption beneath, since the label is already English.
+export const LATIN = 'latin';
+const latinOf = (text, en) => (typeof en === 'string' ? en : en === false ? String(text) : englishOf(text) ?? String(text));
+const latinSize = (h) => h * 1.3;
+
 function drawSeparator(g, it, h, ink) {
   const cls = `script-sep ink-${ink}`;
   const cx = it.x + it.w / 2;
@@ -73,6 +80,10 @@ function drawSeparator(g, it, h, ink) {
  * 'white'. Returns the group.
  */
 export function scriptText(parent, text, { script, h: h0 = 20, x = 0, y = 0, anchor = 'middle', style = {}, ink = 'auto', title, en } = {}) {
+  if (script === LATIN) {
+    return parent.append('text').attr('class', `script-latin weight-${h0 >= 18 ? style.weight ?? 'regular' : 'regular'}${ink === 'white' ? ' on-color' : ''}`)
+      .attr('x', x).attr('y', y + h0 * 0.95).attr('text-anchor', anchor).attr('font-size', latinSize(h0)).text(latinOf(text, en));
+  }
   const h = scaled(script, h0);
   const { width, items } = layoutScript(text, script, h, style);
   const dx = anchor === 'middle' ? -width / 2 : anchor === 'end' ? -width : 0;
@@ -106,6 +117,21 @@ export function scriptText(parent, text, { script, h: h0 = 20, x = 0, y = 0, anc
  * it stays readable.
  */
 export function scriptOnArc(parent, text, { script, h: h0 = 14, r, at, style = {}, ink = 'auto', en } = {}) {
+  if (script === LATIN) {
+    const lower = Math.cos((at * Math.PI) / 180) < -0.2;
+    const re = lower ? r + h0 * 0.05 : r - h0 * 0.05;
+    const a0 = ((at - 80) * Math.PI) / 180;
+    const a1 = ((at + 80) * Math.PI) / 180;
+    const p = (a) => [Math.sin(a) * re, -Math.cos(a) * re];
+    const id = `script-arc-${(arcId += 1)}`;
+    const d = lower ? `M${p(a1).join(',')} A${re},${re} 0 0 0 ${p(a0).join(',')}` : `M${p(a0).join(',')} A${re},${re} 0 0 1 ${p(a1).join(',')}`;
+    const g = parent.append('g').attr('class', 'script-arc script-latin-arc');
+    g.append('path').attr('id', id).attr('d', d).attr('fill', 'none');
+    g.append('text').attr('class', `script-latin${ink === 'white' ? ' on-color' : ''}`).attr('font-size', latinSize(h0))
+      .attr('dominant-baseline', lower ? 'hanging' : 'auto')
+      .append('textPath').attr('href', `#${id}`).attr('startOffset', '50%').attr('text-anchor', 'middle').text(latinOf(text, en));
+    return g;
+  }
   const h = scaled(script, h0);
   const { width, items } = layoutScript(text, script, h, style);
   const lower = Math.cos((at * Math.PI) / 180) < -0.2;
@@ -147,6 +173,10 @@ export function scriptOnArc(parent, text, { script, h: h0 = 14, r, at, style = {
 
 /** HTML: a line of script inside an element (for the side panel). */
 export function scriptLine(selection, text, { script, h: h0 = 26, style = {} } = {}) {
+  if (script === LATIN) {
+    selection.selectAll('*').remove();
+    return selection.append('span').attr('class', 'script-line-latin').text(text);
+  }
   const h = scaled(script, h0);
   const { width } = layoutScript(text, script, h, style);
   selection.selectAll('*').remove();
