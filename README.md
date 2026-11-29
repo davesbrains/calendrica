@@ -177,6 +177,17 @@ The calendars of `markdowns/Planetary_Calendars_Transcription.md` for Mercury, V
 
 `viewer/planets.js` draws a face per planet, and `viewer/script.js` letters it from the glyph packs. The glyphs are imported by `node scripts/import-scripts.js` (Aurebesh AF and Mando AF by AurekFonts, CC0), cropped and set to a common height. Every label carries its English beneath (or along a parallel arc), and a legend under the face explains each.
 
+### Star Wheel (`viewer/star-wheel.js`, `star-wheel-state.js`; `src/astronomy/star-wheel.js`)
+
+An all-sky chart under Instruments, in the spirit of a monthly evening sky map, for the shared date and place at a local observing time (21:00 by default; −1 h, +1 h and Now move it, across midnight too).
+- **Projection:** azimuthal equidistant about the zenith: the centre is overhead, the rim the horizon (drawn as a ground band). It is read held overhead, so with north at the top east is on the left.
+- **Stars and figures:** the d3-celestial data (Olaf Frohn, BSD-3-Clause; see `viewer/credits.html`), reduced by `scripts/build-star-catalog.js` to `viewer/data/star-wheel.json`: 1,627 stars to magnitude 5.0 (J2000), 449 proper names, and the 88 constellations. Stars are precessed to the date with the IAU 1976 angles; nutation, aberration, proper motion and refraction are not applied. Constellation lines are clipped where they cross the horizon.
+- **Moon and planets:** the CC lunar theory (with parallax) and the JPL approximate elements, with the 1800–2050 fitted range shown and dates outside it flagged. The Sun's altitude sets the daylight and twilight banner.
+- **Time:** local time uses the place's IANA zone (daylight saving included) where it has one, otherwise its fixed offset, labelled as such. A time skipped by a clock change moves forward; a repeated time takes the earlier instant. The observing instant is separate from the calendars' noon instant.
+- **Latitude:** a slider and number box (90° S to 90° N) override the latitude for this chart only; the shared place, longitude, zone and instant stay fixed. Changing the place clears the override. At the exact poles “N” follows the selected meridian (the limit from nearby latitudes).
+- **Links:** `#cal=star-wheel&rd=…&t=HHMM&place=…[&lat=…]` (a custom place adds `plat`, `plon`, `pzone` and `ptz`).
+- **Tests:** `test/star-wheel.test.js` covers orientation, clipping, the poles, time zones and link state, and cross-checks ten stars, the Moon and the planets against astronomy-engine at Urbana and Sydney.
+
 ### Astrolabe and astrology (`viewer/astrolabe.js`; `src/astronomy/stars.js`, `astrology.js`)
 
 The Instruments tab draws a planispheric astrolabe for the sky panel's place, by stereographic projection from the celestial pole, as on historical instruments:

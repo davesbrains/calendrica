@@ -10,33 +10,49 @@ import { renderSkyChart } from './sky-chart.js';
 
 const mod = (x, y) => x - y * Math.floor(x / y);
 
+// Each place has a fixed standard offset (location.zone), used by the sky panel
+// and the Astrolabe, and an IANA zone (tz) whose daylight-saving rules the
+// Star Wheel applies to its observing time.
 export const PLACES = Object.freeze([
-  { id: 'urbana', name: 'Urbana, Illinois', location: A.URBANA },
+  { id: 'urbana', name: 'Urbana, Illinois', location: A.URBANA, tz: 'America/Chicago' },
   // Arizona keeps Mountain Standard Time (UTC−7) all year: no daylight saving.
-  { id: 'phoenix', name: 'Phoenix, Arizona', location: A.location(33.4484, -112.0740, 331, A.hr(-7)) },
-  { id: 'greenwich', name: 'Greenwich', location: A.GREENWICH },
-  { id: 'jerusalem', name: 'Jerusalem', location: A.JERUSALEM },
-  // Southern hemisphere (Australian Eastern Standard Time; daylight saving not applied).
-  { id: 'sydney', name: 'Sydney, Australia', location: A.location(-33.8688, 151.2093, 58, A.hr(10)) },
-  { id: 'mecca', name: 'Mecca', location: A.MECCA },
+  { id: 'phoenix', name: 'Phoenix, Arizona', location: A.location(33.4484, -112.0740, 331, A.hr(-7)), tz: 'America/Phoenix' },
+  { id: 'greenwich', name: 'Greenwich', location: A.GREENWICH, tz: 'Europe/London' },
+  { id: 'jerusalem', name: 'Jerusalem', location: A.JERUSALEM, tz: 'Asia/Jerusalem' },
+  // Southern hemisphere (Australian Eastern Standard Time; daylight saving not applied in the sky panel).
+  { id: 'sydney', name: 'Sydney, Australia', location: A.location(-33.8688, 151.2093, 58, A.hr(10)), tz: 'Australia/Sydney' },
+  { id: 'mecca', name: 'Mecca', location: A.MECCA, tz: 'Asia/Riyadh' },
 ]);
+const browserZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch { return null; } };
+const herePlace = (latitude, longitude, zone, tz) => ({ id: 'here', name: `My location (${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°)`, location: A.location(latitude, longitude, 0, zone), tz: tz || null });
 
 let place = PLACES[0];
 try {
   const saved = JSON.parse(localStorage.getItem('skyPlace') ?? 'null');
-  if (saved?.custom) place = { id: 'here', name: saved.name, location: A.location(saved.latitude, saved.longitude, 0, saved.zone) };
+  if (saved?.custom) place = { ...herePlace(saved.latitude, saved.longitude, saved.zone, saved.tz), name: saved.name };
   else place = PLACES.find((p) => p.id === saved?.id) ?? PLACES[0];
 } catch { /* default place */ }
 
 export const getPlace = () => place;
+/** A key that changes whenever the observing place does. */
+export const placeKey = (p = place) => `${p.id}:${p.location.latitude}:${p.location.longitude}`;
 
 function setPlace(next) {
   place = next;
   try {
     localStorage.setItem('skyPlace', JSON.stringify(next.id === 'here'
-      ? { custom: true, name: next.name, latitude: next.location.latitude, longitude: next.location.longitude, zone: next.location.zone }
+      ? { custom: true, name: next.name, latitude: next.location.latitude, longitude: next.location.longitude, zone: next.location.zone, tz: next.tz }
       : { id: next.id }));
   } catch { /* not persisted */ }
+}
+
+/** Set the shared place from a link: a place id, or { id: 'here', latitude, longitude, zone (days), tz }. Returns true if it changed. */
+export function setPlaceFromLink(spec) {
+  if (!spec) return false;
+  const next = spec.id === 'here' ? herePlace(spec.latitude, spec.longitude, spec.zone, spec.tz) : PLACES.find((p) => p.id === spec.id);
+  if (!next || placeKey(next) === placeKey()) return false;
+  setPlace(next);
+  return true;
 }
 
 const clock = (t) => {
@@ -116,7 +132,7 @@ export function renderSky(container, rd, { calendarName, dayStart, onChange, too
     navigator.geolocation.getCurrentPosition((pos) => {
       const zone = -new Date().getTimezoneOffset() / 1440;
       const { latitude, longitude } = pos.coords;
-      setPlace({ id: 'here', name: `My location (${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°)`, location: A.location(latitude, longitude, 0, zone) });
+      setPlace(herePlace(latitude, longitude, zone, browserZone()));
       onChange();
     });
   });

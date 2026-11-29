@@ -989,3 +989,69 @@ h1 {
 .fallen-spiral { fill: none; stroke: var(--silver); stroke-width: 1.2; stroke-dasharray: 2 4; opacity: 0.9; cursor: help; }
 .cal-status { display: inline-block; margin: -2px 0 8px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--silver); color: var(--muted); font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.02em; }
 .extrapolated { fill: var(--accent); font-weight: 600; }
+
+/* The Star Wheel (star-wheel.js). */
+.star-wheel-wrap { width: 100%; container-type: inline-size; }
+.sw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.sw-side { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); align-items: start; }
+.sw-side .sw-info, .sw-side .sw-list-head, .sw-side .sw-list, .sw-side .sw-how, .sw-side .sw-notes { grid-column: 1 / -1; }
+@container (min-width: 1000px) { .sw { grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); } .sw-side { grid-template-columns: minmax(0, 1fr); } }
+.sw-chart { width: 100%; height: auto; display: block; max-width: 640px; margin: 0 auto; touch-action: manipulation; }
+.sw-sky { fill: #0e1a30; }
+.sw-sky.day { fill: #5f86b8; }
+.sw-sky.civil { fill: #34527d; }
+.sw-sky.nautical { fill: #1f3456; }
+.sw-sky.astronomical { fill: #142540; }
+.sw-sky.night { fill: #0b1527; }
+.sw-alt, .sw-spoke { fill: none; stroke: #dfe8f5; stroke-opacity: 0.14; stroke-width: 1; }
+.sw-alt { stroke-dasharray: 3 4; }
+.sw-line { fill: none; stroke: #8fb4e3; stroke-opacity: 0.55; stroke-width: 1.1; stroke-linecap: round; }
+.sw-star { fill: #f2f6fb; }
+.sw-star.pick { cursor: pointer; }
+.sw-star-label { font-family: var(--sans); font-size: 11px; fill: #dfe8f5; paint-order: stroke; stroke: #0b1527; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.sw-con-label { font-family: var(--sans); font-size: 10px; letter-spacing: 0.12em; fill: #8fb4e3; fill-opacity: 0.85; paint-order: stroke; stroke: #0b1527; stroke-width: 3px; pointer-events: none; }
+.sw-body { cursor: pointer; }
+.sw-body:focus { outline: none; }
+.sw-body:focus-visible circle { stroke: #ffffff; stroke-width: 2.5; }
+.sw-body.planet circle { fill: #c9d4e2; stroke: #0b1527; stroke-width: 1.2; }
+.sw-body.sun circle { fill: #f2f6fb; stroke: #c9d4e2; stroke-width: 3; }
+.sw-moon-disc { fill: #2a3c58; stroke: #c9d4e2; stroke-width: 1; }
+.sw-moon-lit { fill: #f2f6fb; }
+.sw-body-label { font-family: var(--sans); font-size: 12px; font-weight: 600; fill: #f2f6fb; paint-order: stroke; stroke: #0b1527; stroke-width: 3px; pointer-events: none; }
+.sw-selected-ring { fill: none; stroke: var(--accent); stroke-width: 2; pointer-events: none; }
+.sw-rim { fill: none; }
+.sw-compass { font-family: var(--sans); font-size: 12px; fill: var(--muted); }
+.sw-compass.major { font-size: 20px; font-weight: 700; fill: var(--ink); }
+.sw-chart-lat, .sw-chart-time { font-family: var(--sans); font-size: 13px; fill: var(--ink); }
+.sw-chart-note { font-family: var(--sans); font-size: 11px; fill: var(--muted); }
+.sw-sky-state { margin: 8px auto 4px; max-width: 640px; font-size: 0.9rem; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+.sw-sky-state.day { border-color: var(--accent); }
+.sw-selected { margin: 4px auto; max-width: 640px; font-size: 0.9rem; color: var(--muted); min-height: 1.4em; }
+.sw-side { display: grid; gap: 12px; min-width: 0; }
+.sw-list { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.sw-info { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 0; font-size: 0.88rem; }
+.sw-info div { display: contents; }
+.sw-info dt { color: var(--muted); }
+.sw-info dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.sw-field { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 10px; margin: 0; min-width: 0; }
+.sw-field legend { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); padding: 0 4px; }
+.sw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.sw-row button, .sw-row input[type="time"], .sw-row input[type="number"] { font: inherit; font-size: 0.9rem; min-height: 36px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.sw-row button:hover:not([disabled]) { border-color: var(--accent); }
+.sw-row button[disabled] { opacity: 0.5; cursor: default; }
+.sw-lat-slider { flex: 1 1 160px; min-width: 140px; accent-color: var(--accent); height: 32px; }
+.sw-lat-number { width: 5.5em; }
+.sw-custom { font-size: 0.78rem; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); }
+.sw-hint, .sw-how, .sw-notes { font-size: 0.82rem; color: var(--muted); line-height: 1.5; margin: 4px 0 0; }
+.sw-check { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 0.9rem; }
+.sw-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.sw-list-head { margin: 4px 0 0; font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.sw-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.sw-list button { width: 100%; text-align: left; font: inherit; font-size: 0.86rem; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.sw-list button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.sw-ground { fill: #2a3346; }
+.sw-rim { stroke: #8fb4e3; stroke-width: 1.5; }
+.sw-horizon-label { font-family: var(--sans); font-size: 8.5px; letter-spacing: 0.3em; fill: #c9d4e2; }
+.sw-alt-label { font-family: var(--sans); font-size: 10px; fill: #dfe8f5; fill-opacity: 0.45; pointer-events: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sw-ground { fill: #3a465c; } }
+:root[data-theme="dark"] .sw-ground { fill: #3a465c; }

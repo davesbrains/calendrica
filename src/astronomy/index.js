@@ -6,3 +6,4 @@ export * from './planets.js';
 export * from './stars.js';
 export * from './astrology.js';
 export * from './sky.js';
+export * from './star-wheel.js';

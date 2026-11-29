@@ -11,7 +11,9 @@ import {
 import { yearModel, yearDays, monthGrid, shiftDate, todayFixed, supportsYearWheel } from './model.js';
 import { renderMaya, TZOLKIN_STYLES, setTzolkinStyle, getTzolkinStyle } from './maya.js';
 import { renderTithi, renderLunarYear } from './tithi.js';
-import { renderSky, seasonMarkers, getPlace } from './sky.js';
+import { renderSky, seasonMarkers, getPlace, setPlaceFromLink } from './sky.js';
+import { renderStarWheel, applyLink as applyStarWheelLink, linkParams as starWheelParams, sw as starWheel } from './star-wheel.js';
+import { parseParams as parseStarWheelParams, hhmm as fmtHHMM } from './star-wheel-state.js';
 import { renderMegalithic, renderTally } from './ancient.js';
 import { renderQuadrats } from './egypt.js';
 import { renderPlanetary } from './planets.js';
@@ -77,6 +79,16 @@ const INSTRUMENTS = [Object.freeze({
   },
   notes: 'A planispheric astrolabe for the place chosen under “The sky that day”: the plate holds the local horizon, altitude circles, azimuths and twilight; the rete holds the ecliptic and bright stars, turned by sidereal time; the rule reads apparent solar time on the limb. Beneath it, traditional astrology as an astrolabe user practised it: signs, ascendant, midheaven and planetary hours, computed from the same astronomy.',
   source: { book: 'Calendrical Calculations, 3rd ed.', chapter: 13 },
+}), Object.freeze({
+  id: 'star-wheel',
+  name: 'Star Wheel',
+  kind: 'instrument',
+  epoch: Math.floor(planetary.RD_J2000),
+  dayStart: 'midnight',
+  fromFixed: (rd) => ({ rd }),
+  format: () => `The sky at ${fmtHHMM(starWheel.minutes)} local time`,
+  notes: 'An all-sky chart for the place chosen under “The sky that day”, at a local observing time (21:00 unless you choose another), in the style of a monthly evening sky map. Projection: azimuthal equidistant about the zenith, so the centre is straight overhead and the rim is the horizon; read it held overhead, with the direction you face at the bottom, so east is on the left when north is at the top. Stars: the d3-celestial catalog (Olaf Frohn, BSD-3-Clause; data from its stars.6, starnames and constellation files), J2000, to magnitude 5.0, precessed to the date with the IAU 1976 angles; nutation, aberration, proper motion and refraction are not applied. Constellation figures are clipped where they cross the horizon. Moon from the Calendrical Calculations lunar theory with parallax; planets from the JPL approximate elements (fitted 1800–2050). Local time follows the place’s time-zone rules, daylight saving included, where the place has them; a time skipped by a clock change moves forward, and a repeated time takes the earlier instant. The latitude slider changes this chart only; at the exact poles “N” follows the selected meridian.',
+  source: { book: 'd3-celestial star and constellation data (BSD-3-Clause); Calendrical Calculations, 3rd ed.', chapter: 13 },
 })];
 const isInstrument = (cal) => cal.kind === 'instrument';
 // The Balinese Pawukon: unnumbered cycles, with its own circular view.
@@ -117,12 +129,18 @@ function readHash() {
   const params = new URLSearchParams(location.hash.slice(1));
   const cal = params.get('cal');
   const rd = Number(params.get('rd'));
-  if (cal && (CALENDARS[cal] || cal.startsWith('planet-') || cal === 'astrolabe' || cal === 'balinese')) state.calId = cal;
+  if (cal && (CALENDARS[cal] || cal.startsWith('planet-') || cal === 'astrolabe' || cal === 'star-wheel' || cal === 'balinese')) state.calId = cal;
+  // The Star Wheel's link: observing time, place and latitude override.
+  if (cal === 'star-wheel') {
+    const parsed = parseStarWheelParams(params);
+    setPlaceFromLink(parsed.place);
+    applyStarWheelLink(parsed);
+  }
   if (params.has('rd') && Number.isSafeInteger(rd)) state.rd = rd;
 }
 
 function writeHash() {
-  const hash = `#cal=${state.calId}&rd=${state.rd}`;
+  const hash = `#cal=${state.calId}&rd=${state.rd}${state.calId === 'star-wheel' ? `&${starWheelParams()}` : ''}`;
   if (location.hash !== hash) history.replaceState(null, '', hash);
 }
 
@@ -954,7 +972,9 @@ function render() {
   d3.select('#wheel').attr('hidden', maya || tithiDial || ancient || planet || instrument || pawukon ? true : null);
   d3.select('#pawukon').attr('hidden', pawukon ? null : true);
   d3.select('#planetary').attr('hidden', planet ? null : true);
-  d3.select('#instrument').attr('hidden', instrument ? null : true);
+  const wheel = instrument && cal.id === 'star-wheel';
+  d3.select('#instrument').attr('hidden', instrument && !wheel ? null : true);
+  d3.select('#star-wheel').attr('hidden', wheel ? null : true);
   d3.select('#ancient').attr('hidden', ancient ? null : true);
   if (!ancient) d3.select('#ancient').selectChildren().remove();
   d3.select('#maya').attr('hidden', maya ? null : true);
@@ -993,6 +1013,15 @@ function render() {
     });
     d3.select('#wheel-caption').text('The 210 days of the Pawukon in its 30 weeks: the outer cells are the days (shaded by the 7-day week), the inner rings the 5-day and 3-day cycles. Dots mark Kajeng-Keliwon (the last days of the 3- and 5-day cycles together) and Tumpek (Saturday and Keliwon); large dots Galungan and Kuningan.');
     renderPanel(cal, null, null, null, { pawukon: info });
+  } else if (wheel) {
+    d3.select('#wheel-caption').text('');
+    const tooltip = (event, text) => (event ? showTooltip(event, escapeHtml(text)) : hideTooltip());
+    renderStarWheel(d3.select('#star-wheel'), state.rd, {
+      tooltip,
+      onChange: () => { writeHash(); renderPanel(cal, null, null, null, {}); },
+      onDate: (rd) => setState({ rd }),
+    }).then(() => { writeHash(); renderPanel(cal, null, null, null, {}); });
+    renderPanel(cal, null, null, null, {});
   } else if (instrument) {
     d3.select('#wheel-caption').text('');
     const tooltip = (event, text) => (event ? showTooltip(event, escapeHtml(text)) : hideTooltip());
@@ -1026,7 +1055,7 @@ function render() {
     calendarName: cal.name.replace(/ \(.*\)$/, ''),
     dayStart: cal.dayStart,
     maya: isLongCount(cal),
-    onChange: render,
+    onChange: () => { render(); writeHash(); },
     tooltip: (event, text) => (event ? showTooltip(event, escapeHtml(text)) : hideTooltip()),
   });
   syncJumpInputs();

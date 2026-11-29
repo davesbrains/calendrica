@@ -18,6 +18,9 @@ const RD = fixedFromGregorian({ year: 2025, month: 11, day: 12 });
 const SHOTS = [
   { name: 'astrolabe-light', cal: 'astrolabe', scheme: 'light', viewport: { width: 1400, height: 1000 } },
   { name: 'astrolabe-dark', cal: 'astrolabe', scheme: 'dark', viewport: { width: 1400, height: 1000 } },
+  { name: 'star-wheel-light', cal: 'star-wheel', scheme: 'light', viewport: { width: 1400, height: 1000 } },
+  { name: 'star-wheel-dark', cal: 'star-wheel', scheme: 'dark', viewport: { width: 1400, height: 1000 } },
+  { name: 'star-wheel-phone', cal: 'star-wheel', scheme: 'light', viewport: { width: 390, height: 844 } },
   { name: 'planet-mercury-light', cal: 'planet-mercury', scheme: 'light', viewport: { width: 1400, height: 1000 } },
   { name: 'planet-venus-dark', cal: 'planet-venus', scheme: 'dark', viewport: { width: 1400, height: 1000 } },
   { name: 'planet-mars-light', cal: 'planet-mars', scheme: 'light', viewport: { width: 1400, height: 1000 } },
