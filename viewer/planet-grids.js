@@ -896,6 +896,12 @@ function marsIndigenous(cal, d) {
   const last = br.startSol + br.sols;
   const tide = P.marsTidePhase(t);
   const SOL_NAMES = ['Swell', 'Crest', 'Ebb']; // and Still, the last sol of a front
+  // The calm's ten sols follow the brine through the pores: filling, overflowing, draining, settling, resting.
+  const CALM = [
+    ['Seep', 'brine creeping in through the pores'], ['Bead', 'it gathers into drops'], ['Gather', 'the drops join'],
+    ['Pool', 'a pocket fills'], ['Brim', 'full to the edge'], ['Spill', 'it overflows into the next pocket'],
+    ['Sink', 'it drains deeper'], ['Settle', 'the silt drops out'], ['Salt', 'crystals form as it thins'], ['Still', 'rest'],
+  ];
   const weeks = [];
   let fronts = 0;
   let tens = 0;
@@ -915,15 +921,15 @@ function marsIndigenous(cal, d) {
       // Through a front the air swells, crests, ebbs and stills; in the calm, every sol is a hush.
       const x = (k + 0.5) / w.sols;
       const kk = k + (w.offset ?? 0); // the sol of the whole front, when it began in the breath before
-      const name = w.calm ? (k === 9 ? 'Still' : `sol ${k + 1}`) : kk === w.full - 1 ? 'Still' : SOL_NAMES[Math.min(2, Math.floor((kk * 3) / Math.max(1, w.full - 1)))];
+      const name = w.calm ? CALM[k][0] : kk === w.full - 1 ? 'Still' : SOL_NAMES[Math.min(2, Math.floor((kk * 3) / Math.max(1, w.full - 1)))];
       const current = msd === d.msd;
       cells.push({
         label: msd - first + 1,
         rd: firstNoon(P.momentFromMarsSolDate(msd)),
         name: current ? `${name} · ${tide.phase.name} tide` : name,
-        sub: w.calm && k < 9 ? null : name,
+        sub: w.calm ? null : name,
         current,
-        title: `${br.breath.name}, sol ${msd - first + 1} of ${br.sols} · ${w.calm ? `calm, ten-sol ${w.n}, sol ${k + 1}${k === 9 ? ' (Still, the rest)' : ''}: the tides unbroken` : `front ${w.n}, sol ${k + 1} of ${w.sols}: ${name.toLowerCase()}`} · the season’s air ${Math.round(level * 100)}% full · four tides a sol: Great Swell, Long Ebb, Lesser Swell, Lesser Ebb${current ? ` (now ${tide.phase.name}: ${tide.phase.note})` : ''}`,
+        title: `${br.breath.name}, sol ${msd - first + 1} of ${br.sols} · ${w.calm ? `calm, ten-sol ${w.n}, sol ${k + 1}, ${name}: ${CALM[k][1]}; the tides unbroken` : `front ${w.n}, sol ${k + 1} of ${w.sols}: ${name.toLowerCase()}`} · the season’s air ${Math.round(level * 100)}% full · four tides a sol: Great Swell, Long Ebb, Lesser Swell, Lesser Ebb${current ? ` (now ${tide.phase.name}: ${tide.phase.note})` : ''}`,
         glyph: w.calm ? { type: 'pressure', level, rising: P.marsPressureSchematic(ls + 2) > level } : { type: 'pressure', level: Math.sin(Math.PI * x), rising: x < 0.5 },
         rest: name === 'Still',
       });
@@ -941,11 +947,11 @@ function marsIndigenous(cal, d) {
     title: `${br.breath.name} · Year ${d.year}`,
     facePrefix: br.breath.name.replace(/^The /, ''),
     subtitle: `Breath ${br.index} of 4 · ${br.sols} sols: ${fronts ? `${fronts} fronts` : 'no fronts'}${tens ? `${fronts ? ', and ' : ''}${tens} calm ten-sols` : ''} · now the ${tide.phase.name} tide`,
-    key: 'Rows: fronts, the weeks of passing weather (2–7 sols), or calm ten-sols when no fronts pass. Through a front each sol is Swell, Crest, Ebb or Still (the rest day, shaded), its bar the front’s swell; in the calm, ten-sols ending in Still, the rest, each bar the season’s air (0–100%).',
+    key: 'Rows: fronts, the weeks of passing weather (2–7 sols), or calm ten-sols when no fronts pass. Through a front each sol is Swell, Crest, Ebb or Still (the rest day, shaded), its bar the front’s swell; in the calm, ten-sols, each sol named in the header from Seep to Still (the rest), each bar the season’s air (0–100%).',
     rowHead: 'Week',
-    columns: Array.from({ length: 10 }, (_, i) => ({ label: String(i + 1) })),
+    columns: CALM.map(([n, what], i) => ({ label: n, name: n, sub: `${i + 1}`, title: `${n}, sol ${i + 1} of a calm ten-sol: ${what}` })),
     rows: rows.slice(from, from + 10),
-    note: `The Deep Brine never see the sky; they feel the air through the rock. Their day is the sol as the air tide: the pressure swells in the morning (the Great Swell), falls through the day to its lowest in the afternoon (the Long Ebb), swells a little into the night (the Lesser Swell) and ebbs before dawn (the Lesser Ebb), pumping air in and out of the ground. Their week is the front: in northern autumn and winter weather systems roll past every few sols, as Viking Lander 2 recorded (periods near 2–3, 4–5 and 6–7 sols), each felt as a swell; Still, its last sol, is a rest. Around the northern winter solstice and through spring and summer the fronts stop, and they count the calm in ten-sols, the tenth, Still, a rest. Their months are the four breaths of the year. The tides and the year’s breath are schematics of the Viking and Curiosity records; real fronts cannot be foretold sol by sol, so the fronts here are a typical sequence for the season.`,
+    note: `The Deep Brine never see the sky; they feel the air through the rock. Their day is the sol as the air tide: the pressure swells in the morning (the Great Swell), falls through the day to its lowest in the afternoon (the Long Ebb), swells a little into the night (the Lesser Swell) and ebbs before dawn (the Lesser Ebb), pumping air in and out of the ground. Their week is the front: in northern autumn and winter weather systems roll past every few sols, as Viking Lander 2 recorded (periods near 2–3, 4–5 and 6–7 sols), each felt as a swell; Still, its last sol, is a rest. Around the northern winter solstice and through spring and summer the fronts stop, and they count the calm in ten-sols named for the brine’s slow round in the pores: Seep, Bead, Gather, Pool, Brim, Spill, Sink, Settle, Salt, and Still, a rest. Their months are the four breaths of the year. The tides and the year’s breath are schematics of the Viking and Curiosity records; real fronts cannot be foretold sol by sol, so the fronts here are a typical sequence for the season.`,
   };
 }
 
