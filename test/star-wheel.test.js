@@ -198,7 +198,7 @@ describe('link state', () => {
   test('time, place and latitude override round-trip', () => {
     const text = S.serializeParams({ minutes: 21 * 60 + 5, latitude: 12.34, place });
     expect(text).toBe('t=2105&place=sydney&lat=12.34');
-    expect(S.parseParams(new URLSearchParams(text))).toEqual({ minutes: 21 * 60 + 5, latitude: 12.34, place: { id: 'sydney' } });
+    expect(S.parseParams(new URLSearchParams(text))).toEqual({ minutes: 21 * 60 + 5, latitude: 12.34, place: { id: 'sydney' }, view: null, ring: null });
   });
   test('no override means none in the link', () => {
     const text = S.serializeParams({ minutes: 0, latitude: null, place });
@@ -213,6 +213,107 @@ describe('link state', () => {
   });
   test('bad values are ignored', () => {
     const p = S.parseParams(new URLSearchParams('t=2575&lat=91&place=Bad!'));
-    expect(p).toEqual({ minutes: null, latitude: null, place: null });
+    expect(p).toEqual({ minutes: null, latitude: null, place: null, view: null, ring: null });
+  });
+});
+
+describe('the planisphere', () => {
+  const lon = -88.2;
+  const zone = -6 / 24; // Urbana, standard time
+  test('the date mark meets the hour ring at the clock time (standard time), within half a degree', () => {
+    for (const [y, m, d, hh] of [[2026, 11, 27, 21], [2026, 3, 20, 12], [2026, 6, 21, 2], [2026, 9, 1, 0]]) {
+      const rd = g(y, m, d);
+      const t = rd + hh / 24 - zone; // U.T. of that standard clock time
+      const H = (((A.localSidereal(t, lon) - A.dateRingAngle(rd, lon, zone)) % 360) + 360) % 360;
+      expect(angleDiff(H, A.hourRingAngle(hh))).toBeLessThan(0.55);
+    }
+  });
+  test('the date ring advances about one degree a day, once around in a year', () => {
+    const a0 = A.dateRingAngle(g(2026, 1, 1), lon, zone);
+    const a1 = A.dateRingAngle(g(2026, 1, 2), lon, zone);
+    const a365 = A.dateRingAngle(g(2027, 1, 1), lon, zone);
+    expect(angleDiff(a1, a0)).toBeCloseTo(0.9856, 2);
+    expect(angleDiff(a365, a0)).toBeLessThan(0.5);
+  });
+  test('the window outline is the horizon, and a star is in the window exactly when it is up', () => {
+    const t = momentOf('2026-11-28T03:00:00Z');
+    const lst = A.localSidereal(t, lon);
+    for (const lat of [40.1, -33.9, 5, 80]) {
+      const frame = A.planisphereFrame(lat, 200);
+      const hf = A.horizonFrame(t, lat, lon);
+      for (const p of A.horizonOutline(lat, 15)) expect(Math.abs(hf.fromDate(((lst - p.H) % 360 + 360) % 360, p.dec).alt)).toBeLessThan(1e-9);
+      const poly = A.horizonOutline(lat, 1).map((p) => A.planispherePoint(frame, p.H, p.dec));
+      const inside = ([x, y]) => {
+        let c = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i, i += 1) {
+          const [xi, yi] = poly[i];
+          const [xj, yj] = poly[j];
+          if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+        }
+        return c;
+      };
+      const precess = A.precessFromJ2000(t);
+      let checked = 0;
+      for (const [, ra0, dec0] of catalog.stars.slice(0, 300)) {
+        const { ra, dec } = precess(ra0, dec0);
+        if (90 - frame.s * dec > frame.pMax) continue;
+        const alt = hf.fromDate(ra, dec).alt;
+        if (Math.abs(alt) < 1.5) continue; // the outline is a polygon: skip stars on the edge
+        expect(inside(A.planispherePoint(frame, lst - ra, dec))).toBe(alt > 0);
+        checked += 1;
+      }
+      expect(checked).toBeGreaterThan(100);
+    }
+  });
+  test('the zenith sits on the upper meridian, the pole at the centre', () => {
+    const frame = A.planisphereFrame(40, 200);
+    expect(A.planispherePoint(frame, 0, 90).map((v) => Math.round(v * 1e9) / 1e9 + 0)).toEqual([0, 0]);
+    const [zx, zy] = A.planispherePoint(frame, 0, 40);
+    expect(Math.round(zx * 1e9) / 1e9 + 0).toBe(0);
+    expect(zy).toBeGreaterThan(0);
+    const south = A.planisphereFrame(-33.9, 200);
+    expect(A.planispherePoint(south, 0, -90).map((v) => Math.round(v * 1e9) / 1e9 + 0)).toEqual([0, 0]);
+    // West is right in the north and left in the south (held overhead facing the equator).
+    expect(A.planispherePoint(frame, 90, 0)[0]).toBeGreaterThan(0);
+    expect(A.planispherePoint(south, 90, 0)[0]).toBeLessThan(0);
+  });
+});
+
+describe('link state: view and date ring', () => {
+  const place = { id: 'urbana', location: { latitude: 40.1, longitude: -88.2, zone: -6 / 24 } };
+  test('the sky view and the ring calendar round-trip; the wheel is the default view', () => {
+    const text = S.serializeParams({ minutes: 1260, latitude: null, place, view: 'sky', ring: 'persian' });
+    expect(text).toBe('t=2100&place=urbana&view=sky&ring=persian');
+    expect(S.parseParams(new URLSearchParams(text))).toMatchObject({ view: 'sky', ring: 'persian' });
+    expect(S.serializeParams({ minutes: 1260, latitude: null, place, view: 'wheel', ring: 'gregorian' })).toBe('t=2100&place=urbana&ring=gregorian');
+    expect(S.parseParams(new URLSearchParams('ring=Bad!&view=other'))).toMatchObject({ view: null, ring: null });
+  });
+});
+
+describe('the Sun’s glare', () => {
+  test('full brightness from 45° out, faded but visible near the Sun, smooth between', () => {
+    expect(A.glareOpacity(90)).toBe(1);
+    expect(A.glareOpacity(45)).toBe(1);
+    expect(A.glareOpacity(0)).toBeGreaterThan(0.1);
+    expect(A.glareOpacity(10)).toBeCloseTo(0.18, 6);
+    let prev = 0;
+    for (let s = 0; s <= 60; s += 1) { const o = A.glareOpacity(s); expect(o).toBeGreaterThanOrEqual(prev); prev = o; }
+  });
+});
+
+describe('the Moon’s glare', () => {
+  test('smaller than the Sun’s, growing with the phase, faint stars fading most', () => {
+    expect(A.moonGlowRadius(1)).toBeLessThan(45);
+    expect(A.moonGlowRadius(1)).toBeGreaterThan(A.moonGlowRadius(0.2));
+    expect(A.moonGlareOpacity(30, 1, 5)).toBe(1); // outside the glow
+    expect(A.moonGlareOpacity(5, 0, 5)).toBe(1); // new moon: no glare
+    expect(A.moonGlareOpacity(5, 1, 5)).toBeLessThan(A.moonGlareOpacity(5, 0.3, 5)); // fuller moon, stronger
+    expect(A.moonGlareOpacity(5, 1, 5)).toBeLessThan(A.moonGlareOpacity(5, 1, 0.5)); // faint stars fade more
+    expect(A.moonGlareOpacity(0, 1, 5)).toBeGreaterThan(0.2); // faded, not hidden
+  });
+  test('the Moon carries its illumination', () => {
+    const f = A.horizonFrame(momentOf('2026-12-24T03:00:00Z'), 40.1, -88.2);
+    const moon = A.solarSystem(f).bodies.find((b) => b.kind === 'moon');
+    expect(moon.illumination).toBeGreaterThan(0.95); // full moon, 24 December 2026
   });
 });

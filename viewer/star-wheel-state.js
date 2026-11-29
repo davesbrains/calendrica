@@ -97,10 +97,11 @@ export const DEFAULT_MINUTES = 21 * 60;
 /**
  * Read the Star Wheel's hash parameters: t (local time HHMM), lat (latitude
  * override, degrees), place (a place id, or 'here' with plat, plon, pzone in
- * hours and an optional ptz IANA zone).
+ * hours and an optional ptz IANA zone), view ('sky' for the sky view; the
+ * planisphere otherwise) and ring (the date ring's calendar id).
  */
 export function parseParams(params) {
-  const out = { minutes: null, latitude: null, place: null };
+  const out = { minutes: null, latitude: null, place: null, view: null, ring: null };
   const t = params.get('t');
   if (t && /^\d{4}$/.test(t)) {
     const h = Number(t.slice(0, 2));
@@ -116,16 +117,21 @@ export function parseParams(params) {
       out.place = { id: 'here', latitude: plat, longitude: plon, zone: pzone / 24, tz: params.get('ptz') || null };
     }
   } else if (place && /^[a-z-]+$/.test(place)) out.place = { id: place };
+  if (params.get('view') === 'sky') out.view = 'sky';
+  const ring = params.get('ring');
+  if (ring && /^[a-z0-9-]+$/.test(ring)) out.ring = ring;
   return out;
 }
 
 /** The Star Wheel's hash parameters, after cal and rd. */
-export function serializeParams({ minutes, latitude, place }) {
+export function serializeParams({ minutes, latitude, place, view, ring }) {
   const parts = [`t=${hhmm(minutes).replace(':', '')}`];
   if (place.id === 'here') {
     const l = place.location;
     parts.push(`place=here&plat=${l.latitude.toFixed(4)}&plon=${l.longitude.toFixed(4)}&pzone=${+(l.zone * 24).toFixed(4)}${place.tz ? `&ptz=${encodeURIComponent(place.tz)}` : ''}`);
   } else parts.push(`place=${place.id}`);
   if (latitude !== null) parts.push(`lat=${+latitude.toFixed(2)}`);
+  if (view === 'sky') parts.push('view=sky');
+  if (ring) parts.push(`ring=${ring}`);
   return parts.join('&');
 }

@@ -11,6 +11,7 @@ import { astronomy as A, gregorianFromFixed, gregorian } from '../src/index.js';
 import { getPlace, placeKey } from './sky.js';
 import * as S from './star-wheel-state.js';
 import { moonPath } from './tithi.js';
+import { drawPlanisphere } from './planisphere.js';
 
 const R = 270;
 const LABEL_MAG = 1.6; // star names shown at the default density: the brightest stars only
@@ -20,16 +21,17 @@ let catalog = null;
 export const catalogReady = fetch(new URL('data/star-wheel.json', import.meta.url)).then((r) => r.json()).then((d) => { catalog = d; });
 
 /** The wheel's own state: observing time, latitude override (null = the place's), display toggles, selection. */
-export const sw = { minutes: S.DEFAULT_MINUTES, latitude: null, forPlace: null, lines: true, labels: true, solar: true, selected: null };
+export const sw = { minutes: S.DEFAULT_MINUTES, latitude: null, forPlace: null, lines: true, labels: true, solar: true, selected: null, view: 'wheel' };
 
 /** Apply parsed link parameters (after the shared place has been set from the link). */
 export function applyLink(parsed) {
   if (parsed.minutes !== null) sw.minutes = parsed.minutes;
   sw.latitude = parsed.latitude;
+  sw.view = parsed.view ?? 'wheel';
   sw.forPlace = placeKey();
 }
 /** The wheel's hash parameters. */
-export const linkParams = () => S.serializeParams({ minutes: sw.minutes, latitude: sw.latitude, place: getPlace() });
+export const linkParams = (ring) => S.serializeParams({ minutes: sw.minutes, latitude: sw.latitude, place: getPlace(), view: sw.view, ring });
 
 const fmtLat = (x) => `${Math.abs(x).toFixed(1)}° ${x > 0 ? 'N' : x < 0 ? 'S' : ''}`.trim();
 const fmtDate = (rd) => { const g = gregorianFromFixed(rd); return `${g.day} ${gregorian.monthName(g.month)} ${g.year}`; };
@@ -45,7 +47,7 @@ function compute(rd, place) {
   const stars = [];
   for (const [hip, ra, dec, mag] of catalog.stars) {
     const h = frame.fromJ2000(ra, dec);
-    if (h.alt >= 0) stars.push({ hip, mag, alt: h.alt, az: h.az, name: catalog.names[hip] ?? null });
+    if (h.alt >= 0) stars.push({ hip, mag, alt: h.alt, az: h.az, ra, dec, name: catalog.names[hip] ?? null });
   }
   const lines = [];
   const labels = [];
@@ -66,12 +68,12 @@ function compute(rd, place) {
  * when the wheel's own state changes (to update the link), onDate(rd) when an
  * action moves the shared date, tooltip(event, text).
  */
-export async function renderStarWheel(container, rd, { onChange, onDate, tooltip }) {
+export async function renderStarWheel(container, rd, { onChange, onDate, tooltip, ring }) {
   await catalogReady;
   const place = getPlace();
   if (sw.forPlace !== placeKey(place)) { sw.latitude = null; sw.forPlace = placeKey(place); } // a new place clears the override
   const root = container.selectAll('.sw').data([0]).join((e) => build(e.append('div').attr('class', 'sw')));
-  const redraw = () => draw(root, rd, place, tooltip);
+  const redraw = () => draw(root, rd, place, tooltip, { ring, onDate, onChange });
   // Controls: wired on each render so their closures see this date and place.
   const changed = () => { redraw(); onChange(); };
   root.select('.sw-time-input').on('change', function () {
@@ -103,6 +105,8 @@ export async function renderStarWheel(container, rd, { onChange, onDate, tooltip
   root.select('.sw-lat-slider').on('input', function () { setLat(Number(this.value), 'slider'); });
   root.select('.sw-lat-number').on('input', function () { if (this.value !== '' && Number.isFinite(Number(this.value))) setLat(Number(this.value), 'number'); });
   root.select('.sw-lat-reset').on('click', () => { sw.latitude = null; syncLatitude(root, place); changed(); });
+  root.selectAll('.sw-tab').attr('aria-pressed', function () { return String(this.dataset.view === sw.view); })
+    .on('click', function () { sw.view = this.dataset.view; changed(); });
   for (const key of ['lines', 'labels', 'solar']) {
     root.select(`.sw-toggle-${key}`).property('checked', sw[key]).on('change', function () { sw[key] = this.checked; redraw(); });
   }
@@ -118,6 +122,12 @@ function syncLatitude(root, place) {
 
 function build(root) {
   const chartCol = root.append('div').attr('class', 'sw-chart-col');
+  const tabs = chartCol.append('div').attr('class', 'sw-tabs').attr('role', 'group').attr('aria-label', 'View');
+  tabs.append('button').attr('type', 'button').attr('class', 'sw-tab').attr('data-view', 'wheel').text('Star wheel');
+  tabs.append('button').attr('type', 'button').attr('class', 'sw-tab').attr('data-view', 'sky').text('Sky view');
+  chartCol.append('svg').attr('class', 'sw-plani').attr('tabindex', 0).attr('role', 'application')
+    .attr('aria-label', 'Planisphere. Drag the star disc, or use the arrow keys (10 minutes), Page Up and Page Down (an hour), Shift with arrows (a day), to turn it.');
+  chartCol.append('p').attr('class', 'sw-wheel-help').text('Turn the star disc until the date on its rim meets the time on the hour ring: the window then shows the sky. Stars near the Sun are faded: they are up by day, lost in its glare.');
   chartCol.append('svg').attr('class', 'sw-chart').attr('viewBox', `${-R - 40} ${-R - 40} ${2 * R + 80} ${2 * R + 80}`)
     .attr('role', 'group').attr('aria-label', 'All-sky chart: zenith at the centre, horizon at the rim');
   chartCol.append('p').attr('class', 'sw-sky-state').attr('role', 'status');
@@ -161,7 +171,7 @@ function build(root) {
   return root;
 }
 
-function draw(root, rd, place, tooltip) {
+function draw(root, rd, place, tooltip, opts) {
   const c = compute(rd, place);
   const tip = (e, text) => tooltip?.(e, text);
   const custom = sw.latitude !== null;
@@ -201,13 +211,42 @@ function draw(root, rd, place, tooltip) {
       sky.append('path').attr('class', 'sw-line').attr('d', d);
     }
   }
+  // The Sun's glare: a glow around it (even below the horizon, where it brightens the rim) and stars faded by their distance from it.
+  const sunXY = A.project(c.sky.sun.alt, c.sky.sun.az, R);
+  const g0 = svg.append('defs').append('radialGradient').attr('id', 'sw-glow');
+  g0.append('stop').attr('offset', '0%').attr('stop-color', '#f2f6fb').attr('stop-opacity', 0.5);
+  g0.append('stop').attr('offset', '40%').attr('stop-color', '#c9d4e2').attr('stop-opacity', 0.22);
+  g0.append('stop').attr('offset', '100%').attr('stop-color', '#c9d4e2').attr('stop-opacity', 0);
+  sky.append('circle').attr('class', 'sw-glow').attr('cx', sunXY[0]).attr('cy', sunXY[1]).attr('r', (R * 48) / 90).attr('fill', 'url(#sw-glow)');
+  // The Moon's glow, smaller and scaled by its phase.
+  const moonBody = c.system.bodies.find((b) => b.kind === 'moon');
+  const mg = svg.select('defs').append('radialGradient').attr('id', 'sw-moon-glow');
+  mg.append('stop').attr('offset', '0%').attr('stop-color', '#f2f6fb').attr('stop-opacity', 0.4);
+  mg.append('stop').attr('offset', '45%').attr('stop-color', '#dfe8f5').attr('stop-opacity', 0.14);
+  mg.append('stop').attr('offset', '100%').attr('stop-color', '#dfe8f5').attr('stop-opacity', 0);
+  if (moonBody) {
+    const [mx, my] = A.project(moonBody.alt, moonBody.az, R);
+    sky.append('circle').attr('class', 'sw-glow').attr('cx', mx).attr('cy', my).attr('r', (R * A.moonGlowRadius(moonBody.illumination)) / 90)
+      .attr('fill', 'url(#sw-moon-glow)').attr('opacity', 0.35 + 0.65 * moonBody.illumination);
+  }
+  const sunRaDec = [c.sky.sun.ra, c.sky.sun.dec];
+  const precess = A.precessFromJ2000(c.frame.t);
+  const sepFrom = (ra, dec, [ra2, dec2]) => {
+    const r = Math.PI / 180;
+    const p = precess(ra, dec);
+    const cc = Math.sin(p.dec * r) * Math.sin(dec2 * r) + Math.cos(p.dec * r) * Math.cos(dec2 * r) * Math.cos((p.ra - ra2) * r);
+    return Math.acos(Math.max(-1, Math.min(1, cc))) / r;
+  };
+  const sepFromSun = (ra, dec) => sepFrom(ra, dec, sunRaDec);
+  const moonFade = (s) => (moonBody ? A.moonGlareOpacity(sepFrom(s.ra, s.dec, [moonBody.ra, moonBody.dec]), moonBody.illumination, s.mag) : 1);
   // Stars, brightest last so they sit on top.
   const starG = sky.append('g').attr('class', 'sw-stars');
   for (const s of [...c.stars].reverse()) {
     const [x, y] = A.project(s.alt, s.az, R);
-    const dot = starG.append('circle').attr('class', 'sw-star').attr('cx', x).attr('cy', y).attr('r', A.starRadius(s.mag));
+    s.sep = sepFromSun(s.ra, s.dec);
+    const dot = starG.append('circle').attr('class', 'sw-star').attr('cx', x).attr('cy', y).attr('r', A.starRadius(s.mag)).attr('opacity', Math.min(A.glareOpacity(s.sep), moonFade(s)));
     if (s.name || s.mag < 3) {
-      const label = `${s.name ?? `HIP ${s.hip}`} (magnitude ${s.mag.toFixed(1)})`;
+      const label = `${s.name ?? `HIP ${s.hip}`} (magnitude ${s.mag.toFixed(1)}${s.sep < 45 ? `; ${s.sep.toFixed(0)}° from the Sun, faded by its glare` : ''})`;
       dot.classed('pick', true).on('mousemove', (e) => tip(e, describe({ ...s, name: label }))).on('mouseleave', () => tip(null))
         .on('click', () => select(root, { ...s, name: s.name ?? `HIP ${s.hip}` }));
     }
@@ -289,7 +328,46 @@ function draw(root, rd, place, tooltip) {
     sky.append('circle').attr('class', 'sw-selected-ring').attr('cx', x).attr('cy', y).attr('r', 12);
   }
   root.select('.sw-selected').text(sel ? describe({ ...sel, name: sel.name ?? `HIP ${sel.hip}` }) : sw.selected ? `${sw.selected} is below the horizon now.` : 'Select a star, planet or the Moon for its altitude and azimuth.');
-  root.node().__redraw = () => draw(root, rd, place, tooltip);
+  root.node().__redraw = () => draw(root, rd, place, tooltip, opts);
+
+  // The planisphere view.
+  // SVG elements ignore the HTML hidden attribute, so the two views are switched with display.
+  const wheel = sw.view === 'wheel';
+  root.select('.sw-chart').style('display', wheel ? 'none' : null);
+  root.select('.sw-plani').style('display', wheel ? null : 'none');
+  root.select('.sw-wheel-help').style('display', wheel ? null : 'none');
+  root.selectAll('.sw-tab').attr('aria-pressed', function () { return String(this.dataset.view === sw.view); });
+  if (!wheel || !opts?.ring) return;
+  const std = S.standardOffset(c.zone, c.local.moment);
+  const stdLocal = S.momentToLocal(c.local.moment, { fixed: std });
+  const timeCaption = `${S.hhmm(stdLocal.minutes)} ${S.offsetText(std)}${c.local.offset !== std ? ` (standard time; clocks read ${S.hhmm(sw.minutes)})` : ''}`;
+  const base = c.local.moment;
+  drawPlanisphere(root.select('.sw-plani'), {
+    catalog,
+    frameTime: base,
+    lat: c.lat,
+    lon: place.location.longitude,
+    zone: std / 1440,
+    stdMinutes: stdLocal.minutes,
+    ring: opts.ring,
+    holidays: opts.ring.holidays,
+    show: { lines: sw.lines, labels: sw.labels, solar: sw.solar },
+    sun: { ra: c.sky.sun.ra, dec: c.sky.sun.dec },
+    solarRaDec: c.system.bodies,
+    sky: c.sky,
+    timeCaption,
+    tip: (e, text) => tooltip?.(e, text),
+    onSelect: (o) => { sw.selected = o.name; root.node().__redraw?.(); },
+    onTurn: (deltaMinutes, done) => {
+      const next = S.momentToLocal(base + deltaMinutes / 1440, c.zone);
+      if (!done) {
+        root.select('.sw-time-input').property('value', S.hhmm(next.minutes));
+        return;
+      }
+      sw.minutes = next.minutes;
+      if (next.rd !== rd) opts.onDate(next.rd); else { root.node().__redraw?.(); opts.onChange(); }
+    },
+  });
 }
 
 function select(root, o) {

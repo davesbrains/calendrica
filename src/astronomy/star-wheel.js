@@ -26,7 +26,7 @@
 // selected meridian, continuously as the latitude approaches the pole.
 
 import { mod } from '../core/math.js';
-import { sinDeg, cosDeg, J2000, rightAscension, declination } from './basics.js';
+import { sinDeg, cosDeg, J2000, rightAscension, declination, siderealFromMoment } from './basics.js';
 import { altAz } from './sky.js';
 import { solarLongitude } from './sun.js';
 import { lunarLongitude, lunarLatitude, lunarDistance, lunarPhase } from './moon.js';
@@ -122,7 +122,9 @@ export function clipSegment(frame, a, b) {
 export function skyState(frame) {
   const t = frame.t;
   const lambda = solarLongitude(t);
-  const sun = frame.fromDate(rightAscension(t, 0, lambda), declination(t, 0, lambda));
+  const ra = rightAscension(t, 0, lambda);
+  const dec = declination(t, 0, lambda);
+  const sun = frame.fromDate(ra, dec);
   const a = sun.alt;
   const state = a > -0.833 ? 'day' : a > -6 ? 'civil' : a > -12 ? 'nautical' : a > -18 ? 'astronomical' : 'night';
   const text = {
@@ -132,7 +134,7 @@ export function skyState(frame) {
     astronomical: 'Astronomical twilight: nearly dark; the faintest stars may still be lost.',
     night: 'Dark sky: the Sun is more than 18° below the horizon.',
   }[state];
-  return { sun: { name: 'Sun', alt: a, az: sun.az, kind: 'sun' }, state, text };
+  return { sun: { name: 'Sun', alt: a, az: sun.az, kind: 'sun', ra: mod(ra, 360), dec }, state, text };
 }
 
 const PLANET_NAMES = { mercury: 'Mercury', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn' };
@@ -147,17 +149,103 @@ export function solarSystem(frame) {
   const out = [];
   const lambda = lunarLongitude(t);
   const beta = lunarLatitude(t);
-  const moon = frame.fromDate(rightAscension(t, beta, lambda), declination(t, beta, lambda));
+  const mra = mod(rightAscension(t, beta, lambda), 360);
+  const mdec = declination(t, beta, lambda);
+  const moon = frame.fromDate(mra, mdec);
   const parallax = Math.asin(Math.min(1, (6378140 / lunarDistance(t)) * cosDeg(moon.alt))) / DEG;
-  out.push({ name: 'Moon', kind: 'moon', alt: moon.alt - parallax, az: moon.az, phase: lunarPhase(t), mag: -10 });
+  const phase = lunarPhase(t);
+  out.push({ name: 'Moon', kind: 'moon', alt: moon.alt - parallax, az: moon.az, ra: mra, dec: mdec, phase, illumination: (1 - cosDeg(phase)) / 2, mag: -10 });
   for (const planet of Object.keys(PLANET_NAMES)) {
     const v = planetView(planet, t);
-    const h = frame.fromDate(rightAscension(t, v.latitude, v.longitude), declination(t, v.latitude, v.longitude));
-    out.push({ name: PLANET_NAMES[planet], kind: 'planet', alt: h.alt, az: h.az, mag: { mercury: 0, venus: -4, mars: 0.5, jupiter: -2.2, saturn: 0.6 }[planet] });
+    const pra = mod(rightAscension(t, v.latitude, v.longitude), 360);
+    const pdec = declination(t, v.latitude, v.longitude);
+    const h = frame.fromDate(pra, pdec);
+    out.push({ name: PLANET_NAMES[planet], kind: 'planet', alt: h.alt, az: h.az, ra: pra, dec: pdec, mag: { mercury: 0, venus: -4, mars: 0.5, jupiter: -2.2, saturn: 0.6 }[planet] });
   }
   return { bodies: out, extrapolated: isExtrapolated(t), range: PLANET_MODEL_RANGE };
 }
 
+/**
+ * The Sun's glare, for drawing: opacity of a star at angular distance sep
+ * (degrees) from the Sun. Stars within about 45° are up mostly by day or in
+ * twilight at this season, so they are faded (never hidden): full brightness
+ * from 45°, 0.18 within 10°, smooth between. A visual cue, not a photometric
+ * model.
+ */
+export const glareOpacity = (sep) => (sep >= 45 ? 1 : sep <= 10 ? 0.18 : 0.18 + 0.82 * ((sep - 10) / 35) ** 1.3);
+
+/**
+ * The Moon's glare, for drawing: opacity of a star of magnitude mag at angular
+ * distance sep (degrees) from a Moon whose disc is the fraction illumination
+ * lit. Moonlight washes out faint stars over a smaller field than the Sun's
+ * glare, growing with the phase: within about 6° + 16°·illumination, faint
+ * stars (magnitude ≥ 3) fade most and bright ones (≤ 1) barely. A visual cue,
+ * not a photometric model.
+ */
+export function moonGlareOpacity(sep, illumination, mag) {
+  const reach = 6 + 16 * illumination;
+  if (sep >= reach || illumination <= 0) return 1;
+  const faint = Math.max(0, Math.min(1, (mag - 1) / 2)); // 0 for magnitude ≤ 1, 1 for ≥ 3
+  const depth = 0.75 * illumination * (0.25 + 0.75 * faint);
+  return 1 - depth * (1 - sep / reach) ** 0.8;
+}
+
+/** Glow radius (degrees) around the Moon for drawing, from its illumination. */
+export const moonGlowRadius = (illumination) => 6 + 16 * illumination;
+
 /** Eight-point compass name for an azimuth. */
 export const compassPoint = (az) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(mod(az, 360) / 45) % 8];
 
+
+// ---------------------------------------------------------------------------
+// The planisphere: a star disc that turns under a holder with a window.
+//
+// The disc is a polar azimuthal-equidistant map of the celestial sphere about
+// the visible pole (north for latitudes ≥ 0, south otherwise): polar distance
+// p = 90° − s·δ, with s = ±1 for the hemisphere, out to the southernmost (or
+// northernmost) declination that ever clears the horizon, plus a margin. A
+// point at hour angle H sits at x = s·k·p·sin H, y = k·p·cos H (y down): the
+// upper meridian lies below the pole, toward the bottom of the window, and
+// west is to the right in the north (to the left in the south), so the window
+// reads like the sky held overhead facing the equator. The disc turns by
+// local sidereal time: a star of right ascension α sits at H = LST − α.
+//
+// The date ring: the mark for civil date D sits at the disc angle of
+// δ_D = LST(local standard noon of D) − 180°, so it lines up with hour τ of
+// the holder's ring, drawn at H = 15τ, when the clock reads τ in standard
+// time. The hour ring uses 15° an hour against the sidereal 15.04°, the usual
+// planisphere approximation: the setting is exact at noon and off by at most
+// 0.5° (2 minutes) at midnight.
+
+/** Planisphere geometry for latitude lat and star-field radius Rs (drawing units). */
+export function planisphereFrame(lat, Rs) {
+  const s = lat >= 0 ? 1 : -1;
+  const pMax = Math.min(180, 90 + Math.abs(lat) + 3);
+  return { s, lat, pMax, k: Rs / pMax, Rs };
+}
+
+/** Holder position of declination dec at hour angle H (degrees). */
+export function planispherePoint(frame, H, dec) {
+  const p = 90 - frame.s * dec;
+  return [frame.s * frame.k * p * sinDeg(H), frame.k * p * cosDeg(H)];
+}
+
+/** The horizon as hour angle and declination at latitude lat, every `step` degrees of azimuth: the window's outline. */
+export function horizonOutline(lat, step = 2) {
+  const pts = [];
+  for (let A = 0; A < 360; A += step) {
+    const dec = Math.asin(Math.max(-1, Math.min(1, cosDeg(lat) * cosDeg(A)))) / DEG;
+    const H = mod(Math.atan2(-sinDeg(A), -sinDeg(lat) * cosDeg(A)) / DEG, 360);
+    pts.push({ az: A, H, dec });
+  }
+  return pts;
+}
+
+/** Local mean sidereal time (degrees) at moment t and longitude lon. */
+export const localSidereal = (t, lon) => mod(siderealFromMoment(t) + lon, 360);
+
+/** The date ring's angle (degrees of "right ascension") for local standard date rd at a place (zone in days, longitude in degrees). */
+export const dateRingAngle = (rd, lon, zone) => mod(localSidereal(rd + 0.5 - zone, lon) - 180, 360);
+
+/** The holder's hour-ring angle (hour angle, degrees) for local standard time τ hours. */
+export const hourRingAngle = (tau) => mod(15 * tau, 360);

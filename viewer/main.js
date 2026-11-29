@@ -87,7 +87,7 @@ const INSTRUMENTS = [Object.freeze({
   dayStart: 'midnight',
   fromFixed: (rd) => ({ rd }),
   format: () => `The sky at ${fmtHHMM(starWheel.minutes)} local time`,
-  notes: 'An all-sky chart for the place chosen under “The sky that day”, at a local observing time (21:00 unless you choose another), in the style of a monthly evening sky map. Projection: azimuthal equidistant about the zenith, so the centre is straight overhead and the rim is the horizon; read it held overhead, with the direction you face at the bottom, so east is on the left when north is at the top. Stars: the d3-celestial catalog (Olaf Frohn, BSD-3-Clause; data from its stars.6, starnames and constellation files), J2000, to magnitude 5.0, precessed to the date with the IAU 1976 angles; nutation, aberration, proper motion and refraction are not applied. Constellation figures are clipped where they cross the horizon. Moon from the Calendrical Calculations lunar theory with parallax; planets from the JPL approximate elements (fitted 1800–2050). Local time follows the place’s time-zone rules, daylight saving included, where the place has them; a time skipped by a clock change moves forward, and a repeated time takes the earlier instant. The latitude slider changes this chart only; at the exact poles “N” follows the selected meridian.',
+  notes: 'A planisphere, like the paper star wheels of Sky & Telescope and the Lawrence Hall of Science: a star disc turns under a holder whose window is cut to the horizon of your latitude; set the date on the disc’s rim against the time on the hour ring and the window shows the sky. The date ring is in the calendar you last viewed (Gregorian if that calendar has no year of months), with its holidays marked; the hour ring is local standard time. Stars near the Sun are faded with a glow around it, to show why they are out of sight at this season. The Sky view tab draws the same moment as an all-sky chart for the place chosen under “The sky that day”, at a local observing time (21:00 unless you choose another), in the style of a monthly evening sky map. Projection: azimuthal equidistant about the zenith, so the centre is straight overhead and the rim is the horizon; read it held overhead, with the direction you face at the bottom, so east is on the left when north is at the top. Stars: the d3-celestial catalog (Olaf Frohn, BSD-3-Clause; data from its stars.6, starnames and constellation files), J2000, to magnitude 5.0, precessed to the date with the IAU 1976 angles; nutation, aberration, proper motion and refraction are not applied. Constellation figures are clipped where they cross the horizon. Moon from the Calendrical Calculations lunar theory with parallax; planets from the JPL approximate elements (fitted 1800–2050). Local time follows the place’s time-zone rules, daylight saving included, where the place has them; a time skipped by a clock change moves forward, and a repeated time takes the earlier instant. The latitude slider changes this chart only; at the exact poles “N” follows the selected meridian.',
   source: { book: 'd3-celestial star and constellation data (BSD-3-Clause); Calendrical Calculations, 3rd ed.', chapter: 13 },
 })];
 const isInstrument = (cal) => cal.kind === 'instrument';
@@ -123,7 +123,9 @@ const calendars = [
   ...PLANET_CALENDARS,
   ...INSTRUMENTS,
 ];
-const state = { calId: 'gregorian', rd: todayFixed() };
+const state = { calId: 'gregorian', rd: todayFixed(), lastCalId: 'gregorian' };
+// The Star Wheel's date ring follows the last calendar viewed (not an instrument).
+try { state.lastCalId = localStorage.getItem('lastCalendar') || 'gregorian'; } catch { /* default */ }
 
 function readHash() {
   const params = new URLSearchParams(location.hash.slice(1));
@@ -135,12 +137,13 @@ function readHash() {
     const parsed = parseStarWheelParams(params);
     setPlaceFromLink(parsed.place);
     applyStarWheelLink(parsed);
+    if (parsed.ring && viewCalendar(parsed.ring)) state.lastCalId = parsed.ring;
   }
   if (params.has('rd') && Number.isSafeInteger(rd)) state.rd = rd;
 }
 
 function writeHash() {
-  const hash = `#cal=${state.calId}&rd=${state.rd}${state.calId === 'star-wheel' ? `&${starWheelParams()}` : ''}`;
+  const hash = `#cal=${state.calId}&rd=${state.rd}${state.calId === 'star-wheel' ? `&${starWheelParams(ringCalendar().id)}` : ''}`;
   if (location.hash !== hash) history.replaceState(null, '', hash);
 }
 
@@ -957,11 +960,41 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => rend
 
 // ---------------------------------------------------------------------------
 
+/** The calendar for the Star Wheel's date ring: the last one viewed, if it has a year of months; else Gregorian. */
+function ringCalendar() {
+  const last = viewCalendar(state.lastCalId);
+  return last?.fields && supportsYearWheel(last) ? last : viewCalendar('gregorian'); // planets and the Pawukon have no year of months
+}
+
+/** The Star Wheel's date ring: the ring calendar's year containing the selected date, its months and holidays. */
+function starWheelRing() {
+  const c = ringCalendar();
+  const last = viewCalendar(state.lastCalId);
+  const model = yearModel(c, state.rd);
+  const count = model.months.length;
+  const holidays = [];
+  for (const [rd, list] of holidayIndex(c, model.firstRd, model.firstRd + model.length - 1)) for (const h of list) holidays.push({ rd, name: h.name });
+  const fallback = last && last.id !== c.id ? ` (${last.name} has no year of months)` : '';
+  return {
+    id: c.id,
+    title: `Date ring: ${c.name.replace(/ \(.*\)$/, '')}, ${yearLabel(c, model.year)}${fallback}`,
+    months: model.months.map((m) => ({ label: monthLabel(m, count) || '', startRd: m.startRd, days: m.days })),
+    firstRd: model.firstRd,
+    length: model.length,
+    today: state.rd,
+    holidays,
+  };
+}
+
 function render() {
   // The Wiccan wheel dates solstices in the sky panel's time zone and turns for the southern hemisphere.
   const here = getPlace().location;
   setWiccanObserver({ zone: here.zone, hemisphere: here.latitude < 0 ? 'south' : 'north' });
   const cal = viewCalendar(state.calId);
+  if (!isInstrument(cal) && state.lastCalId !== cal.id) {
+    state.lastCalId = cal.id;
+    try { localStorage.setItem('lastCalendar', cal.id); } catch { /* not persisted */ }
+  }
   renderSelector();
   const maya = isLongCount(cal);
   const tithiDial = isTithiDial(cal);
@@ -1018,6 +1051,7 @@ function render() {
     const tooltip = (event, text) => (event ? showTooltip(event, escapeHtml(text)) : hideTooltip());
     renderStarWheel(d3.select('#star-wheel'), state.rd, {
       tooltip,
+      ring: starWheelRing(),
       onChange: () => { writeHash(); renderPanel(cal, null, null, null, {}); },
       onDate: (rd) => setState({ rd }),
     }).then(() => { writeHash(); renderPanel(cal, null, null, null, {}); });

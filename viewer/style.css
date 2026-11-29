@@ -1055,3 +1055,45 @@ h1 {
 .sw-alt-label { font-family: var(--sans); font-size: 10px; fill: #dfe8f5; fill-opacity: 0.45; pointer-events: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sw-ground { fill: #3a465c; } }
 :root[data-theme="dark"] .sw-ground { fill: #3a465c; }
+
+/* The Star Wheel's planisphere (planisphere.js). */
+.sw-tabs { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.sw-tab { font: inherit; font-size: 0.88rem; padding: 5px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.sw-tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.sw-plani { width: 100%; height: auto; display: block; max-width: 660px; margin: 0 auto; touch-action: none; cursor: grab; user-select: none; }
+.sw-plani:active { cursor: grabbing; }
+.sw-plani:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 50%; }
+.sw-wheel-help { margin: 6px auto 0; max-width: 640px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+.pl-holder-back { fill: color-mix(in srgb, var(--ink) 8%, var(--surface)); stroke: var(--line); }
+.pl-disc-face { fill: #1b2a44; }
+.pl-field { fill: #0e1a30; }
+.pl-grid { fill: none; stroke: #dfe8f5; stroke-opacity: 0.1; }
+.pl-grid.equator { stroke-opacity: 0.22; stroke-dasharray: 2 4; }
+.pl-ecliptic { fill: none; stroke: #c9d4e2; stroke-opacity: 0.45; stroke-dasharray: 5 4; stroke-width: 1.1; }
+.pl-line { fill: none; stroke: #8fb4e3; stroke-opacity: 0.5; stroke-width: 1; }
+.pl-star { fill: #f2f6fb; }
+.pl-sun { fill: #f2f6fb; stroke: #c9d4e2; stroke-width: 3; }
+.pl-body.planet { fill: #c9d4e2; stroke: #0b1527; stroke-width: 1; }
+.pl-body.moon { fill: #dfe8f5; stroke: #0b1527; stroke-width: 1; }
+.pl-star-label, .pl-body-label { font-family: var(--sans); font-size: 10.5px; fill: #dfe8f5; paint-order: stroke; stroke: #0b1527; stroke-width: 3px; pointer-events: none; }
+.pl-body-label { font-weight: 600; fill: #f2f6fb; }
+.pl-con-label { font-family: var(--sans); font-size: 9px; letter-spacing: 0.12em; fill: #8fb4e3; paint-order: stroke; stroke: #0b1527; stroke-width: 3px; pointer-events: none; }
+.pl-ring-face { fill: none; stroke: #23365a; }
+.pl-day { stroke: #c9d4e2; stroke-opacity: 0.55; stroke-width: 0.8; }
+.pl-day.month { stroke: #f2f6fb; stroke-opacity: 0.95; stroke-width: 1.4; }
+.pl-day.today { stroke: var(--accent); stroke-opacity: 1; stroke-width: 2.5; }
+.pl-month-label { font-family: var(--sans); font-size: 10.5px; font-weight: 600; fill: #f2f6fb; pointer-events: none; }
+.pl-holiday { fill: #8fb4e3; cursor: help; }
+.pl-today { fill: var(--accent); stroke: #f2f6fb; stroke-width: 1; }
+.pl-mask { fill: color-mix(in srgb, var(--ink) 10%, var(--surface)); fill-opacity: 0.95; stroke: none; }
+.pl-window { fill: none; stroke: var(--ink); stroke-width: 1.6; pointer-events: none; }
+.pl-hour-band { fill: color-mix(in srgb, var(--ink) 4%, var(--surface)); stroke: var(--line); pointer-events: none; }
+.pl-hour-tick { stroke: var(--muted); stroke-width: 0.8; }
+.pl-hour-tick.major { stroke: var(--ink); stroke-width: 1.4; }
+.pl-hour-label { font-family: var(--sans); font-size: 10px; fill: var(--muted); }
+.pl-hour-label.major { font-weight: 700; fill: var(--ink); }
+.pl-pointer { stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; pointer-events: none; }
+.pl-compass { font-family: var(--sans); font-size: 15px; font-weight: 700; fill: #f2f6fb; paint-order: stroke; stroke: #0b1527; stroke-width: 3px; pointer-events: none; }
+.pl-zenith { stroke: #f2f6fb; stroke-opacity: 0.6; stroke-width: 1.2; pointer-events: none; }
+.pl-caption { font-family: var(--sans); font-size: 12px; fill: var(--ink); }
+.sw-glow { pointer-events: none; }
