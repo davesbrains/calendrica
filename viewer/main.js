@@ -26,6 +26,7 @@ import { moonPeopleGrid, moonPeopleLine } from './moon-peoples.js';
 import { getLens } from './planet-lens.js';
 import { renderAstrolabe } from './astrolabe.js';
 import { renderPawukon } from './pawukon.js';
+import { renderHowItWorks } from './how-it-works.js';
 import { runeText, runeLine, runesReady } from './runes.js';
 import {
   oldHinduLunarMonthModel, oldHinduSolar, jovianYear, SAMVATSARAS, hinduDayCount,
@@ -1202,6 +1203,8 @@ function render() {
     try { localStorage.setItem('lastCalendar', cal.id); } catch { /* not persisted */ }
   }
   renderSelector();
+  // Earth calendars only: entries are keyed by calendar id, so planets, moons and instruments get none.
+  renderHowItWorks(d3.select('#how-works'), cal);
   const maya = isLongCount(cal);
   const tithiDial = isTithiDial(cal);
   const ancient = isMegalithic(cal) || isTally(cal);
