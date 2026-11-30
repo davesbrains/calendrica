@@ -38,9 +38,16 @@ describe.each(all)('%s', (_, cal) => {
     expect(failures).toEqual([]);
   });
 
-  test('monthGrid rows are weeks starting on the calendar’s week start', () => {
+  test('monthGrid rows are weeks starting on the calendar’s week start (or sevens from day 1)', () => {
     for (const rd of [0, 710347, 739580, -1]) {
       const { month, weeks, columns } = monthGrid(cal, rd);
+      if (cal.monthLayout === 'sevens') {
+        // No named week: rows of seven from day 1, so the 7th, 14th, 21st and 28th end the rows.
+        expect(weeks[0][0].day).toBe(1);
+        for (const week of weeks) week.forEach((cell, column) => { if (cell) expect((cell.day - 1) % 7).toBe(column); });
+        expect(weeks.flat().filter(Boolean)).toHaveLength(month.days);
+        continue;
+      }
       expect(columns[0]).toBe(cal.weekStart ?? 0);
       const cells = weeks.flat().filter(Boolean);
       expect(cells).toHaveLength(month.days);

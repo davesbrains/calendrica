@@ -198,7 +198,7 @@ export const hebrew = defineCalendar({
   yearNumbering: 'astronomical',
   era: 'A.M.',
   source: { book: 'Calendrical Calculations, 3rd ed.', chapter: 7, pages: '89–110' },
-  notes: 'Lunisolar, Anno Mundi. Months are numbered from Nisan, but the year begins on Tishri 1, set by the molad of Tishri and four postponements. Leap years add Adar I in 7 years of every 19 (the Metonic cycle).',
+  notes: 'Lunisolar, Anno Mundi. Its month names (Nisan, Iyyar, … Adar) and its 19-year leap cycle descend from the Babylonian calendar, adopted after the exile. Months are numbered from Nisan, but the year begins on Tishri 1, set by the molad of Tishri and four postponements. Leap years add Adar I in 7 years of every 19 (the Metonic cycle).',
   supportedRange: { minFixed: -1e9, maxFixed: 1e9 },
   toFixed: fixedFromHebrew,
   fromFixed: hebrewFromFixed,

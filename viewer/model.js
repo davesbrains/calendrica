@@ -91,7 +91,10 @@ export function monthGrid(calendar, rd) {
   const model = yearModel(calendar, rd);
   const month = model.selectedMonth;
   const weekStart = calendar.weekStart ?? 0;
-  const lead = mod(dayOfWeekFromFixed(month.startRd) - weekStart, 7);
+  // Calendars without a named week (the Babylonian) lay the month out in sevens from day 1, so the
+  // 7th, 14th, 21st and 28th end the rows; columns are then positions, not weekdays.
+  const sevens = calendar.monthLayout === 'sevens';
+  const lead = sevens ? 0 : mod(dayOfWeekFromFixed(month.startRd) - weekStart, 7);
   const cells = [
     ...Array(lead).fill(null),
     ...Array.from({ length: month.days }, (_, i) => ({ day: i + 1, rd: month.startRd + i })),
@@ -99,8 +102,8 @@ export function monthGrid(calendar, rd) {
   while (cells.length % 7 !== 0) cells.push(null);
   const weeks = [];
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
-  const columns = Array.from({ length: 7 }, (_, i) => mod(weekStart + i, 7));
-  return { month, weeks, columns };
+  const columns = sevens ? Array.from({ length: 7 }, (_, i) => ({ position: i + 1 })) : Array.from({ length: 7 }, (_, i) => mod(weekStart + i, 7));
+  return { month, weeks, columns, sevens };
 }
 
 /**

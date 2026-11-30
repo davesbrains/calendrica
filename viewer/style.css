@@ -279,6 +279,8 @@ h1 {
 :lang(zh-Hant) { font-family: "Noto Serif TC", "Noto Serif", var(--serif); }
 :lang(am) { font-family: "Noto Sans Ethiopic", "Noto Serif", var(--serif); }
 :lang(hy) { font-family: "Noto Sans Armenian", "Noto Serif", var(--serif); }
+@font-face { font-family: "Noto Sans Cuneiform"; src: url("fonts/cuneiform/NotoSansCuneiform-Regular.ttf") format("truetype"); font-display: swap; }
+:lang(akk-Xsux) { font-family: "Noto Sans Cuneiform", "Noto Serif", var(--serif); letter-spacing: 0.06em; }
 :lang(grc), :lang(la) { font-family: "Noto Serif", var(--serif); }
 
 .native-date { margin: 0 0 6px; font-size: 1.35rem; color: var(--accent); line-height: 1.5; }

@@ -21,6 +21,7 @@ import { renderPlanetary } from './planets.js';
 import { scriptLine } from './script.js';
 import { setNativeScript } from './native-script.js';
 import { renderMoonView, moonGrid, moonFacts } from './moons.js';
+import { babylonianDating, babylonianRecordsBetween, isBabylonianLeapYear, babylonianLeapIsUlulu, babylonian as babylonianCal } from '../src/index.js';
 import { moonPeopleGrid, moonPeopleLine } from './moon-peoples.js';
 import { getLens } from './planet-lens.js';
 import { renderAstrolabe } from './astrolabe.js';
@@ -561,7 +562,7 @@ function renderWheel(cal, model) {
 
   // Center.
   centerEra.text(cal.eraLabel ? cal.eraLabel(model.year).replace(/^\S+ /, '') : cal.yearNumbering === 'no-year-zero' ? (model.year > 0 ? 'C.E.' : 'B.C.E.') : cal.name.replace(/ \(.*\)$/, ''));
-  centerYear.text(cal.yearNumbering === 'no-year-zero' ? Math.abs(model.year) : model.year);
+  centerYear.text(cal.displayYear ? cal.displayYear(model.year) : cal.yearNumbering === 'no-year-zero' ? Math.abs(model.year) : model.year);
   centerSub.text(`day ${model.selectedIndex + 1} of ${n}`);
   centerSub2.text(WEEKDAY_NAMES[dayOfWeekFromFixed(state.rd)]);
   scriptAttrs(centerNative, cal)
@@ -618,6 +619,7 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
     ['Julian day', (jdFromFixed(state.rd) + 0.5).toLocaleString('en-US')],
   ];
   if (model) facts.push(['Day of year', `${model.selectedIndex + 1} of ${model.length}`]);
+  if (cal.id === 'babylonian') facts.push(...babylonianFacts(date, state.rd));
   if (maya) {
     facts.push(
       ['Tzolkin', CYCLES['mayan-tzolkin'].format(maya.tzolkin)],
@@ -788,6 +790,30 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
   d3.select('#about').text(`${cal.notes ?? ''} Epoch: R.D. ${cal.epoch.toLocaleString('en-US')} (${epoch}, Gregorian). Source: ${cal.source?.book ?? ''}${cal.source?.chapter ? `, ch. ${cal.source.chapter}` : ''}${cal.source?.section ? `, §${cal.source.section}` : ''}.`);
 }
 
+/** The Babylonian calendar's dating (king and regnal year, or Seleucid and Arsacid Era) and any record on this day. */
+function babylonianFacts(date, rd) {
+  const b = babylonianDating(date.year);
+  const out = [];
+  if (b.era === 'regnal') out.push(['Regnal year', `${b.regnalYear === 0 ? 'accession year' : `year ${b.regnalYear}`} of ${b.king} (Babylonian reckoning, after Parker and Dubberstein)`]);
+  else if (b.era === 'seleucid') out.push(['Era', `Seleucid Era ${b.se}${b.ae ? ` · Arsacid Era ${b.ae}` : ''}`]);
+  else if (b.era === 'canon') out.push(['Regnal year', b.king ? `year ${b.regnalYear} of ${b.king} · Era of Nabonassar ${b.nabonassar} (Ptolemy’s Canon of Kings; Canon years are Egyptian years, so a tablet may count one differently)` : `${b.note} · Era of Nabonassar ${date.year + 436}`]);
+  else if (b.era === 'approximate') out.push(['Regnal year', `about year ${b.regnalYear} of ${b.king}, reigned ${b.span} (${b.chronology}; these dates are disputed by decades or more)`]);
+  else out.push(['Regnal year', 'no king listed for this year here (dates before 747 B.C.E. are known only approximately)']);
+  out.push(['Leap year', `${isBabylonianLeapYear(date.year) ? `yes: ${babylonianLeapIsUlulu(date.year) ? 'Ululu II' : 'Addaru II'}` : 'no'}${date.year < -187 ? ' (modelled: before about 499 B.C.E. leap months were proclaimed as needed, not cycled)' : ' (19-year cycle)'}`]);
+  if ([7, 14, 21, 28].includes(date.day)) out.push(['Day', `the ${date.day}th: one of the four days counted in sevens from the new moon, kept with offerings`]);
+  for (const r of babylonianRecordsBetween(rd, rd)) out.push(['Record today', `${r.title}: ${r.text} (${r.source})`]);
+  // Records elsewhere in this Babylonian year, to jump to.
+  const y0 = babylonianCal.toFixed({ year: date.year, month: 1, day: 1 });
+  const y1 = babylonianCal.toFixed({ year: date.year + 1, month: 1, day: 1 }) - 1;
+  for (const r of babylonianRecordsBetween(y0, y1)) {
+    if (r.rd <= rd && rd <= r.rdEnd) continue;
+    const d = babylonianCal.fromFixed(r.rd);
+    out.push(['Record this year', `${d.day} ${babylonianCal.monthName(d.month, d.year)}: ${r.title} (R.D. ${r.rd.toLocaleString('en-US')})`]);
+  }
+  out.push(['Month start', `computed from crescent visibility at Babylon (Calendrical Calculations rule)${date.year < -314 ? '; before 626 B.C.E. no month table survives, so this is a model' : ': matches Parker and Dubberstein’s month starts to the day in about two months of three, within a day in 99%'}`]);
+  return out;
+}
+
 /** The planet's own calendar card: its natural days and weeks (planet-grids.js), drawn as a grid. */
 function renderPlanetGrid(cal, d, given) {
   const g = given ?? planetGrid(cal.planetary, d, state.rd);
@@ -906,11 +932,11 @@ function renderGrid(cal, model, date) {
   // Clear everything a planet or moon card left behind (its grid, description lines and note) before drawing an Earth month.
   d3.select('#month-grid').selectAll('table.mars-grid, .mars-grid-note, .planet-grid-sub, .planet-grid-key').remove();
   d3.select('#month-holidays').selectAll('li.hol-planet').remove();
-  const { month, weeks, columns } = monthGrid(cal, state.rd);
+  const { month, weeks, columns, sevens } = monthGrid(cal, state.rd);
   const cells = weeks.flat().filter(Boolean);
   const gridHolidays = cells.length ? holidayIndex(cal, cells[0].rd, cells[cells.length - 1].rd) : new Map();
   const today = todayFixed();
-  d3.select('#month-title').text(`${month.name} ${yearLabel(cal, date.year)}`);
+  d3.select('#month-title').text(cal.monthTitle ? cal.monthTitle(month.name, date.year) : `${month.name} ${yearLabel(cal, date.year)}`);
   scriptAttrs(d3.select('#month-title-native'), cal)
     .text(cal.native && model.unit === 'month'
       ? [cal.native.monthName(month.key, date.year), isHinduSolar(cal) ? `${vedicOfSolarMonth(month.key).native} (Vedic ${vedicOfSolarMonth(month.key).name})` : null].filter(Boolean).join(' · ')
@@ -938,16 +964,18 @@ function renderGrid(cal, model, date) {
     .data(columns)
     .join('th')
     .attr('scope', 'col')
-    .attr('abbr', (d) => WEEKDAY_NAMES[d])
+    .attr('abbr', (d) => (sevens ? null : WEEKDAY_NAMES[d]))
     // Traditional weekday names, where the calendar has them: the script form
     // under the English abbreviation, romanized name and meaning on hover.
     .attr('title', (d) => {
+      if (sevens) return d.position === 7 ? 'The 7th, 14th, 21st and 28th, counted in sevens from the new moon, were kept with offerings (no named weekdays)' : null;
       const w = cal.weekdayNames?.[d];
       return w ? `${WEEKDAY_NAMES[d]} · ${w.name}${w.meaning ? ` (${w.meaning})` : ''}${w.alt ? ` · also ${w.alt}` : ''}` : null;
     })
     .each(function (d) {
       const th = d3.select(this);
       th.selectAll('*').remove();
+      if (sevens) { th.text(d.position === 7 ? '7th' : ''); return; }
       th.text(WEEKDAY_NAMES[d].slice(0, 2));
       const w = cal.weekdayNames?.[d];
       if (!w) return;
@@ -969,7 +997,7 @@ function renderGrid(cal, model, date) {
       const hols = gridHolidays.get(cell.rd);
       td.append('button')
         .attr('type', 'button')
-        .attr('class', [dayOfWeekFromFixed(cell.rd) === 0 ? 'sunday' : '', cell.rd === today ? 'today' : ''].join(' ').trim() || null)
+        .attr('class', [(sevens ? cell.day % 7 === 0 && cell.day <= 28 : dayOfWeekFromFixed(cell.rd) === 0) ? 'sunday' : '', cell.rd === today ? 'today' : ''].join(' ').trim() || null)
         .attr('aria-current', cell.rd === state.rd ? 'date' : null)
         .attr('title', [name, ...(hols ?? []).map((h) => h.name)].filter(Boolean).join(' · ') || null)
         .classed('holiday', Boolean(hols))

@@ -14,6 +14,7 @@ import { chinese } from './chinese.js';
 import { persian } from './persian.js';
 import { tibetan } from './tibetan.js';
 import { hinduSolar, hinduLunar } from './modern-hindu.js';
+import { babylonian } from './babylonian.js';
 import { megalithic } from '../prehistoric/megalithic.js';
 import { lunarTally } from '../prehistoric/lunar-tally.js';
 
@@ -33,9 +34,10 @@ export * from './persian.js';
 export * from './tibetan.js';
 export * from './balinese.js';
 export * from './modern-hindu.js';
+export * from './babylonian.js';
 
 export const CALENDARS = Object.freeze({
-  gregorian, julian, iso, hebrew, islamic, persian, chinese, tibetan, coptic, ethiopic, mayan, 'hindu-solar': hinduSolar, 'hindu-lunar': hinduLunar, 'old-hindu-solar': oldHinduSolar,
+  gregorian, julian, iso, babylonian, hebrew, islamic, persian, chinese, tibetan, coptic, ethiopic, mayan, 'hindu-solar': hinduSolar, 'hindu-lunar': hinduLunar, 'old-hindu-solar': oldHinduSolar,
   'old-hindu-lunar': oldHinduLunar, egyptian, armenian, zoroastrian, pagan, megalithic, 'lunar-tally': lunarTally,
 });
 
