@@ -21,7 +21,7 @@ import { renderPlanetary } from './planets.js';
 import { scriptLine } from './script.js';
 import { setNativeScript } from './native-script.js';
 import { renderMoonView, moonGrid, moonFacts } from './moons.js';
-import { babylonianDating, babylonianRecordsBetween, isBabylonianLeapYear, babylonianLeapIsUlulu, babylonian as babylonianCal } from '../src/index.js';
+import { egyptianYearBCE, egyptianDating, egyptianRegnalDate, egyptianCalendarInUse, babylonianDating, babylonianRecordsBetween, isBabylonianLeapYear, babylonianLeapIsUlulu, babylonian as babylonianCal } from '../src/index.js';
 import { moonPeopleGrid, moonPeopleLine } from './moon-peoples.js';
 import { getLens } from './planet-lens.js';
 import { renderAstrolabe } from './astrolabe.js';
@@ -718,7 +718,14 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
       ['Solar terms', `${major.name} ${major.native} (${major.english}) · ${minor.name} ${minor.native}`],
     );
   }
-  if (cal.scribalDate) facts.push(['As written', cal.scribalDate(date)]);
+  if (cal.id === 'egyptian') {
+    const d = egyptianDating(date.year);
+    facts.push(['Regnal year', d ? (d.dynasty ? `under ${d.ruler} (${d.source})` : `${d.approx ? 'about ' : ''}year ${d.regnalYear} of ${d.ruler} (${d.source}${d.approx ? '; dates uncertain by years to decades, more before 2000 B.C.E.' : '; counted by civil year, so a monument may differ by one'})`) : 'no pharaoh listed for this year here']);
+    facts.push(['Nabonassar year', date.year >= 1 ? `${date.year} (Ptolemy’s era, from 747 B.C.E.)` : `before the era (this year began on 1 Thoth ${egyptianYearBCE(date.year)} B.C.E.)`]);
+    const inUse = egyptianCalendarInUse(date.year);
+    if (inUse) facts.push(['Calendar', inUse]);
+  }
+  if (cal.scribalDate) facts.push(['As written', cal.id === 'egyptian' ? egyptianRegnalDate(date) : cal.scribalDate(date)]);
   if (cal.decadeOf?.(date)) facts.push(['Decade', `${cal.decadeOf(date)} ten days of the month`]);
   if (cal.seasonOfMonth && !isHindu(cal)) {
     const season = cal.seasonOfMonth(date.month, date.year);
@@ -799,6 +806,7 @@ function babylonianFacts(date, rd) {
   else if (b.era === 'canon') out.push(['Regnal year', b.king ? `year ${b.regnalYear} of ${b.king} · Era of Nabonassar ${b.nabonassar} (Ptolemy’s Canon of Kings; Canon years are Egyptian years, so a tablet may count one differently)` : `${b.note} · Era of Nabonassar ${date.year + 436}`]);
   else if (b.era === 'approximate') out.push(['Regnal year', `about year ${b.regnalYear} of ${b.king}, reigned ${b.span} (${b.chronology}; these dates are disputed by decades or more)`]);
   else out.push(['Regnal year', 'no king listed for this year here (dates before 747 B.C.E. are known only approximately)']);
+  if (312 - date.year > 1894) out.push(['Calendar', 'before Babylon’s First Dynasty (c. 1894 B.C.E.): projected back. The cities of Sumer and Akkad kept their own lunar calendars then; this shows how Babylon’s rule would have run']);
   out.push(['Leap year', `${isBabylonianLeapYear(date.year) ? `yes: ${babylonianLeapIsUlulu(date.year) ? 'Ululu II' : 'Addaru II'}` : 'no'}${date.year < -187 ? ' (modelled: before about 499 B.C.E. leap months were proclaimed as needed, not cycled)' : ' (19-year cycle)'}`]);
   if ([7, 14, 21, 28].includes(date.day)) out.push(['Day', `the ${date.day}th: one of the four days counted in sevens from the new moon, kept with offerings`]);
   for (const r of babylonianRecordsBetween(rd, rd)) out.push(['Record today', `${r.title}: ${r.text} (${r.source})`]);

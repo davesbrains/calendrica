@@ -1,8 +1,9 @@
 import { describe, test, expect } from '@jest/globals';
 import { EPOCHS } from '../src/core/epochs.js';
 import {
-  egyptian, armenian, zoroastrian, EGYPTIAN_EPOCH, fixedFromArmenian, armenianFromFixed,
+  egyptian, armenian, zoroastrian, EGYPTIAN_EPOCH, fixedFromArmenian, armenianFromFixed, egyptianDating, egyptianRegnalDate,
 } from '../src/calendars/egyptian.js';
+import { fixedFromJulian } from '../src/calendars/julian.js';
 import { convert, getCalendar, listCalendars, allFromFixed } from '../src/calendars/index.js';
 
 const FAMILY = [egyptian, armenian, zoroastrian];
@@ -150,5 +151,27 @@ describe('registry', () => {
     const ids = ['egyptian', 'armenian', 'zoroastrian'];
     expect(listCalendars().map((c) => c.id)).toEqual(expect.arrayContaining(ids));
     expect(Object.keys(allFromFixed(0))).toEqual(expect.arrayContaining(ids));
+  });
+});
+
+describe('Egyptian regnal years (pharaohs)', () => {
+  const at = (bce, m = 6, d = 1) => egyptian.fromFixed(fixedFromJulian({ year: -bce, month: m, day: d }));
+  test('Psamtik I’s year 1 is the civil year beginning in 664 B.C.E.', () => {
+    const y = at(664, 12).year;
+    expect(egyptianDating(y)).toMatchObject({ ruler: 'Psamtik I', regnalYear: 1, approx: false });
+  });
+  test('Ptolemy’s Canon years: Alexander the Great from 331, Cleopatra VII from 51, Augustus from 29 B.C.E.', () => {
+    expect(egyptianDating(at(331, 12).year)).toMatchObject({ ruler: 'Alexander the Great', regnalYear: 1 });
+    expect(egyptianDating(at(51, 12).year)).toMatchObject({ ruler: 'Cleopatra VII', regnalYear: 1 });
+    expect(egyptianDating(at(29, 12).year)).toMatchObject({ ruler: 'Augustus', regnalYear: 1 });
+  });
+  test('earlier pharaohs are approximate, back to Djoser', () => {
+    expect(egyptianDating(at(1270, 12).year)).toMatchObject({ ruler: 'Ramesses II', approx: true });
+    expect(egyptianDating(at(2680, 12).year)).toMatchObject({ ruler: 'Djoser', approx: true });
+  });
+  test('years before the Nabonassar era are labelled by the Julian years they span', () => {
+    const d = at(2600, 6);
+    expect(egyptian.format(d)).toMatch(/2601\/2600 B\.C\.E\./);
+    expect(egyptianRegnalDate(at(1270, 12))).toMatch(/^About year \d+ of Ramesses II, /);
   });
 });

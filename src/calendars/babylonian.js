@@ -229,8 +229,8 @@ export const babylonian = defineCalendar({
   era: 'S.E.',
   source: { book: 'Calendrical Calculations, 4th ed. (via the calcal implementation); Parker and Dubberstein, Babylonian Chronology (1942)' },
   notes: 'The parent of the Hebrew calendar: the Jewish month names (Nisan, Iyyar, … Adar) and the 19-year leap cycle came from Babylon. Lunisolar, as kept in Babylon in the Late Babylonian period. Each month began at sunset on the evening the new crescent was first seen, computed here with the moonlag rule of Calendrical Calculations (the moon setting more than 48 minutes after the sun, a day or more after conjunction). Years are numbered in the Seleucid Era (S.E. 1 began 3 April 311 B.C.E.); seven years in nineteen add a second Addaru, or a second Ululu in cycle year 18 of this count. The regular 19-year cycle began about 499 B.C.E.; earlier leap months here are modelled, not attested.',
-  // Months are computed back to about 2000 B.C.E.; before 626 B.C.E. no month table survives, and before about 499 B.C.E. leap months were proclaimed, not cycled, so those are modelled.
-  supportedRange: { minFixed: -730000, maxFixed: 30000 },
+  // Months are computed back to about 3000 B.C.E. (before Babylon's First Dynasty, c. 1894 B.C.E., a projection); before 626 B.C.E. no month table survives, and before about 499 B.C.E. leap months were proclaimed, not cycled, so those are modelled.
+  supportedRange: { minFixed: -1100000, maxFixed: 30000 }, // to about 3000 B.C.E.
   toFixed: fixedFromBabylonian,
   fromFixed: babylonianFromFixed,
   isLeapYear: isBabylonianLeapYear,

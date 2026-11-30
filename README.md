@@ -156,13 +156,21 @@ Calendars with named seasons expose `seasonOfMonth(month)`, and the wheel draws 
 
 **Sky cycles.** “Where each body is in its cycle” shows each body's synodic phase as a bar, with ticks at the quarter moons, superior conjunction and opposition. Elsewhere it measures against the real mean cycle; on the Mayan calendar, against the Maya almanac periods with their attested/debated status.
 
-### Babylonian calendar (`src/calendars/babylonian.js`)
+### Egyptian pharaohs
+
+The Egyptian (Nabonassar era) calendar names each year by its ruler, as Egyptian scribes dated: "Year 11 of Ramesses II, III Shemu 18".
+
+- **From 664 B.C.E.:** Psamtik I and the Saite kings, then the Persian kings, Alexander, the Ptolemies and the Roman emperors to Antoninus Pius, following Ptolemy's Canon of Kings, which counts these same 365-day years. A monument's own count may differ by one.
+- **Earlier, approximate:** well-known pharaohs back to Djoser (c. 2686 B.C.E.), from their Wikipedia infoboxes; uncertain by years to decades, by up to a century before 2000 B.C.E.
+- **Older years:** dates before the era (747 B.C.E.) are labelled by the Julian years they span ("2601/2600 B.C.E."). The 365-day calendar is first attested in the 25th century B.C.E. (probably under Shepseskaf, certainly under Neferirkare); earlier dates are projected back and say so.
+
+## Babylonian calendar (`src/calendars/babylonian.js`)
 
 The lunisolar calendar of Late Babylonian Babylon, from online sources (no book chapter is transcribed for it).
 - **Months** begin at sunset on the evening the new crescent is first seen at Babylon, computed with the rule of Reingold and Dershowitz, *Calendrical Calculations* (4th ed., 2018), as implemented in the open-source R package [calcal](https://cran.r-project.org/package=calcal): the moon waxing, a day or more past conjunction, and setting more than 48 minutes after the sun. Moonset is found from the moon's observed altitude.
 - **Years** are counted in the Seleucid Era (S.E. 1 began 3 April 311 B.C.E.) on the 19-year cycle: seven leap years in nineteen, adding Addaru II, or Ululu II in years ≡ 18 (mod 19). Before S.E. 1, years are named by king and regnal year (Babylonian accession-year reckoning), from the year headings of Parker and Dubberstein's *Babylonian Chronology 626 B.C.–A.D. 45* (1942); from S.E. 65 the Arsacid Era is shown too.
 - **Checked against the record:** against all 8,299 months in Parker and Dubberstein's tables (via Sean Redmond's transcription, used locally and not distributed), the computed month starts the same day in 66% of months and within a day in 99.2% (both are calculations with different visibility rules); month names and leap months agree in 96% overall and in every month from 200 B.C.E. on. Before about 499 B.C.E. intercalation was decided case by case, so leap months there are modelled. Tests also pin the eclipse before Gaugamela (13 Ululu, year 5 of Darius III = 21 September 331 B.C.E.) and the death of Alexander (29 Ayyaru, year 14 = 11 June 323 B.C.E.) to their diaries.
-- **Older years:** months are computed back to about 2000 B.C.E. (modelled; no month table survives before 626 B.C.E.). Years 747–626 B.C.E. are named from Ptolemy's Canon of Kings (Nabonassar to Kandalanu, with the Era of Nabonassar); a few earlier kings (Sumu-abum, Hammurabi, Samsu-iluna, Samsu-ditana, Kassite kings, Nebuchadnezzar I, Nabu-apla-iddina) are given at approximate, disputed dates (Hammurabi in the conventional middle chronology).
+- **Older years:** months are computed back to about 3000 B.C.E. (modelled; no month table survives before 626 B.C.E., and before Babylon's First Dynasty, c. 1894 B.C.E., the rule is projected back). Years 747–626 B.C.E. are named from Ptolemy's Canon of Kings (Nabonassar to Kandalanu, with the Era of Nabonassar); a few earlier kings (Sumu-abum, Hammurabi, Samsu-iluna, Samsu-ditana, Kassite kings, Nebuchadnezzar I, Nabu-apla-iddina) are given at approximate, disputed dates (Hammurabi in the conventional middle chronology).
 - **Days** were numbered, not named: the month card runs in sevens from day 1, so the 7th, 14th, 21st and 28th, counted from the new moon and kept with offerings, end the rows. Month names and day numbers appear in cuneiform (Noto Sans Cuneiform, OFL): months as ITI with the first sign of each Sumerian month name, days as tens (U) and units (DIŠ) wedges.
 - **Its descendant:** the Hebrew calendar's month names and 19-year leap cycle come from Babylon, so the selector lists Babylonian just before Hebrew.
 

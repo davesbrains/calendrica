@@ -7,6 +7,7 @@ import { quotient, mod } from '../core/math.js';
 import { fixedFromJd } from '../core/time.js';
 import { greekNumeral, armenianNumeral, persianNumeral } from '../core/numerals.js';
 import { defineCalendar } from './define.js';
+import { julianFromFixed } from './julian.js';
 
 /** Use a native numeral when the system can express n; otherwise Western digits. */
 const orDigits = (fn, max = 9999) => (n) => (Number.isInteger(n) && n >= 1 && n <= max ? fn(n) : String(n));
@@ -79,7 +80,8 @@ function makeEgyptianFamily({ id, name, epoch, monthNames, epagomenalName, dayNa
     ...(dayName ? { dayName, dayLabel } : {}),
     format: (date) => {
       const label = dayName?.(date);
-      return `${date.day} ${monthName(date.month)} ${date.year}${label ? ` (${label})` : ''}`;
+      const year = id === 'egyptian' && date.year < 1 ? bceSpan(date.year) : date.year;
+      return `${date.day} ${monthName(date.month)} ${year}${label ? ` (${label})` : ''}`;
     },
   });
 }
@@ -335,6 +337,10 @@ export const egyptian = makeEgyptianFamily({
     scribalDate: egyptianScribalDate,
     hieroglyphicDate: egyptianHieroglyphicDate,
     hieroglyphicQuadrats: egyptianQuadrats,
+    // Year labels: the reigning pharaoh's year where known, else the Nabonassar year (B.C.E. before it began).
+    eraLabel: (year) => { const d = egyptianDating(year); return d && !d.dynasty ? `${d.approx ? 'c. ' : ''}${d.regnalYear} ${d.ruler}` : year >= 1 ? `${year} Nabonassar` : bceSpan(year); },
+    monthTitle: (name, year) => { const d = egyptianDating(year); return d && !d.dynasty ? `${name}, ${d.approx ? 'about ' : ''}year ${d.regnalYear} of ${d.ruler}` : d ? `${name}, under ${d.ruler}` : `${name}, ${year >= 1 ? `Nabonassar ${year}` : bceSpan(year)}`; },
+    displayYear: (year) => { const d = egyptianDating(year); return d && !d.dynasty ? d.regnalYear : year >= 1 ? year : egyptianYearBCE(year); },
     decadeOf: (date) => egyptianSeasonOf(date).decade,
   },
 });
@@ -390,3 +396,143 @@ export const fixedFromArmenian = (date) =>
   ARMENIAN_EPOCH + fixedFromEgyptianRule(date) - EGYPTIAN_EPOCH;
 export const armenianFromFixed = (date) =>
   egyptianRuleFromFixed(date + EGYPTIAN_EPOCH - ARMENIAN_EPOCH);
+
+// ---------------------------------------------------------------------------
+// Pharaohs and rulers of Egypt, for dating by regnal year as the Egyptians
+// did. Years are Egyptian civil years of the Nabonassar era (the calendar's
+// own year numbers): year n began on 1 Thoth in about (748 − n) B.C.E.
+//
+// - From 538 B.C.E. (the Persian kings) to 160 C.E., Ptolemy's Canon of Kings
+//   (as listed on Wikipedia's “Canon of Kings”), which counts these same
+//   Egyptian years: each ruler's first year is the Egyptian year after the one
+//   in which the predecessor died (reigns under a year are left out).
+// - 664–526 B.C.E., the Saite (26th) Dynasty, and the independent 28th–30th
+//   Dynasties (404–343 B.C.E.; the Nectanebos by name), from Wikipedia's
+//   dynasty articles and infoboxes; years here are counted by civil year from
+//   each reign's start, so a monument's own count may differ by one.
+// - Earlier, well-known pharaohs back to Djoser (c. 2686 B.C.E.) at
+//   approximate dates (Wikipedia; the New Kingdom after Dodson and Hilton);
+//   Egyptian chronology before 664 B.C.E. is uncertain by years to decades,
+//   and before about 2000 B.C.E. by up to a century.
+// The Nabonassar-era year whose 1 Thoth falls in that B.C.E. year (the wandering year drifts a day every four years against the Julian).
+function ne(bce) {
+  let y = 748 - bce;
+  const thothBCE = (n) => -julianFromFixed(fixedFromEgyptianRule({ year: n, month: 1, day: 1 })).year;
+  while (thothBCE(y) > bce) y += 1;
+  while (thothBCE(y) < bce) y -= 1;
+  return y;
+}
+const neAD = (ce) => 747 + ce;
+
+export const EGYPTIAN_RULERS = Object.freeze([
+  // Old and Middle Kingdoms (approximate; each pharaoh's Wikipedia infobox, first range given)
+  { name: 'Djoser', first: ne(2686), last: ne(2648), approx: true },
+  { name: 'Khafre', first: ne(2558), last: ne(2533), approx: true },
+  { name: 'Menkaure', first: ne(2532), last: ne(2503), approx: true },
+  { name: 'Pepi II', first: ne(2284), last: ne(2247), approx: true },
+  { name: 'Mentuhotep II', first: ne(2060), last: ne(2009), approx: true },
+  { name: 'Senusret I', first: ne(1962), last: ne(1926), approx: true },
+  { name: 'Senusret III', first: ne(1878), last: ne(1839), approx: true },
+  // New Kingdom (approximate)
+  { name: 'Ahmose I', first: ne(1550), last: ne(1525), approx: true },
+  { name: 'Hatshepsut (with Thutmose III)', first: ne(1479), last: ne(1458), approx: true, from: ne(1479) },
+  { name: 'Thutmose III', first: ne(1479), last: ne(1425), approx: true, from: ne(1457) },
+  { name: 'Amenhotep III', first: ne(1391), last: ne(1353), approx: true },
+  { name: 'Akhenaten', first: ne(1353), last: ne(1336), approx: true },
+  { name: 'Tutankhamun', first: ne(1332), last: ne(1323), approx: true },
+  { name: 'Seti I', first: ne(1290), last: ne(1279), approx: true },
+  { name: 'Ramesses II', first: ne(1279), last: ne(1213), approx: true },
+  { name: 'Merneptah', first: ne(1213), last: ne(1203), approx: true },
+  { name: 'Ramesses III', first: ne(1185), last: ne(1154), approx: true },
+  { name: 'Shoshenq I', first: ne(943), last: ne(922), approx: true },
+  { name: 'Taharqa', first: ne(690), last: ne(665), approx: true },
+  // Saite (26th) Dynasty
+  { name: 'Psamtik I', first: ne(664), last: ne(611) },
+  { name: 'Necho II', first: ne(610), last: ne(596) },
+  { name: 'Psamtik II', first: ne(595), last: ne(590) },
+  { name: 'Apries', first: ne(589), last: ne(571) },
+  { name: 'Amasis II', first: ne(570), last: ne(527) },
+  { name: 'Psamtik III', first: ne(526), last: ne(526) },
+  // Persian (27th) Dynasty, Ptolemy's Canon (Cambyses' years counted from his Persian accession, 529)
+  { name: 'Cambyses', first: ne(529), last: ne(522), from: ne(525) },
+  { name: 'Darius I', first: ne(521), last: ne(486) },
+  { name: 'Xerxes I', first: ne(485), last: ne(465) },
+  { name: 'Artaxerxes I', first: ne(464), last: ne(424) },
+  { name: 'Darius II', first: ne(423), last: ne(405) },
+  // Independent again (by dynasty)
+  { name: 'the 28th Dynasty (Amyrtaeus)', first: ne(404), last: ne(399), dynasty: true },
+  { name: 'the 29th Dynasty', first: ne(398), last: ne(381), dynasty: true },
+  { name: 'the 30th Dynasty', first: ne(380), last: ne(344), dynasty: true },
+  { name: 'Nectanebo I', first: ne(379), last: ne(361) },
+  { name: 'Nectanebo II', first: ne(358), last: ne(344) },
+  // Persian again (31st Dynasty), Canon years
+  { name: 'Artaxerxes III', first: ne(358), last: ne(338), from: ne(343) },
+  { name: 'Arses', first: ne(337), last: ne(336) },
+  { name: 'Darius III', first: ne(335), last: ne(332) },
+  // Macedonian kings and the Ptolemies (Canon)
+  { name: 'Alexander the Great', first: ne(331), last: ne(324) },
+  { name: 'Philip III Arrhidaeus', first: ne(323), last: ne(317) },
+  { name: 'Alexander IV', first: ne(316), last: ne(305) },
+  { name: 'Ptolemy I Soter', first: ne(304), last: ne(285) },
+  { name: 'Ptolemy II Philadelphus', first: ne(284), last: ne(247) },
+  { name: 'Ptolemy III Euergetes', first: ne(246), last: ne(222) },
+  { name: 'Ptolemy IV Philopator', first: ne(221), last: ne(205) },
+  { name: 'Ptolemy V Epiphanes', first: ne(204), last: ne(181) },
+  { name: 'Ptolemy VI Philometor', first: ne(180), last: ne(146) },
+  { name: 'Ptolemy VIII Euergetes II', first: ne(145), last: ne(117) },
+  { name: 'Ptolemy IX Soter II', first: ne(116), last: ne(81) },
+  { name: 'Ptolemy XII Neos Dionysos', first: ne(80), last: ne(52) },
+  { name: 'Cleopatra VII', first: ne(51), last: ne(30) },
+  // Roman emperors (Canon)
+  { name: 'Augustus', first: ne(29), last: neAD(14) },
+  { name: 'Tiberius', first: neAD(15), last: neAD(36) },
+  { name: 'Gaius (Caligula)', first: neAD(37), last: neAD(40) },
+  { name: 'Claudius', first: neAD(41), last: neAD(54) },
+  { name: 'Nero', first: neAD(55), last: neAD(68) },
+  { name: 'Vespasian', first: neAD(69), last: neAD(78) },
+  { name: 'Titus', first: neAD(79), last: neAD(81) },
+  { name: 'Domitian', first: neAD(82), last: neAD(96) },
+  { name: 'Nerva', first: neAD(97), last: neAD(97) },
+  { name: 'Trajan', first: neAD(98), last: neAD(116) },
+  { name: 'Hadrian', first: neAD(117), last: neAD(137) },
+  { name: 'Antoninus Pius', first: neAD(138), last: neAD(160) },
+].map(Object.freeze));
+
+/**
+ * The ruler of Egypt in Egyptian year `year` (Nabonassar era): { ruler,
+ * regnalYear, approx, dynasty, source } or null when none is listed here.
+ */
+export function egyptianDating(year) {
+  let hit = null;
+  for (const r of EGYPTIAN_RULERS) if (year >= (r.from ?? r.first) && year <= r.last) hit = r;
+  if (!hit) return null;
+  return {
+    ruler: hit.name,
+    regnalYear: hit.dynasty ? null : year - hit.first + 1,
+    approx: Boolean(hit.approx),
+    dynasty: Boolean(hit.dynasty),
+    source: hit.approx ? 'approximate dates (Wikipedia)' : year >= ne(538) && !hit.dynasty ? 'Ptolemy’s Canon of Kings' : 'Wikipedia’s dynasty tables',
+  };
+}
+
+/** The date as an Egyptian scribe wrote it, with the regnal year where known: “Year 5 of Ramesses II, III Peret 10”. */
+export function egyptianRegnalDate(date) {
+  const d = egyptianDating(date.year);
+  const scribal = egyptianScribalDate(date);
+  if (!d) return scribal;
+  if (d.dynasty) return `${scribal}, under ${d.ruler}`;
+  return `${d.approx ? 'About year' : 'Year'} ${d.regnalYear} of ${d.ruler}, ${scribal}`;
+}
+
+/** The Julian B.C.E. year in which 1 Thoth of Egyptian (Nabonassar-era) year `year` fell (for years before 748 C.E.). */
+export const egyptianYearBCE = (year) => -julianFromFixed(fixedFromEgyptianRule({ year, month: 1, day: 1 })).year;
+/** “2602/2601 B.C.E.”: the two Julian years an Egyptian year spans. */
+const bceSpan = (year) => { const b = egyptianYearBCE(year); return `${b}/${b - 1} B.C.E.`; };
+
+/** The civil calendar's own history: in use from the Old Kingdom (probably by Shepseskaf, c. 2510 B.C.E.; certainly by Neferirkare, mid-25th century). */
+export function egyptianCalendarInUse(year) {
+  const bce = egyptianYearBCE(year);
+  if (bce > 2510) return 'before the earliest evidence of the 365-day calendar (probably Shepseskaf, c. 2510 B.C.E.); dates here are projected back';
+  if (bce > 2450) return 'the 365-day calendar’s earliest period (probable under Shepseskaf, certain by Neferirkare, mid-25th century B.C.E.)';
+  return null;
+}
