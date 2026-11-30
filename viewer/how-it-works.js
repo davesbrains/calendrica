@@ -329,7 +329,7 @@ export const HOW_IT_WORKS = Object.freeze({
 
   egyptian: {
     status: 'Historical: the civil calendar of ancient Egypt, here with Ptolemy’s era and the pharaohs’ regnal years.',
-    sky: `${TROPICAL} The Egyptians watched the star Sirius: after weeks hidden in the Sun’s glare it reappears at dawn (its “heliacal rising”), which in early times came near the start of the Nile flood. A 365-day year is a quarter-day short, so the calendar’s New Year moves a day earlier against Sirius and the seasons every four years, returning after about 1,460 years (the “Sothic cycle”).`,
+    sky: `${TROPICAL} The Egyptians watched the star Sirius: after weeks hidden in the Sun’s glare it reappears at dawn (its “heliacal rising”), which in early times came near the start of the Nile flood. A 365-day year is a quarter-day short, so the calendar’s New Year moves a day earlier against Sirius and the seasons every four years, returning after about 1,460 years (the “Sothic cycle”). The viewer computes each year’s rising of Sopdet as seen from Memphis and marks it as a holiday, so you can watch it wander through the calendar.`,
     why: 'It is the simplest calendar ever used: twelve months of exactly 30 days and five extra days, every year the same. That made it perfect for officials and astronomers. Ptolemy used it for his tables because counting days was trivial, but it meant the calendar wandered through the seasons.',
     qa: [
       'Days in a 365-day year: 12 months of 30 days and 5 epagomenal (“added”) days.',
@@ -366,7 +366,7 @@ export const HOW_IT_WORKS = Object.freeze({
 
   zoroastrian: {
     status: 'Historical, still kept by Zoroastrian communities (Parsis and Iranis) in several versions.',
-    sky: `${TROPICAL} This version has 365 days and no leap day, so it drifts against the seasons by about a day every four years.`,
+    sky: `${TROPICAL} This version has 365 days and no leap day, so it drifts against the seasons by about a day every four years. Sirius matters here too: as Tishtrya, the star that brings the rains, it is honoured at Tiregan, and the viewer marks the star’s actual first dawn rising each year (seen from Yazd), which no longer matches Tiregan because the calendar has drifted.`,
     why: 'Every one of the 30 days in a month is dedicated to a divine being (a yazata) and named after it, and twelve of those names are also month names. Dates were remembered by name, not number. Five Gatha days complete the year. Over the centuries Zoroastrians split over how to make up the drift, so today there are three versions: Shahanshahi, Kadmi (a month apart) and the Fasli, which adds leap days.',
     qa: [
       'Days in a 365-day year: twelve 30-day months and 5 Gatha days.',
@@ -517,7 +517,7 @@ export function renderHowItWorks(section, cal, jump) {
   }
   if (!h) return;
   section.attr('aria-labelledby', 'how-title');
-  section.append('h3').attr('id', 'how-title').text('How this calendar works');
+  section.append('h3').attr('id', 'how-title').attr('tabindex', '-1').text('How this calendar works');
   section.append('p').attr('class', 'story-note').text(h.status);
   const pair = section.append('div').attr('class', 'story-pair');
   for (const [kicker, title, body, cls] of [['Astronomy', 'The sky behind it', h.sky, 'settlers'], ['Design', 'Why it works this way', h.why, 'indigenous']]) {

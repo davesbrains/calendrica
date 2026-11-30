@@ -5,7 +5,7 @@
 import * as d3 from 'https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm';
 import {
   CALENDARS, getCalendar, WEEKDAY_NAMES, dayOfWeekFromFixed, jdFromFixed,
-  gregorian, julian, fixedFromGregorian, gregorianFromFixed, CYCLES, aztecXiuhmolpilliFromFixed,
+  gregorian, julian, fixedFromGregorian, gregorianFromFixed, julianFromFixed, CYCLES, aztecXiuhmolpilliFromFixed,
   formatTonalpohualli, prehistoric, astronomy, holidaysForCalendar, TRADITIONS, vedicOfSolarMonth, vedicOfLunarMonth,
 } from '../src/index.js';
 import { yearModel, yearDays, monthGrid, shiftDate, todayFixed, supportsYearWheel } from './model.js';
@@ -725,9 +725,11 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
     const d = egyptianDating(date.year);
     facts.push(['Regnal year', d ? (d.dynasty ? `under ${d.ruler} (${d.source})` : `${d.approx ? 'about ' : ''}year ${d.regnalYear} of ${d.ruler} (${d.source}${d.approx ? '; dates uncertain by years to decades, more before 2000 B.C.E.' : '; counted by civil year, so a monument may differ by one'})`) : 'no pharaoh listed for this year here']);
     facts.push(['Nabonassar year', date.year >= 1 ? `${date.year} (Ptolemy’s era, from 747 B.C.E.)` : `before the era (this year began on 1 Thoth ${egyptianYearBCE(date.year)} B.C.E.)`]);
+    facts.push(['Sirius rises', siriusFact(cal, astronomy.MEMPHIS, 'Memphis')]);
     const inUse = egyptianCalendarInUse(date.year);
     if (inUse) facts.push(['Calendar', inUse]);
   }
+  if (cal.id === 'zoroastrian') facts.push(['Tishtrya (Sirius) rises', siriusFact(cal, astronomy.YAZD, 'Yazd')]);
   if (cal.scribalDate) facts.push(['As written', cal.id === 'egyptian' ? egyptianRegnalDate(date) : cal.scribalDate(date)]);
   if (cal.decadeOf?.(date)) facts.push(['Decade', `${cal.decadeOf(date)} ten days of the month`]);
   if (cal.seasonOfMonth && !isHindu(cal)) {
@@ -798,6 +800,22 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
 
   const epoch = gregorian.format(gregorianFromFixed(cal.epoch));
   d3.select('#about').text(`${cal.notes ?? ''} Epoch: R.D. ${cal.epoch.toLocaleString('en-US')} (${epoch}, Gregorian). Source: ${cal.source?.book ?? ''}${cal.source?.chapter ? `, ch. ${cal.source.chapter}` : ''}${cal.source?.section ? `, §${cal.source.section}` : ''}.`);
+}
+
+/**
+ * This year's dawn rising of Sirius, in the calendar's own date and the
+ * Julian, so the wandering 365-day year shows against the star.
+ */
+function siriusFact(cal, locale, place) {
+  const year = gregorianFromFixed(state.rd).year;
+  const rd = astronomy.siriusRising(year, locale);
+  if (rd === null) return 'not computed for this year';
+  const d = cal.fromFixed(rd);
+  const j = julianFromFixed(rd);
+  const days = rd - state.rd;
+  const when = days === 0 ? 'today' : days > 0 ? `in ${days} day${days === 1 ? '' : 's'}` : `${-days} day${days === -1 ? '' : 's'} ago`;
+  const own = cal.id === 'egyptian' ? `${cal.scribalDate(d)} (${cal.monthName(d.month)} ${d.day})` : `${d.day} ${cal.monthName(d.month)}`;
+  return `${own}, ${j.day} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][j.month - 1]} Julian, ${when}; first seen at dawn from ${place}, after about 70 days hidden in the Sun’s glare (computed; real sightings varied by a day or more with haze and place)`;
 }
 
 /** The Babylonian calendar's dating (king and regnal year, or Seleucid and Arsacid Era) and any record on this day. */

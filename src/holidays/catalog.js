@@ -29,6 +29,7 @@ import { egyptianRuleFromFixed, ARMENIAN_EPOCH, ZOROASTRIAN_EPOCH } from '../cal
 import { julian } from '../calendars/julian.js';
 import { purim, tishahBeAv } from './hebrew.js';
 import { easter, orthodoxEaster } from './christian.js';
+import { siriusRising, YAZD } from '../astronomy/sirius.js';
 import { advent } from './gregorian.js';
 import { gregorianNewYear } from '../calendars/gregorian.js';
 import {
@@ -216,6 +217,7 @@ export const HOLIDAYS = Object.freeze([
   // Egyptian, Armenian and Zoroastrian: festivals on the 365-day calendars (CC §1.9).
   { tradition: 'egyptian', name: 'Wepet Renpet (New Year)', ...on(egyptianFromFixed, 1, 1), note: 'the “opening of the year”, I Akhet 1' },
   { tradition: 'egyptian', name: 'Birth of Osiris (first epagomenal day)', ...on(egyptianFromFixed, 13, 1) },
+  { tradition: 'egyptian', name: 'Rising of Sopdet (Sirius)', byYear: (y) => [siriusRising(y)].filter((rd) => rd !== null), note: 'Sirius seen again at dawn after about 70 days hidden, the ideal New Year and herald of the Nile flood; computed for Memphis' },
   { tradition: 'armenian', name: 'Navasard (New Year)', native: 'Նավասարդ', lang: 'hy', ...on(armenianFromFixed, 1, 1) },
   { tradition: 'zoroastrian', name: 'Nowruz (Qadimi/Shenshai reckoning)', native: 'نوروز', lang: 'fa', ...on(zoroastrianFromFixed, 1, 1) },
   // The six gahambars, five-day seasonal feasts that divide the year (named by first day).
@@ -224,7 +226,8 @@ export const HOLIDAYS = Object.freeze([
     ['Paitishahem (harvest)', 6, 26], ['Ayathrem (herds return)', 7, 26],
     ['Maidyarem (midwinter)', 10, 16], ['Hamaspathmaedaya (all souls)', 13, 1],
   ].map(([name, month, day]) => ({ tradition: 'zoroastrian', name: `Gahambar: ${name}`, ...on(zoroastrianFromFixed, month, day), note: 'first of five days' })),
-  { tradition: 'zoroastrian', name: 'Tiregan', native: 'تیرگان', lang: 'fa', ...on(zoroastrianFromFixed, 4, 13) },
+  { tradition: 'zoroastrian', name: 'Tiregan', native: 'تیرگان', lang: 'fa', ...on(zoroastrianFromFixed, 4, 13), note: 'day Tir of the month Tir, honouring Tishtrya, the star Sirius, bringer of rain' },
+  { tradition: 'zoroastrian', name: 'Rising of Tishtrya (Sirius)', byYear: (y) => [siriusRising(y, YAZD)].filter((rd) => rd !== null), note: 'Sirius seen again at dawn; computed for Yazd' },
   { tradition: 'zoroastrian', name: 'Mehregan', native: 'مهرگان', lang: 'fa', ...on(zoroastrianFromFixed, 7, 16) },
   // Pagan (Wheel of the Year): the eight sabbats, and the esbats at each full moon (U.T. date).
   ...SABBATS.map((s, i) => ({
