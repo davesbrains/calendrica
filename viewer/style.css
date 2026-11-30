@@ -1322,3 +1322,24 @@ button[aria-current="date"] .gg-pace.back { fill: var(--accent-ink); }
 .lessons-caret { color: var(--accent); }
 /* display rules above must not override the hidden attribute. */
 .lessons[hidden], .lessons ul[hidden], .lesson-panel[hidden], .lesson-back[hidden] { display: none !important; }
+
+/* Holidays card in “How this calendar works”. */
+.how-holidays { margin-bottom: 14px; }
+.how-holiday-table th[scope="row"] { text-align: left; font-weight: 600; padding: 6px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink); font-size: 0.88rem; min-width: 110px; }
+.how-holiday-table td { line-height: 1.5; }
+.how-holiday-table td:first-child, .how-holiday-table td:last-child { color: var(--ink); }
+.how-holiday-table td[data-label="How the date is found"] { color: var(--muted); min-width: 140px; }
+.how-holiday-table td[data-label="Next celebrated"] { white-space: nowrap; }
+.how-hol-native { display: block; font-weight: 400; color: var(--muted); font-size: 0.9rem; }
+.how-hol-own { display: block; color: var(--muted); font-size: 0.8rem; white-space: normal; }
+.how-holiday-table a { color: var(--accent); }
+/* Phones: each holiday becomes a stacked block, with the column names as labels. */
+@media (max-width: 640px) {
+  .how-holiday-table thead { display: none; }
+  .how-holiday-table, .how-holiday-table tbody, .how-holiday-table tr, .how-holiday-table th[scope="row"], .how-holiday-table td { display: block; width: auto; min-width: 0 !important; }
+  .how-holiday-table tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+  .how-holiday-table th[scope="row"], .how-holiday-table td { border: none; padding: 2px 0; white-space: normal !important; }
+  .how-holiday-table td::before { content: attr(data-label); display: block; font-family: var(--sans); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); margin-top: 4px; }
+}
+.how-holiday-table th[scope="row"] { text-transform: none; letter-spacing: normal; font-family: var(--sans); }
+.how-holidays { margin-top: 14px; }

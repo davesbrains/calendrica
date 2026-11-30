@@ -27,6 +27,7 @@ import { getLens } from './planet-lens.js';
 import { renderAstrolabe } from './astrolabe.js';
 import { renderPawukon } from './pawukon.js';
 import { renderHowItWorks } from './how-it-works.js';
+import { holidayNote } from './holiday-notes.js';
 import { renderLessons, lessonById } from './lessons.js';
 import { runeText, runeLine, runesReady } from './runes.js';
 import {
@@ -1225,6 +1226,30 @@ function starWheelRing() {
   };
 }
 
+/**
+ * The holidays of this calendar's view for the “How this calendar works” card:
+ * each one once, at its next occurrence from the selected day, with its
+ * explanation. Planets, moons and instruments have none.
+ */
+function howHolidays(cal) {
+  if (isPlanetary(cal) || isMoon(cal) || isInstrument(cal)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const h of holidaysForCalendar(cal.id, state.rd, state.rd + 400)) {
+    const note = holidayNote(h);
+    const key = `${h.tradition}|${h.name.split(' · ')[0]}`;
+    if (!note || seen.has(key)) continue;
+    seen.add(key);
+    let own = null;
+    if (cal.id !== 'gregorian' && cal.id !== 'iso') { try { own = describe(cal, h.rd).text; } catch { own = null; } }
+    out.push({
+      name: h.name.split(' · ')[0], native: h.native, lang: h.lang, href: `#cal=${cal.id}&rd=${h.rd}`,
+      gregorian: gregorian.format(gregorianFromFixed(h.rd)), own, rule: note.rule, about: note.about,
+    });
+  }
+  return out;
+}
+
 // Lessons: close, open a calendar's “How this calendar works”, and return to the lesson from anywhere.
 const focusSoon = (id) => requestAnimationFrame(() => {
   const el = document.getElementById(id);
@@ -1250,7 +1275,7 @@ function render() {
   }
   renderSelector();
   // Earth calendars only: entries are keyed by calendar id, so planets, moons and instruments get none.
-  renderHowItWorks(d3.select('#how-works'), cal, d3.select('#how-jump'));
+  renderHowItWorks(d3.select('#how-works'), cal, d3.select('#how-jump'), howHolidays(cal));
   renderLessons(d3.select('#lessons'), d3.select('#lesson-panel'), d3.select('#lesson-back'), state.lesson,
     !isPlanetary(cal) && !isMoon(cal) && !isInstrument(cal), LESSON_OPTS);
   const maya = isLongCount(cal);

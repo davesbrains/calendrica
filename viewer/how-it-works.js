@@ -489,13 +489,37 @@ export const HOW_HISTORY = Object.freeze({
 });
 
 /**
+ * The holidays this calendar's view shows, as a card: name, the next date it
+ * is celebrated (a link that keeps the calendar), how the date is found, and
+ * what it means to the people who keep it. `holidays`: [{ name, native, lang,
+ * href, own, gregorian, rule, about }], in date order.
+ */
+function renderHolidayCard(section, holidays) {
+  const card = section.append('div').attr('class', 'story-people how-holidays');
+  card.append('p').attr('class', 'story-kicker').text('Holidays');
+  card.append('h4').text('What its holidays celebrate');
+  card.append('p').attr('class', 'story-where').text('The next time each holiday comes round, as this viewer computes it. Communities may keep some a day apart, by local custom, moon sighting or time zone.');
+  const table = card.append('table').attr('class', 'why-table how-holiday-table');
+  table.append('thead').append('tr').selectAll('th').data(['Holiday', 'Next celebrated', 'How the date is found', 'What it celebrates']).join('th').attr('scope', 'col').text((d) => d);
+  const rows = table.append('tbody').selectAll('tr').data(holidays).join('tr');
+  const name = rows.append('th').attr('scope', 'row').attr('data-label', 'Holiday');
+  name.append('span').attr('class', 'how-hol-name').text((h) => h.name);
+  name.filter((h) => h.native).append('span').attr('class', 'how-hol-native native').attr('lang', (h) => h.lang).text((h) => h.native);
+  const when = rows.append('td').attr('data-label', 'Next celebrated');
+  when.append('a').attr('href', (h) => h.href).text((h) => h.gregorian);
+  when.filter((h) => h.own).append('span').attr('class', 'how-hol-own').text((h) => h.own);
+  rows.append('td').attr('data-label', 'How the date is found').text((h) => h.rule);
+  rows.append('td').attr('data-label', 'What it celebrates').text((h) => h.about);
+}
+
+/**
  * Draw the section for this calendar into `section` (a d3 selection), or hide
  * it when there is no entry. `jump`, if given, is a container under the wheel
  * (or whichever view the calendar uses) that gets a “Try it” shortcut: it
  * scrolls to the activity and moves keyboard focus there, without touching
  * the URL hash, which holds the calendar and date.
  */
-export function renderHowItWorks(section, cal, jump) {
+export function renderHowItWorks(section, cal, jump, holidays = []) {
   const h = HOW_IT_WORKS[cal.id];
   section.attr('hidden', h ? null : true);
   section.selectAll('*').remove();
@@ -543,4 +567,5 @@ export function renderHowItWorks(section, cal, jump) {
   p.append('span').text(`. ${h.tryIt.text}`);
   section.append('h4').attr('class', 'story-sub').text('What makes it distinctive?');
   section.append('ul').attr('class', 'how-distinct').selectAll('li').data(h.distinctive).join('li').text((d) => d);
+  if (holidays.length) renderHolidayCard(section, holidays);
 }
