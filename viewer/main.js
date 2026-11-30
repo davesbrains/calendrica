@@ -1,4 +1,4 @@
-// Calendar Wheel: a D3 view over the calendrica package.
+// Calendrica viewer: a D3 view over the calendrica package.
 // State is one fixed day (R.D.) plus the selected calendar. Switching
 // calendars keeps the day; the wheel redraws in the new calendar's structure.
 
