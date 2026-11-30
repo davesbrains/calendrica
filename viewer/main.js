@@ -27,6 +27,7 @@ import { getLens } from './planet-lens.js';
 import { renderAstrolabe } from './astrolabe.js';
 import { renderPawukon } from './pawukon.js';
 import { renderHowItWorks } from './how-it-works.js';
+import { renderLessons, lessonById } from './lessons.js';
 import { runeText, runeLine, runesReady } from './runes.js';
 import {
   oldHinduLunarMonthModel, oldHinduSolar, jovianYear, SAMVATSARAS, hinduDayCount,
@@ -155,7 +156,7 @@ const calendars = [
   ...PLANET_CALENDARS.filter((c) => c.edition === 'english'), // the native-script edition is hidden for now
   ...MOON_CALENDARS,
 ];
-const state = { calId: 'gregorian', rd: todayFixed(), lastCalId: 'gregorian' };
+const state = { calId: 'gregorian', rd: todayFixed(), lastCalId: 'gregorian', lesson: null };
 /** Whether the selector can open this calendar (the same list the main selector shows). */
 const isNavigable = (id) => calendars.some((c) => c.id === id);
 // The Star Wheel's date ring follows the last calendar viewed (not an instrument).
@@ -175,10 +176,17 @@ function readHash() {
     if (parsed.ring && viewCalendar(parsed.ring)) state.lastCalId = parsed.ring;
   }
   if (params.has('rd') && Number.isSafeInteger(rd)) state.rd = rd;
+  // A lesson stays open across calendar and date changes; a hash without one leaves it as it is.
+  // The short form #lesson=leap opens the lesson at its first example.
+  if (params.has('lesson')) {
+    const lesson = lessonById(params.get('lesson'));
+    state.lesson = lesson?.id ?? null;
+    if (lesson && !cal) { state.calId = lesson.start.cal; state.rd = lesson.start.rd; }
+  }
 }
 
 function writeHash() {
-  const hash = `#cal=${state.calId}&rd=${state.rd}${state.calId === 'star-wheel' ? `&${starWheelParams(ringCalendar().id)}` : ''}`;
+  const hash = `#cal=${state.calId}&rd=${state.rd}${state.calId === 'star-wheel' ? `&${starWheelParams(ringCalendar().id)}` : ''}${state.lesson ? `&lesson=${state.lesson}` : ''}`;
   if (location.hash !== hash) history.replaceState(null, '', hash);
 }
 
@@ -1183,6 +1191,8 @@ addEventListener('keydown', (event) => {
 
 addEventListener('hashchange', () => {
   readHash();
+  // Expand a short lesson link (#lesson=leap) into the full calendar, date and lesson.
+  if (!new URLSearchParams(location.hash.slice(1)).has('cal')) writeHash();
   render();
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
@@ -1215,6 +1225,20 @@ function starWheelRing() {
   };
 }
 
+// Lessons: close, open a calendar's “How this calendar works”, and return to the lesson from anywhere.
+const focusSoon = (id) => requestAnimationFrame(() => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  el.focus({ preventScroll: true });
+});
+const LESSON_OPTS = {
+  calName: (id) => viewCalendar(id).name.replace(/ \(.*\)$/, ''),
+  onClose: () => setState({ lesson: null }),
+  onBackground: (id) => { setState({ calId: id }); focusSoon('how-title'); },
+};
+d3.select('#lesson-back').on('click', () => focusSoon('lesson-title'));
+
 function render() {
   // The Wiccan wheel dates solstices in the sky panel's time zone and turns for the southern hemisphere.
   const here = getPlace().location;
@@ -1227,6 +1251,8 @@ function render() {
   renderSelector();
   // Earth calendars only: entries are keyed by calendar id, so planets, moons and instruments get none.
   renderHowItWorks(d3.select('#how-works'), cal, d3.select('#how-jump'));
+  renderLessons(d3.select('#lessons'), d3.select('#lesson-panel'), d3.select('#lesson-back'), state.lesson,
+    !isPlanetary(cal) && !isMoon(cal) && !isInstrument(cal), LESSON_OPTS);
   const maya = isLongCount(cal);
   const tithiDial = isTithiDial(cal);
   const ancient = isMegalithic(cal) || isTally(cal);

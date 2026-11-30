@@ -1285,3 +1285,40 @@ button[aria-current="date"] .gg-pace.back { fill: var(--accent-ink); }
 .how-jump-btn:hover { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
 .how-jump-btn:focus-visible, #how-try-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #how-try-title { scroll-margin-top: 16px; }
+
+/* 10-minute lessons (lessons.js). */
+.lessons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 4px; font-size: 0.88rem; }
+.lessons-label { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.lessons ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.lessons a { display: inline-block; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; background: var(--surface); }
+.lessons a:hover { border-color: var(--accent); }
+.lessons a[aria-current="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); color: var(--accent); font-weight: 600; }
+.lessons a:focus-visible, .lesson-panel a:focus-visible, .lesson-panel button:focus-visible, .lesson-back:focus-visible, #lesson-title:focus-visible, #how-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lesson-panel { flex-basis: 100%; max-width: 880px; margin: 0 auto 4px; border-top: 3px solid var(--accent); box-sizing: border-box; }
+.lesson-panel h2 { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; margin: 0 0 6px; }
+.lesson-panel h3 { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 14px 0 4px; }
+.lesson-panel p { margin: 0 0 8px; line-height: 1.5; font-size: 0.93rem; }
+.lesson-panel .story-kicker { font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
+.lesson-tools { color: var(--muted); font-size: 0.82rem !important; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.lesson-tools a { color: var(--accent); overflow-wrap: anywhere; }
+.lesson-close, .link-button { font: inherit; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; color: var(--ink); cursor: pointer; }
+.link-button { border: none; padding: 0; color: var(--accent); text-decoration: underline; }
+.lesson-steps { margin: 0; padding-left: 22px; }
+.lesson-steps li { margin-bottom: 8px; }
+.lesson-links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px !important; }
+.lesson-links a { display: inline-block; padding: 3px 9px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.88rem; }
+.lesson-links a.same-day::before { content: "Same R.D. · "; font-weight: 400; color: var(--muted); }
+.lesson-notes { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--bg); }
+.lesson-notes summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+.lesson-notes[open] summary { margin-bottom: 6px; }
+.lesson-next { text-align: right; }
+.lesson-next a { color: var(--accent); }
+.lesson-back { position: fixed; right: 16px; bottom: 16px; z-index: 20; font: inherit; font-weight: 600; font-size: 0.88rem; color: var(--accent-ink); background: var(--accent); border: none; border-radius: 999px; padding: 8px 14px; box-shadow: var(--shadow); cursor: pointer; }
+.lessons { flex-basis: 100%; }
+#lesson-title, #how-title { scroll-margin-top: 12px; }
+.lessons-toggle { font: inherit; background: none; border: 1px solid transparent; border-radius: 999px; padding: 3px 8px 3px 0; cursor: pointer; color: var(--accent); }
+.lessons-toggle:hover .lessons-label { text-decoration: underline; }
+.lessons-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lessons-caret { color: var(--accent); }
+/* display rules above must not override the hidden attribute. */
+.lessons[hidden], .lessons ul[hidden], .lesson-panel[hidden], .lesson-back[hidden] { display: none !important; }

@@ -168,6 +168,27 @@ checks.push(['Tab from the activity heading reaches the example link', await pag
 await page.keyboard.press('Enter');
 await page.waitForTimeout(600);
 checks.push(['the example opens Gregorian 29 February 2000', await page.textContent('#date-main'), gregorian.format({ year: 2000, month: 2, day: 29 })]);
+// 10-minute lessons: a short share link opens the lesson at its first example, and the lesson survives date and calendar changes.
+const shown = (sel) => page.evaluate((x) => { const el = document.querySelector(x); return String(!!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0); }, sel);
+await page.goto(`${BASE}#cal=gregorian&rd=${RD}`, { waitUntil: 'networkidle' });
+checks.push(['lessons are hidden until their tab is clicked', await shown('#lessons-list'), 'false']);
+await page.locator('#lessons-toggle').click();
+checks.push(['clicking the lessons tab lists them', await shown('#lessons-list'), 'true']);
+await page.goto(`${BASE}#lesson=names`, { waitUntil: 'networkidle' });
+checks.push(['a lesson link opens its first example', await hash(), '#cal=balinese&rd=739994&lesson=names']);
+await page.keyboard.press('ArrowRight');
+checks.push(['the lesson stays open after a date change', await hash(), '#cal=balinese&rd=739995&lesson=names']);
+await page.locator('#lesson-panel a', { hasText: 'Same day, Gregorian' }).click();
+checks.push(['a same-day lesson link keeps the R.D. on another calendar', await hash(), '#cal=gregorian&rd=739995&lesson=names']);
+checks.push(['the lesson panel is still shown', String(await page.evaluate(() => !document.getElementById('lesson-panel').hidden)), 'true']);
+await page.locator('#lessons-toggle').click();
+checks.push(['clicking the lessons tab again hides the lesson, keeping calendar and date', await hash(), '#cal=gregorian&rd=739995']);
+checks.push(['…and hides the lesson panel', await shown('#lesson-panel'), 'false']);
+checks.push(['…and the list of lessons', await shown('#lessons-list'), 'false']);
+await page.locator('#lessons-toggle').click();
+await page.locator('#lessons-list a', { hasText: 'One day' }).click();
+await page.locator('#lesson-panel .lesson-close').click();
+checks.push(['Close lesson also leaves calendar and date', await hash(), '#cal=balinese&rd=739994']);
 for (const [label, actual, expected] of checks) {
   if (actual !== expected) problems.push(`[interaction] ${label}: got ${actual}, expected ${expected}`);
 }
