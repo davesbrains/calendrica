@@ -181,26 +181,11 @@ function mars(cal, d) {
  * run through the whole year (so a week can straddle two stations), with the
  * Gate Days — the three or four sols after the last full week — outside the
  * weeks. Each sol carries two names, like a Hindu civil day and its tithi: its
- * place in the week, and the true Deimos day, the fifth of Deimos's own 5.3-sol
+ * place in the civil Deimos week, and its Deimos sky-name, the fifth of Deimos's own 5.3-sol
  * cycle in force at midnight (so now and then one repeats). ◆ marks Twin Lamps,
  * nights with both moons up at midnight.
  */
 const TRUE_DEIMOS = ['Rise', 'High', 'Set', 'Dark', 'Watch'];
-const feastCache = new Map();
-function settlingFeast(cal, year) {
-  if (feastCache.has(year)) return feastCache.get(year);
-  const yearStart = cal.months(year)[0].startSol;
-  const yearSols = cal.months(year + 1)[0].startSol - yearStart;
-  let found = null;
-  for (let y = yearSols - 70; y <= yearSols && !found; y += 1) {
-    const msd = yearStart + y - 1;
-    if (P.marsStationOf(P.momentFromMarsSolDate(msd) + 0.5).station.name !== 'Settling') continue;
-    const wk = P.marsYearWeek(y, yearSols);
-    if (wk.day === 5 && P.deimosAspect(msd).aspect === 'high') found = { msd };
-  }
-  feastCache.set(year, found);
-  return found;
-}
 function marsSettlers(cal, d) {
   const W = WEEKS.mars.settlers;
   const st = P.marsStationOf(cal.lastRd + 0.5);
@@ -208,7 +193,7 @@ function marsSettlers(cal, d) {
   const l1 = P.MARS_STATIONS[st.index]?.ls ?? 360;
   const yearStart = cal.months(d.year)[0].startSol;
   const yearSols = cal.months(d.year + 1)[0].startSol - yearStart;
-  // Every sol of the station, with its year week (or Gate Day), Deimos at midnight and its true Deimos day.
+  // Every sol of the station, with its civil week (or Gate Day), Deimos at midnight and its sky-name (from the modelled position).
   const sols = [];
   let prevFifth = P.deimosAspect(st.startSol - 1).fifth;
   for (let s = 1; s <= st.sols; s += 1) {
@@ -223,7 +208,7 @@ function marsSettlers(cal, d) {
   }
   const now = sols.find((x) => x.s === st.sol);
   // The Settling Feast, a movable feast like Easter: the first Watchsol of the Settling with Deimos high at midnight.
-  const feast = settlingFeast(cal, d.year);
+  const feast = P.settlingFeast(d.year); // shared with the holiday table (src/planetary/feasts.js)
   const groups = [];
   for (const x of sols) {
     const key = x.wk.gate ? 'gate' : x.wk.week;
@@ -241,10 +226,10 @@ function marsSettlers(cal, d) {
       cells[col] = {
         label: x.s,
         rd: firstNoon(P.momentFromMarsSolDate(x.msd)),
-        name: x.wk.gate ? `Gate Day ${x.wk.gate}` : `${named}, true ${trueName}`,
+        name: x.wk.gate ? `Gate Day ${x.wk.gate}` : `${named} (sky-name ${trueName})`,
         sub: `${trueName}${x.repeat ? ' ²' : ''}`,
         current: x.s === st.sol,
-        title: `${st.station.name}, sol ${x.s} · ${named} · true Deimos day: ${trueName}${x.repeat ? ' again (a repeated Deimos day)' : x.skip ? ' (a Deimos day skipped before it)' : ''} · Deimos at midnight ${x.a.aspect === 'down' ? 'below the horizon' : `${x.a.altitude.toFixed(0)}° up`}${x.a.twinLamps ? ' · Twin Lamps: both moons up at midnight' : ''}${!x.wk.gate && col === 4 ? ' · rest' : ''}`,
+        title: `${st.station.name}, sol ${x.s} · ${named} · Deimos sky-name (modelled, approximate): ${trueName}${x.repeat ? ' again (repeated)' : x.skip ? ' (one skipped before it)' : ''} · Deimos at midnight ${x.a.aspect === 'down' ? 'below the horizon' : `${x.a.altitude.toFixed(0)}° up`}${x.a.twinLamps ? ' · Twin Lamps: both moons up at midnight' : ''}${!x.wk.gate && col === 4 ? ' · rest' : ''}`,
         glyph: { type: 'deimos', altitude: x.a.altitude, climbing: x.a.climbing, down: x.a.aspect === 'down', twin: x.a.twinLamps },
         rest: Boolean(x.wk.gate) || col === 4,
         feast: feast?.msd === x.msd,
@@ -256,12 +241,12 @@ function marsSettlers(cal, d) {
   const gateNote = now.wk.gate ? ` Today is Gate Day ${now.wk.gate} of ${now.wk.gates}: outside the weeks.` : '';
   return {
     title: `${st.station.name} · Year ${d.year}`,
-    subtitle: `Station ${st.index} of 6 · Lₛ ${l0}°–${l1}° · ${st.sols} sols: ${st.station.note}.${gateNote}${feast ? ` The Settling Feast this year: ${fmtDay(firstNoon(P.momentFromMarsSolDate(feast.msd)))}.` : ''}`,
-    key: 'Rows: the Deimos weeks of the year (a week can run across two stations). Small word: where the real Deimos is at midnight (² when it repeats a name). Arc: Deimos at midnight; ◆ Twin Lamps, both moons up. Shaded: Watchsol, the rest day, and the Gate Days. Outlined in silver: the Settling Feast.',
+    subtitle: `Station ${st.index} of 6 · Lₛ ${l0}°–${l1}° · ${st.sols} sols: ${st.station.note}.${gateNote}${feast ? ` The Settling Feast this year: ${fmtDay(firstNoon(feast.start))}.` : ' No Settling Feast this year: Deimos is not high at midnight on any Watchsol of the Settling.'}`,
+    key: 'Rows: the Deimos weeks of the year (a week can run across two stations). Small word: Deimos’s sky-name, from its modelled position at midnight (² when it repeats). Arc: Deimos at midnight; ◆ Twin Lamps, both moons up. Shaded: Watchsol, the rest day, and the Gate Days. Outlined in silver: the Settling Feast.',
     rowHead: 'Week',
     columns: W.days.map((n, i) => ({ label: n.replace(/sol$/, ''), name: n, sub: `sol ${i + 1}` })),
     rows,
-    note: `The Gatekeepers split their year into six stations by the weather, not into equal months. They count sols (Mars days) in Deimos weeks of five, running on through the whole year: ${Math.floor(yearSols / 5)} weeks, then ${yearSols % 5 || 5} Gate Days that belong to no week, a pause before the New Year, like the five extra days at the end of the ancient Egyptian year or the Maya Wayeb. Each sol has two names, as each day does in the Hindu calendar: its place in the week, and its true Deimos day, which says where the real moon is at midnight. The moon’s cycle is a little longer than five sols, so about one sol in sixteen repeats the name before it. On Twin Lamps nights both moons, Phobos and Deimos, are up at midnight. Their great feast, the Settling Feast, moves like Easter: it is the first Watchsol of the Settling on which Deimos is high at midnight.`,
+    note: `The Gatekeepers split their year into six stations by the weather, not into equal months. They count sols (Mars days) in Deimos weeks of five, running on through the whole year: ${Math.floor(yearSols / 5)} weeks, then ${yearSols % 5 || 5} Gate Days that belong to no week, a pause before the New Year, like the five extra days at the end of the ancient Egyptian year or the Maya Wayeb. Each sol has two names, as each day does in the Hindu calendar: its place in the civil week, which is a fixed count of five, and its Deimos sky-name, which follows where Deimos is at midnight over Jezero in our model (Deimos’s mean orbit, so approximate to a few degrees). Deimos’s cycle is a little longer than five sols, so about one sol in sixteen repeats the sky-name before it. On Twin Lamps nights both moons, Phobos and Deimos, are up at midnight. Their great feast, the Settling Feast, moves like Easter: it is the first Watchsol of the Settling on which Deimos is high at midnight.`,
   };
 }
 
@@ -272,8 +257,13 @@ const GANYMEDE = 7.15455296;
 const EUROPA = 3.551181041;
 function jupiter(cal, d) {
   const lens = getLens();
-  if (lens === 'settlers') return jupiterSettlers(cal, d);
-  const W = WEEKS.jupiter.indigenous;
+  if (lens === 'settlers') return cloudDivers(cal, d);
+  if (lens === 'indigenous') return floaters(cal, d);
+  return jupiterMoons(cal, d, 'science');
+}
+/** Jupiter's Science card (Ganymede orbits), or the Tideborn's slow pulls (lens 'indigenous', on Europa's tab). */
+function jupiterMoons(cal, d, lens) {
+  const W = WEEKS.europa.indigenous;
   const week = Math.floor((cal.lastRd + 0.5 - d.yearStart) / GANYMEDE) + 1;
   const rows = [];
   for (let w = week - 3; w <= week + 4; w += 1) {
@@ -320,8 +310,13 @@ function jupiter(cal, d) {
 const TITAN = 15.945421;
 function saturn(cal, d) {
   const lens = getLens();
-  if (lens === 'settlers') return saturnSettlers(cal, d);
-  const W = WEEKS.saturn.indigenous;
+  if (lens === 'settlers') return ringStations(cal, d);
+  if (lens === 'indigenous') return hexagonRiders(cal, d);
+  return saturnTitan(cal, d, 'science');
+}
+/** Saturn's Science card (Titan days), or the Slow Ones' rains (lens 'indigenous', on Titan's tab). */
+function saturnTitan(cal, d, lens) {
+  const W = WEEKS.titan.indigenous;
   if (lens === 'indigenous') {
     // The Slow Ones: a Saturn season is a season; an Earth year is a moment of it.
     const rainNames = ['The rain moving north', 'The northern rains', 'The rain moving south', 'The southern rains'];
@@ -382,8 +377,8 @@ function saturn(cal, d) {
 
 function uranus(cal, d) {
   const lens = getLens();
-  if (lens === 'settlers') return uranusSettlers(cal, d);
-  if (lens === 'indigenous') return uranusIndigenous(cal, d);
+  if (lens === 'settlers') return driftholds(cal, d);
+  if (lens === 'indigenous') return stormSingers(cal, d);
   // Science: the Earth years of this panel, each with where the Sun stands over Uranus.
   const N = lensNames('uranus', lens);
   const g0 = gregorianFromFixed(Math.floor(d.panelStart)).year;
@@ -412,8 +407,8 @@ function uranus(cal, d) {
 const TRITON = 5.876854;
 function neptune(cal, d) {
   const lens = getLens();
-  if (lens === 'settlers') return neptuneSettlers(cal, d);
-  if (lens === 'indigenous') return neptuneIndigenous(cal, d);
+  if (lens === 'settlers') return windriders(cal, d);
+  if (lens === 'indigenous') return darkSpotFolk(cal, d);
   // Science: Triton's orbits around the current one, in Earth days.
   const rows = [];
   for (let c = d.tritonCycle - 4; c <= d.tritonCycle + 4; c += 1) {
@@ -520,7 +515,7 @@ function venusSettlers(cal, d) {
 /** Jupiter (Callisto): Ganymede weeks, seven to a great month of three Callisto days. */
 const CALLISTO = 16.6890184;
 function jupiterSettlers(cal, d) {
-  const W = WEEKS.jupiter.settlers;
+  const W = WEEKS.callisto.settlers;
   const week = Math.floor((cal.lastRd + 0.5 - d.yearStart) / GANYMEDE) + 1;
   const great = Math.floor((week - 1) / 7) + 1;
   const rows = [];
@@ -555,7 +550,7 @@ function jupiterSettlers(cal, d) {
  * in a leap year: four in seven), the 675th the Lantern Day.
  */
 function saturnSettlers(cal, d) {
-  const W = WEEKS.saturn.settlers;
+  const W = WEEKS.titan.settlers;
   const r = P.titanReckoning(cal.lastRd + 0.5);
   const rows = [];
   const dayLabel = (yr, ld) => (ld === 675 ? 'the Lantern Day' : `long day ${ld}`);
@@ -608,7 +603,7 @@ function uranusSettlers(cal, d) {
   }
   const meetingNo = Math.floor((t - d.panelStart) / MEETING) + 1;
   return {
-    title: `Meeting ${meetingNo} · ${lensNames('uranus', 'settlers').panels[d.panel - 1].en}`,
+    title: `Meeting ${meetingNo} · ${lensNames('titania', 'settlers').panels[d.panel - 1].en}`,
     facePrefix: `Meeting ${meetingNo}`,
     subtitle: 'Titania weeks of nine sleeps; months from one meeting of Titania and Oberon to the next',
     key: 'Shaded: Rest and Hearth, the two rest days. ◆ a Meeting, the start of a month. An empty cell: a week one sleep short (Titania’s orbit is 8.7 days).',
@@ -627,16 +622,15 @@ function uranusSettlers(cal, d) {
 export function archivistLongCount(d) {
   const shelf = Math.ceil(d.year / 3);
   const volume = ((d.year - 1) % 3) + 1;
-  const quintet = Math.floor((d.tritonCycle - 1) / 5) + 1;
-  const week = ((d.tritonCycle - 1) % 5) + 1;
+  const { quintet, week } = P.tritonQuintet(d.tritonCycle);
   const day = Math.min(d.stationDay, 6);
   return { shelf, volume, quintet, week, day, text: `${shelf}.${volume}.${quintet}.${week}.${day}` };
 }
 
 /** Neptune (Triton): backward weeks of six sleeps, five to a quintet. */
 function neptuneSettlers(cal, d) {
-  const W = WEEKS.neptune.settlers;
-  const quintet = Math.floor((d.tritonCycle - 1) / 5) + 1;
+  const W = WEEKS.triton.settlers;
+  const { quintet } = P.tritonQuintet(d.tritonCycle);
   const rows = [];
   for (let c = (quintet - 1) * 5 + 1; c <= quintet * 5; c += 1) {
     const start = d.yearStart + (c - 1) * TRITON;
@@ -860,7 +854,7 @@ function marsIndigenous(cal, d) {
 
 /** Uranus: the Migrants follow the light under the ice, in stretches of how fast it moves between the poles. */
 function uranusIndigenous(cal, d) {
-  const N = lensNames('uranus', 'indigenous');
+  const N = lensNames('titania', 'indigenous');
   const g0 = gregorianFromFixed(Math.floor(d.panelStart)).year;
   const end = d.yearStart + ((d.yearEnd - d.yearStart) * d.panel) / 4;
   const g1 = gregorianFromFixed(Math.floor(end)).year;
@@ -912,7 +906,7 @@ function neptuneIndigenous(cal, d) {
     glyph: { type: 'dec', dec: it.l, max: 52 },
   }), (state, n) => `${state} · ${n * 5} yr`);
   return {
-    title: `${lensNames('neptune', 'indigenous').year.en} ${d.year} · Triton’s seasons`,
+    title: `${lensNames('triton', 'indigenous').year.en} ${d.year} · Triton’s seasons`,
     subtitle: 'Seasons of Triton, as the Fallen feel the geysers wake and sleep',
     key: 'Each row is a season, with its length in years; each cell is five years. Bar and number: how far north (up) or south the Sun stands over Triton, up to 52°.',
     rowHead: 'Season',
@@ -922,11 +916,330 @@ function neptuneIndigenous(cal, d) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// The peoples of the giant planets themselves. Their cards are drawn like an
+// Earth month: a named month, its weeks as rows, named days across the top,
+// the days numbered through the month, today highlighted, and holidays marked
+// with a dot and listed underneath.
+
+const hhmmOf = (t) => `${String(Math.floor((((t % 1) + 1) % 1) * 24)).padStart(2, '0')}:${String(Math.floor((((t * 24) % 1) + 1) % 1 * 60)).padStart(2, '0')}`;
+
+/**
+ * An Earth-style month card. `weeks`: [{ label, name, title, cells: [{ t0, t1, name, title, glyph, rest, holiday }] }],
+ * cells in order through the month; days are numbered 1… through it.
+ */
+function monthCard({ t, title, facePrefix, subtitle, key, rowHead, columns, columnGroups, weeks, note }) {
+  let day = 0;
+  const holidays = [];
+  const rows = weeks.map((w) => ({
+    label: w.label,
+    name: w.name,
+    title: w.title,
+    cells: w.cells.map((c) => {
+      if (!c) return null;
+      day += 1;
+      const rd = Math.floor((c.t0 + c.t1) / 2);
+      if (c.holiday) holidays.push({ day, name: c.holiday, rd, note: c.holidayNote });
+      return {
+        label: day,
+        rd,
+        keep: true,
+        current: t >= c.t0 && t < c.t1,
+        name: `${c.name}, day ${day}`,
+        title: `Day ${day} · ${c.name} · from ${fmtDay(Math.floor(c.t0))} ${hhmmOf(c.t0)} U.T.${c.title ? ` · ${c.title}` : ''}${c.holiday ? ` · ${c.holiday}` : ''}${c.rest ? ' · rest' : ''}`,
+        glyph: c.glyph ?? null,
+        rest: c.rest,
+        holiday: Boolean(c.holiday),
+      };
+    }),
+  }));
+  return { title, facePrefix, subtitle, key, rowHead, columns, columnGroups, rows, note, holidays };
+}
+
+/** Slices [a, b) into consecutive spans of length len: [[t0, t1], …]. */
+const spans = (a, b, len) => { const out = []; for (let x = a; x < b - len * 0.05; x += len) out.push([x, Math.min(b, x + len)]); return out; };
+
+/** A moon's shadow on Jupiter's clouds at moment t (a shadow transit): the moons casting one. */
+const shadowsOnJupiter = (t) => P.galileanMoons(t).moons.filter((m) => !m.behind && Math.abs(m.x) < 1).map((m) => m.name);
+const shadowIn = (a, b) => { for (let x = a; x < b; x += 0.04) { const s = shadowsOnJupiter(x); if (s.length) return s; } return null; };
+/** Two moons' shadows on Jupiter at once (a double shadow transit), the rarer sight kept as a holiday. */
+const doubleShadowIn = (a, b) => { for (let x = a; x < b; x += 0.02) { const s = shadowsOnJupiter(x); if (s.length >= 2) return s; } return null; };
+
+/** Jupiter (the Cloud Divers): the shared Jovian great month, its Ganymede weeks, in doubles of two Jupiter turns. */
+const DIVER_DAYS = ['Lift', 'Drift', 'Sound', 'Trim', 'Haul', 'Rig', 'Watch', 'Dive', 'Port'];
+function cloudDivers(cal, d) {
+  const t = cal.lastRd + 0.5;
+  const dbl = 2 * P.solarDayLength('jupiter');
+  const great = Math.floor((t - d.yearStart) / (7 * GANYMEDE)) + 1;
+  const m0 = d.yearStart + (great - 1) * 7 * GANYMEDE;
+  const weeks = d3range(7).map((w) => {
+    const w0 = m0 + w * GANYMEDE;
+    return {
+      label: `Week ${w + 1}`, name: `Ganymede week ${w + 1}`,
+      cells: spans(w0, w0 + GANYMEDE, dbl).map(([a, b], k) => {
+        const shadow = shadowIn(a, b);
+        const two = doubleShadowIn(a, b);
+        return { t0: a, t1: b, name: DIVER_DAYS[k] ?? 'Port', title: shadow ? `${shadow.join(' and ')}’s shadow crosses the clouds` : '', glyph: { type: 'moons', count: shadow ? shadow.length : 0 }, rest: k >= 8, holiday: two ? `Shadow Day: ${two.join(' and ')} together` : null };
+      }),
+    };
+  });
+  return monthCard({
+    t, title: `Great month ${great} · Jovian Year ${d.year}`, facePrefix: `Great month ${great}`,
+    subtitle: 'The Jovian great month, seven Ganymede weeks, in doubles of two Jupiter turns (19.9 hours)',
+    key: 'Each row a Ganymede week; each cell a double, numbered through the month. Dots: moons whose shadows cross the clouds that double. Holiday dot: Shadow Day, two shadows at once. Shaded: Port, the rest double (when the week runs to nine).',
+    rowHead: 'Week', columns: DIVER_DAYS.map((n) => ({ label: n, name: n })), weeks,
+    note: 'Jupiter turns every 9 hours 56 minutes, too fast to live by, so the Cloud Divers sleep through one turn and work the next: two turns make their day, the double. They keep the Jovian civil calendar shared with Callisto, where crews come from: the Ganymede week (8 or 9 doubles) and the great month of seven weeks. Shadow Days, when two moons’ shadows cross Jupiter at once, are double shadow transits computed from the moons’ modelled positions (Meeus, lower accuracy); whether a particular station is under the shadow is not modelled.',
+  });
+}
+
+/** Jupiter (the Floaters): circuits of the Great Red Spot, in turns, through the month of the Dim Light (Callisto). */
+const SPOT = 4.5; // days for the Spot's rim winds to go round (roughly 4–5 days; a story value)
+function floaters(cal, d) {
+  const t = cal.lastRd + 0.5;
+  const turn = P.solarDayLength('jupiter');
+  // The month: from one passing of the Dim Light (Callisto between Jupiter and the Sun) to the next.
+  const S = P.moonDayLength('callisto');
+  const m0 = t - (((P.moonSky('callisto', t).localTime % 24) + 24) % 24) / 24 * S;
+  const rims = WEEKS.jupiter.indigenous.rims;
+  const weeks = [];
+  for (let k = 0; m0 + k * SPOT < m0 + S; k += 1) {
+    const w0 = m0 + k * SPOT;
+    weeks.push({
+      label: `Circuit ${k + 1}`, name: `Spot circuit ${k + 1}`,
+      cells: spans(w0, Math.min(w0 + SPOT, m0 + S), turn).map(([a, b], j) => {
+        const shadow = shadowIn(a, b);
+        const rim = rims[Math.min(3, Math.floor((((a - w0) / SPOT) * 4)))];
+        const two = doubleShadowIn(a, b);
+        return { t0: a, t1: b, name: `${rim}, turn ${j + 1}`, title: shadow ? `${shadow.join(' and ')}’s shadow passing` : '', glyph: shadow ? { type: 'moons', count: shadow.length } : null, holiday: two ? 'The Great Passing Dark' : null, holidayNote: two ? `${two.join(' and ')}’s shadows together` : null };
+      }),
+    });
+  }
+  return monthCard({
+    t, title: `The Dim Light’s month · Long warmth ${d.year}`, facePrefix: 'Dim Light’s month',
+    subtitle: 'A month from one passing of the Dim Light (Callisto) to the next, in circuits of the Great Red Spot, counted in turns',
+    key: 'Each row a circuit of the Spot (about 4.5 days); each cell a turn of Jupiter (9.9 hours), numbered through the month, in its quarter of the rim. Dots: a moon’s shadow passing (the Passing Dark); holiday dot: the Great Passing Dark, two shadows at once.',
+    rowHead: 'Circuit', columns: d3range(11).map((i) => ({ label: String(i + 1) })),
+    columnGroups: [{ label: 'North rim', span: 3 }, { label: 'West rim', span: 3 }, { label: 'South rim', span: 3 }, { label: 'East rim', span: 2 }],
+    weeks,
+    note: 'The Floaters ride the rim of the Great Red Spot, a storm wider than Earth that has turned for centuries. Its rim winds carry them round in roughly four to five days (4.5 here): their week, felt as the rim swinging north, west, south and east. Their day is Jupiter’s turn of light and dark. Their month runs from one passing of the Dim Light, Callisto, to the next, 16.75 days. Shadows are shadow transits from the moons’ modelled positions (whether they cross the Spot itself is not modelled); the circuit time is a story value.',
+  });
+}
+
+/** Saturn (the ring stations): the Saturnian civil month (a Titan long day) in its four haze weeks, counted in Saturn turns. */
+const RING_DAYS = ['Ringrise', 'Spoke', 'Gap', 'Arc', 'Shadow', 'Keeler', 'Cassini', 'Encke', 'Rest'];
+function ringStations(cal, d) {
+  const t = cal.lastRd + 0.5;
+  const turn = P.solarDayLength('saturn');
+  const r = P.titanReckoning(t);
+  const W = WEEKS.saturn.settlers;
+  const B = P.sunFromPlanet('saturn', t).declination;
+  const weeks = W.quarters.map((q, k) => {
+    const w0 = r.start + (k * TITAN) / 4;
+    return {
+      label: q, name: `${q} week`,
+      cells: spans(w0, w0 + TITAN / 4, turn).map(([a, b], j) => {
+        const thin = Math.abs(P.sunFromPlanet('saturn', a).declination) < 0.5;
+        return { t0: a, t1: b, name: RING_DAYS[Math.min(j, 8)], glyph: { type: 'phase', phase: ((((a + b) / 2 - r.start) / TITAN) % 1) }, rest: j >= 8, holiday: thin ? 'The Thin Day: the rings edge-on' : (r.lantern ? 'The Lantern Day' : null) };
+      }),
+    };
+  });
+  return monthCard({
+    t, title: `${r.lantern ? 'The Lantern Day' : `Long day ${r.longDay}`} · Saturn Year ${r.year}`, facePrefix: r.lantern ? 'Lantern Day' : `Long day ${r.longDay}`,
+    subtitle: `The Saturnian civil month (one Titan orbit), in its four haze weeks, counted in Saturn turns of 10.7 hours · the rings ${Math.abs(B) < 5 ? 'nearly edge-on' : `open ${Math.abs(B).toFixed(0)}°`}`,
+    key: 'Each row a week, each cell a Saturn turn, numbered through the month. Dial: Titan on its orbit, the month’s clock. Shaded: Rest, the ninth turn.',
+    rowHead: 'Week', columns: RING_DAYS.map((n) => ({ label: n, name: n })), weeks,
+    note: 'Saturn’s gravity at the cloud tops is almost exactly Earth’s, so the ring stations float there on hot-hydrogen balloons, under the rings. Saturn turns every 10 hours 40 minutes; the stations count those turns, but share the civil calendar of the Titan settlers: a month of one Titan orbit (16 days) in four haze weeks, so the whole Saturn system keeps one calendar. The turns are named for the rings: Cassini, Encke and Keeler are real gaps in them.',
+  });
+}
+
+/** Saturn (the Hexagon Riders): laps of the north polar Hexagon, six sides each, three laps to a span. */
+const HEX_LAP = 10;
+function hexagonRiders(cal, d) {
+  const t = cal.lastRd + 0.5;
+  const lap = Math.floor((t - d.yearStart) / HEX_LAP) + 1;
+  const span0 = d.yearStart + Math.floor((lap - 1) / 3) * 3 * HEX_LAP;
+  const spanNo = Math.floor((lap - 1) / 3) + 1;
+  const sides = WEEKS.saturn.indigenous.days;
+  const weeks = d3range(3).map((k) => {
+    const w0 = span0 + k * HEX_LAP;
+    return {
+      label: `Lap ${(spanNo - 1) * 3 + k + 1}`, name: `Lap ${(spanNo - 1) * 3 + k + 1}`,
+      cells: sides.map((side, j) => {
+        const a = w0 + (j * HEX_LAP) / 6;
+        const b = a + HEX_LAP / 6;
+        const dec = P.sunFromPlanet('saturn', (a + b) / 2).declination;
+        const light = 12 + dec; // the Sun's highest at 78° N
+        return { t0: a, t1: b, name: side, title: light < 0 ? 'polar night: the Sun never rises' : light > 24 ? 'the Sun never sets' : `the Sun up to ${light.toFixed(0)}° above the horizon`, glyph: { type: 'ground', lit: light > 0 } };
+      }),
+    };
+  });
+  return monthCard({
+    t, title: `Span ${spanNo} · Pole year ${d.year}`, facePrefix: `Span ${spanNo}`,
+    subtitle: 'A span of three laps of the Hexagon; each lap six sides, each side about 1.7 days',
+    key: 'Each row a lap of the north polar Hexagon (about 10 days); each cell a side, numbered through the span. Disc: whether the Sun rises over the Hexagon (78° N) that side; hollow in the polar night.',
+    rowHead: 'Lap', columns: sides.map((n) => ({ label: n.replace(' side', ''), name: n, sub: 'side' })), weeks,
+    note: 'The Hexagon is a real six-sided jet stream around Saturn’s north pole, each side wider than Earth. Its winds carry the Riders round in roughly ten days (a story value): their week, a side a day. They count laps in threes, as many Earth peoples counted in threes or tens. At 78° north the Sun is gone for years in the northern winter and never sets in summer.',
+  });
+}
+
+/** Uranus (the Driftholds, at 30° N): tendays of ten turns, four to a month, with Titania’s place each turn. */
+function driftholds(cal, d) {
+  const t = cal.lastRd + 0.5;
+  const turn = P.solarDayLength('uranus');
+  const ten = 10 * turn;
+  const tenday = Math.floor((t - d.yearStart) / ten) + 1;
+  const month = Math.floor((tenday - 1) / 4) + 1;
+  const m0 = d.yearStart + (month - 1) * 4 * ten;
+  const days = WEEKS.uranus.settlers.days;
+  const dec = P.sunFromPlanet('uranus', t).declination;
+  const lat = 30;
+  const cosH = -Math.tan((lat * Math.PI) / 180) * Math.tan((dec * Math.PI) / 180);
+  const daylight = cosH >= 1 ? 0 : cosH <= -1 ? 1 : Math.acos(cosH) / Math.PI;
+  const weeks = d3range(4).map((k) => {
+    const w0 = m0 + k * ten;
+    return {
+      label: `Tenday ${(month - 1) * 4 + k + 1}`, name: `Tenday ${(month - 1) * 4 + k + 1}`,
+      cells: days.map((nm, j) => {
+        const a = w0 + j * turn;
+        const tita = P.moonMeanLongitude('titania', a + turn / 2);
+        return { t0: a, t1: a + turn, name: nm, glyph: { type: 'phase', phase: (tita / 360) % 1 }, rest: j === 9 };
+      }),
+    };
+  });
+  return monthCard({
+    t, title: `Month ${month} · Uranus Year ${d.year}`, facePrefix: `Month ${month}`,
+    subtitle: `Four tendays of ten Uranus turns (17.2 hours) · at 30° N the Sun is up ${daylight >= 0.999 ? 'all the time' : daylight <= 0.001 ? 'not at all' : `${Math.round(daylight * 24 * 0.718)} of each turn’s 17 hours`}`,
+    key: 'Each row a tenday; each cell a turn of Uranus, numbered through the month. Dial: Titania on its orbit. Shaded: Restturn.',
+    rowHead: 'Tenday', columns: days.map((n, i) => ({ label: i < 9 ? String(i + 1) : 'Rest', name: n })), weeks,
+    note: 'Uranus turns once every 17.2 hours, backwards. The Driftholds float at 30° north at nine-tenths of Earth’s gravity, and count turns in tens: a tenday is 7.2 Earth days, close to an Earth week, handy for keeping in touch with home. Their real seasons are the light: at 30° north the Sun stays up for years in summer and is gone for years in winter. Each turn is one habitat day (the Science view’s everyday date): in the first panel of the year, tenday n holds habitat days 10n − 9 to 10n; habitat days restart at each panel, while tendays run on through the year.',
+  });
+}
+
+/** Uranus (the Storm Singers): verses of ten beats (turns), four to a song-month, with the storm season. */
+const STORM_BEATS = ['Low', 'Swell', 'Rise', 'Crash', 'Roll', 'Hush', 'Murmur', 'Gather', 'Peak', 'Still'];
+function stormSingers(cal, d) {
+  const t = cal.lastRd + 0.5;
+  const turn = P.solarDayLength('uranus');
+  const ten = 10 * turn;
+  const verse = Math.floor((t - d.yearStart) / ten) + 1;
+  const song = Math.floor((verse - 1) / 4) + 1;
+  const m0 = d.yearStart + (song - 1) * 4 * ten;
+  const ls = d.ls;
+  const storminess = (1 + Math.cos((2 * ls * Math.PI) / 180)) / 2; // highest near the equinoxes (a simple model)
+  const weeks = d3range(4).map((k) => {
+    const w0 = m0 + k * ten;
+    return {
+      label: `Verse ${(song - 1) * 4 + k + 1}`, name: `Verse ${(song - 1) * 4 + k + 1}`,
+      cells: STORM_BEATS.map((nm, j) => ({ t0: w0 + j * turn, t1: w0 + (j + 1) * turn, name: nm, rest: j === 9 })),
+    };
+  });
+  return monthCard({
+    t, title: `Song ${song} · Long song ${d.year}`, facePrefix: `Song ${song}`,
+    subtitle: `Four verses of ten beats (each a Uranus turn of 17.2 hours) · storm season: ${storminess > 0.75 ? 'the great storms' : storminess > 0.35 ? 'rising and falling' : 'the deep calm'}`,
+    key: 'Each row a verse, each cell a beat (one turn of Uranus), numbered through the song. Shaded: Still, the rest beat.',
+    rowHead: 'Verse', columns: STORM_BEATS.map((n) => ({ label: n, name: n })), weeks,
+    note: 'Deep in the warm water clouds, the Storm Singers never see light. They feel the planet turn through the rumble of distant storms, and count their beats in tens, a verse to every ten turns (the Driftholds learned the tenday from them). Their years are storm seasons: Uranus’s big storms flared around the 2007 equinox and in 2014. The season shown is a simple model, highest near the equinoxes, not a forecast.',
+  });
+}
+
+/** Neptune (the Windriders): station days stretched by the backward wind, Triton weeks, five to a quintet. */
+const WIND_DAYS = ['Gale', 'Gust', 'Drift', 'Shear', 'Lull', 'Squall', 'Calm', 'Leap'];
+const LAP = 155600 / (400 * 3.6) / 24; // a lap of Neptune on the 400 m/s equatorial wind, in days (about 4.5)
+function windriders(cal, d) {
+  const t = cal.lastRd + 0.5;
+  const sday = 1 / (1 / P.solarDayLength('neptune') - 1 / LAP); // the station's day, riding against the spin (about 18.9 hours)
+  const { quintet } = P.tritonQuintet(d.tritonCycle);
+  const q0 = d.yearStart + (quintet - 1) * 5 * TRITON;
+  const lapNo = (x) => Math.floor((x - d.yearStart) / LAP);
+  const weeks = d3range(5).map((k) => {
+    const w0 = q0 + k * TRITON;
+    return {
+      label: `Week ${(quintet - 1) * 5 + k + 1}`, name: `Triton week ${(quintet - 1) * 5 + k + 1}`,
+      cells: spans(w0, w0 + TRITON, sday).map(([a, b], j) => {
+        const lapped = lapNo(b) > lapNo(a);
+        return { t0: a, t1: b, name: WIND_DAYS[Math.min(j, 7)], glyph: lapped ? { type: 'meeting' } : null, rest: j === 7, holiday: lapped ? 'Lap Day' : null, holidayNote: lapped ? `lap ${lapNo(b)} of the planet` : null };
+      }),
+    };
+  });
+  return monthCard({
+    t, title: `Quintet ${quintet} · Long orbit ${d.year}`, facePrefix: `Quintet ${quintet}`,
+    subtitle: `Five Triton weeks, in station days of about ${(sday * 24).toFixed(1)} hours`,
+    key: 'Each row a Triton week; each cell a station day, numbered through the quintet. ◆ Lap Day: the wind has carried the station right round Neptune. Shaded: Leap, the eighth day when a week runs long.',
+    rowHead: 'Week', columns: WIND_DAYS.map((n) => ({ label: n, name: n })), weeks,
+    note: `Neptune turns every 16.1 hours, but its equatorial winds blow about 1,400 km/h the other way, the fastest in the solar system. A station riding them goes round the planet backwards every ${(LAP).toFixed(1)} days, which stretches its day to about ${(sday * 24).toFixed(1)} hours, a length people can live by. The Windriders keep the Triton week and five-week quintet shared with the Archivists, so they can trade records.`,
+  });
+}
+
+/** Neptune (the Dark Spot Folk): loops of their dark storm, in turns, four loops to a month. */
+const LOOP = 8; // days for a loop round a dark spot (not measured; a story value)
+const SPOT_BORN = fixedFromGregorian({ year: 2018, month: 9, day: 1 }); // Hubble found a new northern dark spot in 2018
+function darkSpotFolk(cal, d) {
+  const t = cal.lastRd + 0.5;
+  const turn = P.solarDayLength('neptune');
+  const loop = Math.floor((t - SPOT_BORN) / LOOP) + 1;
+  const month = Math.floor((loop - 1) / 4) + 1;
+  const m0 = SPOT_BORN + (month - 1) * 4 * LOOP;
+  const weeks = d3range(4).map((k) => {
+    const w0 = m0 + k * LOOP;
+    return {
+      label: `Loop ${(month - 1) * 4 + k + 1}`, name: `Loop ${(month - 1) * 4 + k + 1}`,
+      cells: spans(w0, w0 + LOOP, turn).map(([a, b], j) => ({ t0: a, t1: b, name: `turn ${j + 1}` })),
+    };
+  });
+  const age = (t - SPOT_BORN) / 365.25;
+  return monthCard({
+    t, title: `Month ${month} of the Spot of 2018`, facePrefix: `Spot month ${month}`,
+    subtitle: `Four loops of their storm, in Neptune turns (16.1 hours) · the Spot is ${age.toFixed(1)} years old`,
+    key: 'Each row a loop round the dark spot; each cell a turn of Neptune, numbered through the month.',
+    rowHead: 'Loop', columns: d3range(12).map((i) => ({ label: String(i + 1) })), weeks,
+    note: 'Neptune’s great dark spots are storms the size of continents that form and fade within a few years: Voyager 2 saw one in 1989 that was gone by 1994, and Hubble found a new one in 2018. The Dark Spot Folk live in one and count time from its birth. A loop round the storm is a story value (8 days); real spot winds are not well measured. When their storm dies, the people must find another, and the count begins again.',
+  });
+}
+
+const d3range = (n) => Array.from({ length: n }, (_, i) => i);
+
+/** The moon peoples' cards (on the Moons row), by moon and lens, read through their planet's calendar. */
+const MOON_PEOPLE_CARDS = {
+  callisto: { settlers: (c, d) => jupiterSettlers(c, d) },
+  europa: { indigenous: (c, d) => jupiterMoons(c, d, 'indigenous') },
+  titan: { settlers: (c, d) => saturnSettlers(c, d), indigenous: (c, d) => saturnTitan(c, d, 'indigenous') },
+  titania: { settlers: (c, d) => uranusSettlers(c, d), indigenous: (c, d) => uranusIndigenous(c, d) },
+  triton: { settlers: (c, d) => neptuneSettlers(c, d), indigenous: (c, d) => neptuneIndigenous(c, d) },
+};
+/** A moon people's card, given their planet's calendar and date. */
+export function moonPeopleCard(moon, lens, cal, d, rd) {
+  const make = MOON_PEOPLE_CARDS[moon]?.[lens];
+  return make ? finishGrid(make({ ...cal, lastRd: rd }, d), rd) : null;
+}
+
 const PROVIDERS = { mercury, venus, mars, jupiter, saturn, uranus, neptune };
 
 /** The calendar card for a planetary calendar at date d (selected Earth date rd). */
 export function planetGrid(cal, d, rd) {
-  const g = PROVIDERS[cal.planet]?.({ ...cal, lastRd: rd }, d);
+  return finishGrid(PROVIDERS[cal.planet]?.({ ...cal, lastRd: rd }, d), rd);
+}
+/**
+ * The headline date in a people's view: the card's title, the current row and
+ * the current cell, so the headline names the convention the view shows. Null
+ * in the Science view (its headline is the Science count).
+ */
+export function lensHeadline(cal, d, rd) {
+  if (getLens() === 'science') return null;
+  const g = planetGrid(cal, d, rd);
+  if (!g) return null;
+  for (const r of g.rows) {
+    const i = r.cells.findIndex((c) => c?.current);
+    if (i < 0) continue;
+    const cell = r.cells[i];
+    const day = cell.name ?? g.columns[i]?.name ?? g.columns[i]?.label;
+    const row = r.name ?? r.label;
+    return [g.title, row && !g.title.includes(row) ? row : null, day].filter(Boolean).join(' · ');
+  }
+  return g.title;
+}
+
+/** Mark today's cell and tidy repeated row labels. */
+function finishGrid(g, rd) {
   if (!g) return null;
   for (const row of g.rows) for (const c of row.cells) if (c && !c.keep && c.rd === rd) c.current = true;
   // A row label that repeats the row heading ("Week 282" under "Week") shows just its number; the full name stays for the face.

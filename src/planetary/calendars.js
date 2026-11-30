@@ -177,6 +177,13 @@ export function titanReckoning(t) {
   return { year, longDay, leap, length: leap ? 675 : 674, lantern: longDay === 675, start, day: Math.floor(t - start) + 1 };
 }
 
+/**
+ * Neptune's Triton weeks grouped in fives (the Archivists' and Windriders'
+ * quintets): Triton cycle c (from 1, counted from the equinox) is week
+ * ((c − 1) mod 5) + 1 of quintet ⌊(c − 1) / 5⌋ + 1.
+ */
+export const tritonQuintet = (cycle) => ({ quintet: Math.floor((cycle - 1) / 5) + 1, week: ((cycle - 1) % 5) + 1 });
+
 function uranus(t) {
   const base = giant('uranus')(t);
   const panel = Math.floor(base.ls / 90) + 1;
@@ -204,27 +211,27 @@ export const PLANETARY_CALENDARS = Object.freeze([
     id: 'planet-mercury', planet: 'mercury', name: 'Mercury',
     script: 'mandalorian', style: { width: 'narrow', weight: 'regular', spacing: 'tight', note: 'tall and narrow with sharp cuts and tight spacing' },
     clocks: '88-Earth-day orbit, 176-Earth-day solar day',
-    design: 'Two concentric orbit rings form one solar cycle; dawn, noon, dusk and midnight at the reference meridian. Habitats set their own workdays.',
+    design: 'Two concentric orbit rings form one solar cycle (176 Earth days, sunrise to sunrise at the reference meridian, longitude 0°); dawn, noon, dusk and midnight are marked there. The day count is Earth days since the current orbit began, not a habitat’s workday: each people keeps its own (see the Settlers and Indigenous views).',
     dateAt: mercury,
-    format: (d) => `Solar cycle ${d.cycle} · Orbit ${d.ring} · Day ${d.day} (${d.part})`,
+    format: (d) => `Solar cycle ${d.cycle} · Orbit ${d.ring} · Earth day ${d.day} of the orbit (${d.part} at the reference meridian)`,
     short: (d) => `${d.cycle} ${d.ring} ${String(d.day).padStart(2, '0')}`,
   },
   {
     id: 'planet-venus', planet: 'venus', name: 'Venus',
     script: 'aurebesh', style: { width: 'broad', weight: 'regular', spacing: 'generous', note: 'broad with generous spacing, pale lettering on deep navy' },
     clocks: '225-Earth-day orbit, 117-Earth-day solar day',
-    design: 'An outer dial tracks the orbit; an inner dial the work and light cycle of a cloud-top station drifting with the 4-day super-rotation.',
+    design: 'Three clocks, kept apart: the outer dial is the orbital year (225 Earth days, from the northern spring equinox); the inner dial is the station cycle, the light-and-work cycle of a cloud-top station assumed to drift round Venus with the super-rotating winds once every ~94 hours (a model value; the cloud tops circle in about 4 Earth days); and the ground below keeps its own slow solar day of 117 Earth days. “Hour” counts hours since the start of the current station cycle.',
     dateAt: venus,
-    format: (d) => `Year ${d.year} · Station cycle ${d.cycle} · Hour ${Math.floor(d.hour)} (${d.lit ? 'day' : 'night'})`,
+    format: (d) => `Year ${d.year} · Station cycle ${d.cycle} · Hour ${Math.floor(d.hour)} of ${Math.round(d.habitat * 24)} (station in ${d.lit ? 'sunlight' : 'darkness'})`,
     short: (d) => `${d.year} ${String(d.cycle).padStart(2, '0')} ${String(Math.floor(d.hour)).padStart(2, '0')}`,
   },
   {
     id: 'planet-mars', planet: 'mars', name: 'Mars',
     script: 'mandalorian', style: { width: 'wide', weight: 'heavy', spacing: 'even', note: 'stencil-cut with squared corners and wide counters' },
     clocks: 'about 668.6 sols per year, 24 h 39 m 35 s per sol',
-    design: 'Twelve 30° sectors of solar longitude with four seasonal gates; sols at the Airy-0 meridian govern dates.',
+    design: 'Science view: twelve months, each a 30° sector of solar longitude (Lₛ), with four seasonal gates; sols at the Airy-0 meridian govern dates. The Gatekeepers’ view divides the same year into six climate stations instead (Thaw Lₛ 0°, Cloudbelt 40°, Stillness 140°, Dustrise 180°, Storm 250°, Settling 330°), and the Deep Brine’s into four breaths: Month 1 and Thaw begin together at Lₛ 0°, then their numbering diverges (Thaw runs on to Lₛ 40°, through Month 2).',
     dateAt: mars,
-    format: (d) => `Year ${d.year} · Month ${d.month} · Sol ${d.sol}`,
+    format: (d) => `Year ${d.year} · Month ${d.month} (Lₛ ${(d.month - 1) * 30}°–${d.month * 30}°) · Sol ${d.sol}`,
     short: formatMarsDate,
     months: (year) => marsYearMonths(year - marsEraOffset()),
     time: (d) => formatMarsTime(d.mtc),
@@ -235,7 +242,7 @@ export const PLANETARY_CALENDARS = Object.freeze([
     clocks: '11.9-Earth-year orbit, roughly 10-hour rotation',
     design: 'A station almanac headed by the Jovian year, with rows for eclipses, transits and conjunctions of Io, Europa, Ganymede and Callisto.',
     dateAt: jupiter,
-    format: (d) => `Jovian Year ${d.year} · Sol ${d.sol}`,
+    format: (d) => `Jovian Year ${d.year} · Jovian day ${d.sol} (9.9-hour days since the equinox)`,
     short: (d) => `${d.year} ${d.sol}`,
     events: jovianEvents,
   },
@@ -243,27 +250,27 @@ export const PLANETARY_CALENDARS = Object.freeze([
     id: 'planet-saturn', planet: 'saturn', name: 'Saturn',
     script: 'aurebesh', style: { width: 'regular', weight: 'light', spacing: 'generous', note: 'light strokes and generous spacing along shallow arcs' },
     clocks: '29.4-Earth-year orbit, roughly 10.7-hour rotation',
-    design: 'A ring-shaped seasonal calendar marking the equinoxes, when sunlight strikes the rings edge-on; the centre holds a Titan-based working calendar.',
+    design: 'A ring-shaped seasonal calendar marking the equinoxes, when sunlight strikes the rings edge-on; the centre holds a Titan-based working calendar. Two Titan counts: the Science count numbers Titan orbits from the equinox itself (Titan cycle); the civil count of the peoples numbers whole long days from a year start fixed by a leap rule (four leap years in seven), so the two can differ by one near the start of a year.',
     dateAt: saturn,
-    format: (d) => `Saturn Year ${d.year} · ${d.season} · Titan cycle ${d.titanCycle} · Day ${d.titanDay}`,
+    format: (d) => `Saturn Year ${d.year} · ${d.season} · Titan cycle ${d.titanCycle} since the equinox · Earth day ${d.titanDay} of it`,
     short: (d) => `${d.year} ${d.quarter} ${d.titanCycle} ${d.titanDay}`,
   },
   {
     id: 'planet-uranus', planet: 'uranus', name: 'Uranus',
     script: 'mandalorian', style: { width: 'wide', weight: 'regular', spacing: 'wide', note: 'wide and low with blunt terminals and long horizontal rules' },
     clocks: '84-Earth-year orbit, roughly 17-hour retrograde rotation',
-    design: 'Four seasonal panels (about 21 Earth years each) form a generational record; a habitat cycle of Uranian days handles daily dates.',
+    design: 'Four seasonal panels (about 21 Earth years each) form a generational record. The everyday date is the habitat day, one turn of Uranus (17.2 hours), counted from the start of the panel; in the peoples’ views ten habitat days make a tenday or verse.',
     dateAt: uranus,
-    format: (d) => `Uranus Year ${d.year} · Panel ${d.panel} (${d.season}) · Habitat day ${d.habitatDay}`,
+    format: (d) => `Uranus Year ${d.year} · Panel ${d.panel} (${d.season}) · Habitat day ${d.habitatDay} (17.2-hour Uranus days since the panel began)`,
     short: (d) => `${d.year} ${d.panel} ${d.habitatDay}`,
   },
   {
     id: 'planet-neptune', planet: 'neptune', name: 'Neptune',
     script: 'mandalorian', style: { width: 'compact', weight: 'heavy', spacing: 'archival', note: 'compact lettering with deep cuts and archival spacing' },
     clocks: '165-Earth-year orbit, roughly 16-hour rotation',
-    design: 'A centuries-scale almanac of orbital position around an outer arc; the centre holds the station date and a Triton track.',
+    design: 'A centuries-scale almanac of orbital position around an outer arc; the centre holds the station date and a Triton track. How the counts nest: Earth days 1–6 make a Triton cycle (Triton’s 5.88-day orbit, counted from the equinox); in the peoples’ views five cycles make a quintet (about 29 days), and a Neptune year is a volume (or long orbit) of 164.8 Earth years.',
     dateAt: neptune,
-    format: (d) => `Neptune Year ${d.year} · Triton cycle ${d.tritonCycle} · Station day ${d.stationDay}`,
+    format: (d) => `Neptune Year ${d.year} · Triton cycle ${d.tritonCycle} since the equinox · Earth day ${d.stationDay} of it`,
     short: (d) => `${d.year} ${d.tritonCycle} ${d.stationDay}`,
   },
 ].map((c) => Object.freeze({ ...c, firstCountStart: () => FIRST_COUNT[c.planet](), yearRule: () => yearRule(c.planet) })));

@@ -155,7 +155,7 @@ const STORIES = {
       { name: 'Stormclose', people: 'Gatekeepers', when: 'Lₛ 180°: the dust season opens; domes sealed, seed counted', next: (t) => nextLs('mars', t, 180) },
       { name: 'The Southern Burn', people: 'Gatekeepers', when: 'perihelion, near Lₛ 251°: late southern spring, the sun at its fiercest just before southern summer begins (Lₛ 270°)', next: (t) => nextApsis('mars', t, 1) },
       { name: 'Clear Sky', people: 'Gatekeepers', when: 'Lₛ 330°: the dust season ends; the most joyful festival', next: (t) => nextLs('mars', t, 330) },
-      { name: 'The Settling Feast', people: 'Gatekeepers', when: 'a movable feast, like Easter: the first Watchsol of the Settling on which Deimos is high at midnight' },
+      { name: 'The Settling Feast', people: 'Gatekeepers', when: 'a movable feast, like Easter: the first Watchsol of the Settling on which Deimos is high at midnight (modelled; some years have none)', next: (t) => P.nextSettlingFeast(t)?.start ?? null },
       { name: 'The Gate Days', people: 'Gatekeepers', when: 'the 3 or 4 sols at the end of the year that belong to no week, before First Light', next: (t) => nextLs('mars', t, 0) - 4 },
       { name: 'The Full Breath', people: 'Deep Brine', when: 'the fullest air of the year, near Lₛ 250°', next: (t) => nextLs('mars', t, 250) },
       { name: 'The Lesser Exhale', people: 'Deep Brine', when: 'the air dips again as the north cap freezes, near Lₛ 345°', next: (t) => nextLs('mars', t, 345) },
@@ -164,6 +164,105 @@ const STORIES = {
     deep: 'With no large moon to steady it, Mars’s tilt has swung between roughly 15° and 45° over the last ten million years. Both peoples remember the Great Winters, when polar ice spread to the middle latitudes, and the Bland Years, when the seasons nearly vanished.',
   },
   jupiter: {
+    settlers: {
+      name: 'The Cloud Divers',
+      where: 'Floating stations in Jupiter’s water-cloud layer, about 100 km below the cloud tops',
+      story: 'Jupiter has no surface, but deep in its clouds, where the pressure is several times Earth’s, it is close to room temperature. The stations float there on balloons of hot hydrogen, because only Jupiter’s own air, heated, is light enough to float in it. Jupiter’s pull is 2.4 times Earth’s, so no one stays long: crews come from Callisto for tours of a few months, then go home to recover.',
+      time: 'Jupiter turns in under ten hours, too fast to live by, so the Divers sleep one turn and work the next: two turns make a “double”, 19.9 hours. They keep the Jovian civil week (one orbit of Ganymede) and the great month of seven weeks, shared with Callisto.',
+      voice: 'Everyone gets heavy down here. You learn to sit down slowly, and to stand up slower.',
+    },
+    native: {
+      name: 'The Floaters',
+      where: 'The rim of the Great Red Spot',
+      basis: 'In 1976 Carl Sagan and Edwin Salpeter imagined life in Jupiter’s air: tiny “sinkers”, “floaters” the size of cities, and “hunters”. The Great Red Spot is a real storm wider than Earth, watched since at least 1831.',
+      story: 'The Floaters are living gas bags that ride the Great Red Spot’s rim winds, keeping to the narrow band where it is neither too hot below nor too cold above. Their whole world is the storm. They feel Jupiter’s quick turns as warmth and light, and see the four big moons as lights crossing the sky.',
+      humans: 'Heavy, slow shapes that hang in the air and do not ride the wind. The Floaters think the Divers must be ill, because they always sink back home.',
+      today: (c) => `Jupiter is ${c.distance.toFixed(2)} AU from the Sun: ${c.distance < 5.2 ? 'the long warmth, near its closest' : 'the long cool, far from the Sun'}.`,
+    },
+    meet: 'The Divers found the Floaters by accident, when a station’s balloon snagged on one. The Floaters now keep clear of the stations, but follow them at a distance, curious about anything that does not drift.',
+    holidays: [
+      { name: 'Shadow Day', people: 'Cloud Divers', when: 'two moons’ shadows cross the clouds at once, a double shadow transit (marked on the card)' },
+      { name: 'The Great Passing Dark', people: 'Floaters', when: 'the same double shadows, sweeping over the Spot' },
+      { name: 'The Three Who Never Meet', people: 'Cloud Divers and Floaters', when: 'Io, Europa and Ganymede at their nearest to lining up, every 7.05 days; they never quite meet' },
+      { name: 'Jovian New Year', people: 'Cloud Divers', when: 'Jupiter’s northern spring equinox, once every 11.9 years', next: (t) => nextLs('jupiter', t, 0) },
+    ],
+    deep: 'Jupiter probably formed first among the planets, and its gravity shaped the rest of the solar system. The Great Red Spot has been shrinking for over a century; the Floaters do not know where they will go when it is gone.',
+  },
+  saturn: {
+    settlers: {
+      name: 'The Ring Stations',
+      where: 'Floating cities in Saturn’s upper air, under the rings',
+      story: 'At Saturn’s cloud tops gravity is almost exactly Earth’s (1.07 times), which makes it one of the most comfortable places in the outer solar system, if you can float. The ring stations hang on hot-hydrogen balloons, with the rings arching across the sky and their shadow darkening each hemisphere through its winter.',
+      time: 'Saturn turns every 10 hours 40 minutes; the stations count those turns, but keep the civil calendar shared with Titan: a month of one Titan orbit (16 days) in four haze weeks. The Thin Day, when the rings turn edge-on and all but vanish, comes every 14.7 years.',
+      voice: 'My father saw the Thin Day twice. The second time he cried, because he knew he would not see a third.',
+    },
+    native: {
+      name: 'The Hexagon Riders',
+      where: 'The six-sided jet stream around Saturn’s north pole',
+      basis: 'Voyager and Cassini photographed a real hexagon of jet-stream winds around Saturn’s north pole, each side about 14,500 km long, wider than Earth. Giant storms, the Great White Spots, have broken out about once a Saturn year, usually in northern summer (1876, 1903, 1933, 1960, 1990, 2010).',
+      story: 'The Riders are long, ribbon-like drifters that live in the Hexagon’s jet, going round and round the pole. Each corner of the Hexagon is a sharp turn they feel in their bodies, so they count time in sides. At 78° north they live through about fifteen years of polar night and fifteen of endless day.',
+      humans: 'Beings who live under the rings and never come to the pole. The Riders call the stations “the ones who stay where it is easy”.',
+      today: (c) => `${c.decl < -12 ? 'Polar night over the Hexagon' : c.decl > 12 ? 'The Sun never sets over the Hexagon' : 'Days and nights over the Hexagon'}: the Sun stands ${Math.abs(c.decl).toFixed(0)}° ${c.decl >= 0 ? 'north' : 'south'} of Saturn’s equator.`,
+    },
+    meet: 'The ring stations never go near the pole. The Hexagon Riders were found by a probe sent to photograph a Great White Storm; the two peoples talk only by radio, and save their longest messages for the Thin Day.',
+    holidays: [
+      { name: 'The Thin Day', people: 'everyone', when: 'the ring-plane crossing at each equinox, about every 14.7 years', next: (t) => Math.min(nextLs('saturn', t, 0), nextLs('saturn', t, 180)) },
+      { name: 'Pole Dawn', people: 'Hexagon Riders', when: 'the Sun rises over the north pole after about fifteen years of night (the northern spring equinox)', next: (t) => nextLs('saturn', t, 0) },
+      { name: 'The Great White Storm', people: 'Hexagon Riders', when: 'a giant storm in northern summer, about once a Saturn year (last in 2010)' },
+      { name: 'The Emergence', people: 'ring stations', when: 'the day the Sun clears the rings on its way to summer, at a station’s latitude' },
+    ],
+    deep: 'The rings may be only a few hundred million years old, and they are slowly raining down onto Saturn. In a hundred million years or so they may be gone, and the ring stations’ great clock with them.',
+  },
+  uranus: {
+    settlers: {
+      name: 'The Driftholds',
+      where: 'Floating stations at 30° north, in the cold blue haze',
+      story: 'At Uranus’s cloud tops gravity is a little less than Earth’s (0.9 times), and the air, hydrogen and helium tinted blue by methane, is about −197 °C. The Driftholds float there on heated balloons. Because Uranus lies on its side, at their latitude the Sun stays up for years in summer and is gone for years in winter, with ordinary days and nights only around the equinoxes.',
+      time: 'Uranus turns every 17.2 hours, backwards. They count turns in tens: a tenday is 7.2 Earth days, close enough to an Earth week for talking to home, and four tendays make a month. Their seasons are named for the light: Lengthening, Endless Day, Shortening, Endless Night.',
+      voice: 'You can be born in the endless night and be twenty before you see a sunset. We have a word for that first one. It does not translate.',
+    },
+    native: {
+      name: 'The Storm Singers',
+      where: 'Deep in the warm water clouds, far below any sunlight',
+      basis: 'Uranus has layered clouds: methane near the top, hydrogen sulfide below it (detected in 2018), and, in models, water clouds far deeper, where it is warm enough for liquid droplets. Telescopes have watched huge bright storms flare up around its 2007 equinox and again in 2014.',
+      story: 'The Storm Singers drift in the dark water clouds, where thunder rolls through the thick air. They never see light; they know their world by sound, and feel the planet turn through the rhythm of distant storms. Their years are storm seasons: the great storms that rise as the light crosses the equator.',
+      humans: 'Quiet things far above, who make no thunder. The Singers tried to teach the Driftholds to sing; the Driftholds learned to count in tens instead.',
+      today: (c) => { const s = (1 + Math.cos((2 * c.ls * Math.PI) / 180)) / 2; return `Lₛ ${c.ls.toFixed(0)}°: ${s > 0.75 ? 'the great storms' : s > 0.35 ? 'the storms rising or falling' : 'the deep calm'}.`; },
+    },
+    meet: 'The Driftholds heard the Singers before they found them: a low, patterned rumble in the radio noise of the deep storms. They borrowed the Singers’ count of ten for their own week.',
+    holidays: [
+      { name: 'The Long Dawn', people: 'Driftholds', when: 'the equinox: ordinary days and nights return after decades of endless day or night', next: (t) => Math.min(nextLs('uranus', t, 0), nextLs('uranus', t, 180)) },
+      { name: 'Sunstand', people: 'Driftholds', when: 'the middle of the endless day (the northern summer solstice)', next: (t) => nextLs('uranus', t, 90) },
+      { name: 'The Great Storms', people: 'Storm Singers', when: 'storms flare around each equinox (seen in 2007 and 2014)' },
+    ],
+    deep: 'Something huge probably knocked Uranus onto its side billions of years ago. The Storm Singers have a song about it: the Blow, when the world rolled over.',
+  },
+  neptune: {
+    settlers: {
+      name: 'The Windriders',
+      where: 'Stations carried backwards round the planet by the equatorial wind',
+      story: 'Neptune has the fastest winds in the solar system: at the equator they blow about 1,400 km/h, backwards against the planet’s spin. Its gravity at the cloud tops is a little more than Earth’s (1.14 times). The Windriders’ stations let the wind carry them, right round the planet backwards every 4.5 days.',
+      time: 'Riding the wind against the spin stretches their day from Neptune’s 16.1 hours to about 18.9, close enough to live by. They keep the Triton week and its five-week quintet, shared with the Archivists, and celebrate every lap of the planet.',
+      voice: 'The wind never stops. When it slows, we worry.',
+    },
+    native: {
+      name: 'The Dark Spot Folk',
+      where: 'Inside Neptune’s great dark storms',
+      basis: 'Voyager 2 photographed the Great Dark Spot in 1989, a storm about the size of Earth; by 1994 Hubble found it gone. New dark spots appeared in 2015 and 2018. Bright white clouds of methane ice often ride along their edges.',
+      story: 'The Dark Spot Folk live inside the dark storms, circling with their winds. A storm lasts only a few years, so their history is a chain of storms: when one fades, they ride the winds to find or seed the next. They count time from their storm’s birth.',
+      humans: 'Riders of the straight wind, who never circle. The Folk think it a brave and lonely way to live.',
+      today: (c) => `Their storm, the dark spot of 2018, is ${((c.t - fixedFromGregorian({ year: 2018, month: 9, day: 1 })) / 365.25).toFixed(1)} years old.`,
+    },
+    meet: 'The Windriders pass the dark spots every lap, and leave radio beacons at their edges. When a storm dies, the beacons help the Folk find the next one.',
+    holidays: [
+      { name: 'Return Day', people: 'Windriders', when: 'Neptune back where it was discovered (1846, 2011, …), kept with the Archivists of Triton', next: (t) => nextCycle(t, NEPTUNE_FOUND, P.PERIODS.neptune.orbit) },
+      { name: 'Lap Day', people: 'Windriders', when: 'every 4.5 days, when the wind has carried a station right round Neptune (marked on the card)' },
+      { name: 'Spot Birth', people: 'Dark Spot Folk', when: 'a new dark storm forms, every few years, never foretold' },
+    ],
+    deep: 'Neptune was found by mathematics before anyone saw it: Le Verrier and Adams worked out where an unseen planet must be from the way Uranus wandered, and Galle saw it in 1846, almost exactly where predicted.',
+  },
+  // The moon peoples (on their moons' tabs), kept with their own stories.
+  callisto: {
     settlers: {
       name: 'The Almanac-keepers of Callisto',
       where: 'Callisto, the one large moon outside the radiation belts',
@@ -187,13 +286,37 @@ const STORIES = {
     ],
     deep: 'Io’s volcanoes are powered by the resonance’s tidal flexing. Callistan stories make Io the sibling who burns because she is pulled from both sides.',
   },
-  saturn: {
+  europa: {
     settlers: {
-      name: 'The Titan settlers and the ring stations',
-      where: 'Titan’s lakeshores, and stations in Saturn’s upper air',
-      story: 'Titan has a thick atmosphere, methane rain and lakes. Its working calendar counts Titan days of 16 Earth days, nested in Saturn’s 7.4-year seasons. The cloud stations above Saturn live under the rings, which shade each hemisphere in its winter.',
-      time: 'At each equinox sunlight strikes the rings edge-on and they all but vanish: about every 14.7 years.',
-      voice: 'My father saw the Thin Day twice. The second time he cried, because he knew he would not see a third.',
+      name: 'The Almanac-keepers of Callisto',
+      where: 'Callisto, the one large moon outside the radiation belts',
+      story: 'Jupiter is tilted only 3°, so it has almost no seasons and its year is bookkeeping. What matters is the moons, and the calendar is an almanac of their eclipses, transits and conjunctions.',
+      time: 'Ganymede’s orbit, 7.15 Earth days, is nearly an Earth week. It is the civil week, with Europa’s half-week and Io’s quarter-week as work shifts, all locked together by the 1 : 2 : 4 resonance.',
+      voice: 'On Earth they ask what season it is. Here we ask whose shadow it is.',
+    },
+    native: {
+      name: 'The Tideborn of Europa',
+      where: 'Europa’s ocean, under 10–30 km of ice',
+      basis: 'Europa has a salt-water ocean kept liquid by tidal heat from the resonance (Galileo, Juno). Sagan and Salpeter (1976) also imagined “sinkers, floaters and hunters” in Jupiter’s own atmosphere.',
+      story: 'A people of the vents on the ocean floor, who have never seen Jupiter. Their clock is the tide: Europa’s slightly oval orbit squeezes the ocean every 3.55 days, in a pattern set by the resonance that repeats but never quite closes. Their music is built on that beat.',
+      humans: 'Creatures of the cold, empty outside, beyond the ice; their word for humans means “those who have no water around them”.',
+    },
+    meet: 'The Three Who Never Meet is the Tideborn’s oldest story: Io, Europa and Ganymede can never all line up. The Callistans keep the resonance by sight, the Tideborn by feel, and when the two disagree the Tideborn are usually right.',
+    holidays: [
+      { name: 'The Three Who Never Meet', people: 'Tideborn, then Callistans', when: 'the near-alignment of Io, Europa and Ganymede, every 7.05 days; they never quite meet' },
+      { name: 'Ganymede’s Shadow', people: 'Callistans', when: 'a shadow transit of Ganymede, seen from Callisto' },
+      { name: 'The Squeeze', people: 'Tideborn', when: 'Europa’s closest approach to Jupiter, every 3.55 days' },
+      { name: 'Jovian New Year', people: 'Callistans', when: 'almost unmarked: “Jupiter has no seasons, only paperwork”', next: (t) => nextLs('jupiter', t, 0) },
+    ],
+    deep: 'Io’s volcanoes are powered by the resonance’s tidal flexing. Callistan stories make Io the sibling who burns because she is pulled from both sides.',
+  },
+  titan: {
+    settlers: {
+      name: 'The Titan Settlers',
+      where: 'Domed towns on Titan’s lakeshores',
+      story: 'Titan has a thick atmosphere, methane rain and lakes. The settlers’ working calendar counts Titan days of 16 Earth days (their months), nested in Saturn’s 7.4-year seasons, with Saturn hanging fixed in the sky above the near side. The ring stations floating in Saturn’s air keep the same civil calendar.',
+      time: 'Each long day is split by the light under the orange haze into four weeks, Glimmer, Amber, Rust and Murk, and a leap long day, the Lantern Day, is added in four years of every seven.',
+      voice: 'On Earth you can tell the time by the Sun. Here you tell it by the colour of the haze.',
     },
     native: {
       name: 'The Slow Ones of Titan',
@@ -213,7 +336,7 @@ const STORIES = {
     ],
     deep: 'The rings may be only a few hundred million years old and are slowly raining onto Saturn. A Titan sect preaches that the calendar must one day be rewritten without them.',
   },
-  uranus: {
+  titania: {
     settlers: {
       name: 'The Generations',
       where: 'Titania and orbiting habitats',
@@ -237,7 +360,7 @@ const STORIES = {
     ],
     deep: 'Something knocked Uranus on its side long ago. The Generations call it “the Blow”, and say “a Uranus year” for any great upheaval.',
   },
-  neptune: {
+  triton: {
     settlers: {
       name: 'The Archivists of Triton',
       where: 'Triton, the most remote settlement',
@@ -296,10 +419,15 @@ const KEPT_BY = {
   mercury: { settlers: ['Dawnwalkers'], indigenous: ['Underfrost'] },
   venus: { settlers: ['Cloudborne'], indigenous: ['Veil'] },
   mars: { settlers: ['Gatekeepers'], indigenous: ['Deep Brine'] },
-  jupiter: { settlers: ['Callistans'], indigenous: ['Tideborn'] },
-  saturn: { settlers: ['ring stations', 'Titan settlers'], indigenous: ['Slow Ones'] },
-  uranus: { settlers: ['Generations'], indigenous: ['Migrants'] },
-  neptune: { settlers: ['Archivists'], indigenous: ['Fallen'] },
+  jupiter: { settlers: ['Cloud Divers'], indigenous: ['Floaters'] },
+  saturn: { settlers: ['ring stations'], indigenous: ['Hexagon Riders'] },
+  uranus: { settlers: ['Driftholds'], indigenous: ['Storm Singers'] },
+  neptune: { settlers: ['Windriders'], indigenous: ['Dark Spot Folk'] },
+  callisto: { settlers: ['Callistans'] },
+  europa: { indigenous: ['Tideborn'] },
+  titan: { settlers: ['Titan settlers'], indigenous: ['Slow Ones'] },
+  titania: { settlers: ['Generations'], indigenous: ['Migrants'] },
+  triton: { settlers: ['Archivists'], indigenous: ['Fallen'] },
 };
 
 /**
@@ -307,21 +435,21 @@ const KEPT_BY = {
  * they met the other people, and the holidays they keep. The Science lens has
  * no peoples section.
  */
-export function drawStory(extra, cal, rd, lens) {
+export function drawStory(extra, cal, rd, lens, key = cal.planet) {
   const planet = cal.planet;
-  const s = STORIES[planet];
+  const s = STORIES[key];
   if (!s || lens === 'science') return;
   const c = context(planet, rd);
   const p = lens === 'indigenous' ? s.native : s.settlers;
   const section = extra.append('section').attr('class', 'planet-story');
   section.append('p').attr('class', 'story-note')
-    .text('A made-up setting built on real astronomy: the cycles, dates and places are real; the peoples, holidays and voices are invented. Lₛ is how far the planet has travelled around the Sun since its northern spring began, in degrees (0° to 360°).');
+    .text('A made-up setting built on real astronomy. Computed from published models (approximate): orbits, seasons, moon positions and the dates of events that follow from them. Invented: the peoples, their names, holidays and civil rules (weeks, months, leap rules). Lₛ is how far the planet has travelled around the Sun since its northern spring began, in degrees (0° to 360°).');
   peopleCard(section.append('div').attr('class', 'story-pair one'), p, lens, c);
   if (lens === 'indigenous') {
     section.append('h4').attr('class', 'story-sub').text('Meeting the settlers');
     section.append('p').text(s.meet);
   }
-  const keys = KEPT_BY[planet][lens];
+  const keys = KEPT_BY[key]?.[lens] ?? [];
   const mine = s.holidays.filter((h) => h.people === 'everyone' || keys.some((k) => h.people.includes(k)));
   if (mine.length) {
     section.append('h4').attr('class', 'story-sub').text('Their holidays');

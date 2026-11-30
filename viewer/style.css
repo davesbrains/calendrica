@@ -1256,3 +1256,13 @@ button[aria-current="date"] .gg-pace.back { fill: var(--accent-ink); }
 /* The calendrical-hypothesis note above the planet and moon rows of the selector. */
 .selector-note { flex-basis: 100%; margin: 10px 0 2px; padding: 8px 12px; border-left: 3px solid var(--silver); background: color-mix(in srgb, var(--silver) 10%, var(--surface)); color: var(--ink); font-size: 0.84rem; line-height: 1.5; border-radius: 0 6px 6px 0; }
 .selector-note strong { color: var(--accent); }
+
+/* Holidays on the planet calendars' month cards, marked as on the Earth calendars. */
+.month-holidays li.hol-planet { --hol: var(--silver); }
+.planet-grid button.holiday { --hol: var(--silver); }
+
+/* Giant-planet peoples' face marks. */
+.grs { fill: color-mix(in srgb, var(--accent) 45%, var(--ink)); stroke: var(--surface); stroke-width: 1.5; cursor: help; }
+.hexagon { fill: none; stroke: var(--accent); stroke-width: 2; cursor: help; }
+.polar-night { fill: color-mix(in srgb, var(--ink) 55%, transparent); }
+.emblem .emblem-fill { fill: color-mix(in srgb, var(--ink) 60%, transparent); }

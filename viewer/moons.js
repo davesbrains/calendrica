@@ -187,6 +187,37 @@ const WHY = {
   triton: 'Triton orbits Neptune backwards, so it was probably a dwarf planet that Neptune captured. Voyager 2 saw geysers on it in 1989. Its day lasts 5.9 Earth days, and because of its tilted orbit its seasons are hundreds of years long.',
 };
 
+/**
+ * The Archivists' Witness: Pluto, whose 3 : 2 rhythm with Neptune sets their
+ * shelves of three volumes. Round the outside of Triton's face (Neptune's
+ * year), each stretch is coloured by Pluto's distance from the Sun — Far,
+ * Near, or Within (inside Neptune's orbit) — from JPL small-body elements.
+ */
+function drawWitness(svg, cal, d, rd, tooltip) {
+  const tip = (e, text) => tooltip?.(e, text);
+  const stateAt = (t) => { const p = P.plutoPosition(t); const r = Math.hypot(p.x, p.y, p.z); return { r, state: r < 30.1 ? 'Within' : r < 40 ? 'Near' : 'Far' }; };
+  const span = d.yearEnd - d.yearStart;
+  const arc = d3.arc();
+  let current = null;
+  for (let k = 0; k < 360; k += 3) {
+    const t0 = d.yearStart + (k / 360) * span;
+    const ls0 = P.sunFromPlanet('neptune', t0).ls;
+    const ls1 = P.sunFromPlanet('neptune', d.yearStart + ((k + 3) / 360) * span).ls;
+    const w = stateAt(t0 + (1.5 / 360) * span);
+    const now = rd + 0.5 >= t0 && rd + 0.5 < t0 + (3 / 360) * span;
+    if (now) current = w;
+    svg.append('path').attr('class', `witness-station ${w.state.toLowerCase()}${now ? ' current' : ''}`)
+      .attr('d', arc({ innerRadius: 322, outerRadius: 334, startAngle: (ls0 / 360) * TAU, endAngle: (((ls1 < ls0 ? ls1 + 360 : ls1)) / 360) * TAU + 0.002 }))
+      .on('mousemove', (e) => tip(e, `The Witness (Pluto) ${w.state.toLowerCase()}: ${w.r.toFixed(1)} AU from the Sun around ${P.fmtUT(t0).replace(/^\d+ /, '').replace(/,.*$/, '')}${w.state === 'Within' ? ', inside Neptune’s orbit' : ''}`)).on('mouseleave', () => tip(null));
+  }
+  current = current ?? stateAt(rd + 0.5);
+  const shelf = Math.ceil(d.year / 3);
+  const volume = ((d.year - 1) % 3) + 1;
+  svg.select('.moon-hub-people').attr('y', 100);
+  svg.append('text').attr('class', 'moon-hub-people').attr('y', 118).attr('text-anchor', 'middle').text(`Witness ${current.state.toLowerCase()} · volume ${volume} of shelf ${shelf}`);
+  return [['The Witness', `the outer ring: Pluto’s distance from the Sun through this Neptune year — far, near, or within (inside Neptune’s own orbit, last 1979–1999). Pluto goes round twice for every three Neptune orbits (the 3 : 2 resonance), so the Archivists shelve their volumes (Neptune years) in threes; Pluto from JPL small-body elements, fitted 1900–2100`]];
+}
+
 /** The Science view's "why" section and a table of facts. */
 export function drawMoonWhy(extra, cal, d) {
   const m = P.moonById(cal.moon);
@@ -258,6 +289,7 @@ export function renderMoonView(container, rd, cal, { tooltip, onLensChange }) {
   const list = wrap.append('dl').attr('class', 'planet-legend');
   list.selectAll('div').data(items).join((e) => { const r = e.append('div'); r.append('dt'); r.append('dd'); return r; })
     .call((r) => { r.select('dt').text((x) => x[0]); r.select('dd').text((x) => x[1]); });
+  if (cal.moon === 'triton' && lens === 'settlers') items.splice(1, 0, ...drawWitness(wrap.select('svg.moon-face'), cal, d, rd, tooltip));
   const extra = wrap.append('div').attr('class', 'planet-extras');
   if (lens === 'science') {
     drawMoonWhy(extra, cal, d);

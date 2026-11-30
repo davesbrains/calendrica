@@ -124,17 +124,74 @@ Object.assign(NAMES, {
   jupiter: {
     science: { year: n('JOVIAN YEAR'), moons: months(['IO', 'EUROPA', 'GANYMEDE', 'CALLISTO']), laplace: n('LAPLACE') },
     settlers: {
+      people: 'the Cloud Divers',
+      year: n('JOVIAN YEAR'), moons: months(['IO', 'EUROPA', ['GANYMEDE WEEK', 'Ganymede week'], ['CALLISTO PORT', 'Callisto port']]), laplace: n('NEVER MEET'), week: n('GANYMEDE WEEK'),
+      holidays: { shadow: 'Shadow Day: a moon’s shadow races across the clouds below the stations', never: 'The Three Who Never Meet: Io, Europa and Ganymede can never all line up — a story every Jovian people shares' },
+    },
+    indigenous: {
+      people: 'the Floaters',
+      year: n('LONG WARMTH', 'Long warmth'), moons: months([['FAST LIGHT', 'Fast light'], ['BRIGHT LIGHT', 'Bright light'], ['SLOW LIGHT', 'Slow light'], ['DIM LIGHT', 'Dim light']]), laplace: n('THREE LIGHTS', 'Three lights'), week: n('SPOT CIRCUIT', 'Spot circuit'),
+      holidays: { shadow: 'The Passing Dark: a moon’s shadow sweeping over the cloud tops', never: 'The Lights that Never Meet: the three fast lights can never line up' },
+    },
+  },
+  saturn: {
+    science: { marks: months(['EQUINOX', 'SOLSTICE', 'EQUINOX', 'SOLSTICE']), year: n('YEAR') },
+    settlers: {
+      people: 'the ring stations',
+      marks: months(['THIN DAY', 'WIDE RINGS', 'THIN DAY', 'WIDE RINGS']), year: n('YEAR'),
+      holidays: { 0: 'The Thin Day: the rings edge-on to the sun and all but gone — once a generation', 180: 'The Thin Day: the rings edge-on to the sun and all but gone — once a generation' },
+    },
+    indigenous: {
+      people: 'the Hexagon Riders',
+      marks: months([['POLE DAWN', 'Pole dawn'], ['LONG DAY', 'Long day'], ['POLE DUSK', 'Pole dusk'], ['LONG NIGHT', 'Long night']]), year: n('POLE YEAR', 'Pole year'),
+      holidays: { 0: 'Pole Dawn: the Sun rises over the north pole after about fifteen years of night', 90: 'The Great White Storm: a giant storm breaks out about once a Saturn year, in northern summer (1876, 1903, 1933, 1960, 1990, 2010)' },
+    },
+  },
+  uranus: {
+    science: { panels: months(['SPRING', 'SUMMER', 'AUTUMN', 'WINTER']), year: n('URANUS YEAR'), panel: n('PANEL') },
+    settlers: {
+      people: 'the Driftholds',
+      panels: months([['LENGTHENING', 'Lengthening'], ['ENDLESS DAY', 'Endless day'], ['SHORTENING', 'Shortening'], ['ENDLESS NIGHT', 'Endless night']]), year: n('URANUS YEAR'), panel: n('PANEL'),
+      holidays: ['The Long Dawn: the equinox, when days and nights come back after decades of night', 'Sunstand: the middle of the endless day', 'The Long Dusk: the equinox, before decades of night', 'Deepnight: the middle of the endless night'],
+    },
+    indigenous: {
+      people: 'the Storm Singers',
+      panels: months([['STORM RISE', 'Storm rise'], ['DEEP CALM', 'Deep calm'], ['STORM RISE', 'Storm rise'], ['DEEP CALM', 'Deep calm']]), year: n('LONG SONG', 'Long song'), panel: n('VERSE', 'Verse'),
+      holidays: ['The Great Storms: storms flare as the light crosses the equator', null, 'The Great Storms', null],
+    },
+  },
+  neptune: {
+    science: { marks: months(['EQUINOX', 'SOLSTICE', 'EQUINOX', 'SOLSTICE']), year: n('YEAR'), triton: n('TRITON') },
+    settlers: {
+      people: 'the Windriders',
+      marks: months(['EQUINOX', ['NORTH SUN', 'North sun'], 'EQUINOX', ['SOUTH SUN', 'South sun']]), year: n('LONG ORBIT', 'Long orbit'), triton: n('TRITON WEEK', 'Triton week'),
+      holidays: { found: 'Return Day: Neptune back where it was discovered — kept with the Archivists of Triton' },
+    },
+    indigenous: {
+      people: 'the Dark Spot Folk',
+      marks: months(['CALM', 'STORMS', 'CALM', 'STORMS']), year: n('LONG TURN', 'Long turn'), triton: n('TRITON'),
+      holidays: { storm: 'Spot Birth: a new dark storm forms — every few years, never foretold' },
+    },
+  },
+
+  // The moon peoples (their own tabs in the Moons row), keyed by moon.
+  callisto: {
+    science: { year: n('JOVIAN YEAR'), moons: months(['IO', 'EUROPA', 'GANYMEDE', 'CALLISTO']), laplace: n('LAPLACE') },
+    settlers: {
       people: 'the Callistans',
       year: n('LEDGER YEAR'), moons: months(['IO SHIFT', 'EUROPA HALF', 'GANYMEDE WEEK', 'CALLISTO HOME']), laplace: n('NEVER MEET'), week: n('GANYMEDE WEEK'),
       holidays: { shadow: 'Ganymede’s Shadow: a rest day when Ganymede crosses Jupiter’s shadow, as seen from Callisto', never: 'The Three Who Never Meet: Io, Europa and Ganymede at their nearest to lining up — a Tideborn story the Callistans took up' },
     },
+  },
+  europa: {
+    science: { year: n('JOVIAN YEAR'), moons: months(['IO', 'EUROPA', 'GANYMEDE', 'CALLISTO']), laplace: n('LAPLACE') },
     indigenous: {
       people: 'the Tideborn',
       year: n('DEEP YEAR'), moons: months(['BURNER', 'HOME', 'SLOW PULL', 'SILENT ONE']), laplace: n('THREE TIDES'), week: n('SQUEEZE'),
       holidays: { shadow: 'The Squeeze: Europa’s tide, every 3.55 days', never: 'The Three Who Never Meet: the three tides that can never all peak together — the Tideborn’s oldest story' },
     },
   },
-  saturn: {
+  titan: {
     science: { marks: months(['EQUINOX', 'SOLSTICE', 'EQUINOX', 'SOLSTICE']), year: n('YEAR') },
     settlers: {
       people: 'the ring stations',
@@ -147,7 +204,7 @@ Object.assign(NAMES, {
       holidays: { 90: 'The Long Rains: the rain reaches the northern lakes', 270: 'The Long Rains of the south' },
     },
   },
-  uranus: {
+  titania: {
     science: { panels: months(['SPRING', 'SUMMER', 'AUTUMN', 'WINTER']), year: n('URANUS YEAR'), panel: n('PANEL') },
     settlers: {
       people: 'the Generations',
@@ -160,7 +217,7 @@ Object.assign(NAMES, {
       holidays: ['The Turning: the whole people turns around to follow the light south', null, 'The Turning: the whole people turns around to follow the light north', null],
     },
   },
-  neptune: {
+  triton: {
     science: { marks: months(['EQUINOX', 'SOLSTICE', 'EQUINOX', 'SOLSTICE']), year: n('YEAR'), triton: n('TRITON') },
     settlers: {
       people: 'the Archivists',
@@ -196,18 +253,38 @@ export const WEEKS = {
     indigenous: { unit: 'Hand', days: ['Hush', 'Swell', 'Crest', 'Ebb', 'Still'], dayWord: 'sol' },
   },
   jupiter: {
-    settlers: { unit: 'Ganymede week', days: ['Jovesday', 'Ioday', 'Europaday', 'Ganyday', 'Callistoday', 'Shadowday', 'Restday', 'Leapday'], dayWord: 'day' },
-    indigenous: { unit: 'Slow pull', days: ['High', 'Drain', 'Low', 'Fill', 'High', 'Drain', 'Low', 'Fill'], dayWord: 'tide-day' },
+    settlers: { unit: 'Ganymede week', days: ['Jovesday', 'Ioday', 'Europaday', 'Ganyday', 'Callistoday', 'Shadowday', 'Restday', 'Leapday'], dayWord: 'double' },
+    indigenous: { unit: 'Spot circuit', rims: ['North rim', 'West rim', 'South rim', 'East rim'], dayWord: 'turn' },
   },
   saturn: {
+    settlers: { unit: 'Long day', quarters: ['Glimmer', 'Amber', 'Rust', 'Murk'], dayWord: 'turn' },
+    indigenous: { unit: 'Lap', days: ['First side', 'Second side', 'Third side', 'Fourth side', 'Fifth side', 'Sixth side'], dayWord: 'side' },
+  },
+  uranus: {
+    settlers: { unit: 'Tenday', days: ['Firstturn', 'Secondturn', 'Thirdturn', 'Fourthturn', 'Fifthturn', 'Sixthturn', 'Seventhturn', 'Eighthturn', 'Ninthturn', 'Restturn'], dayWord: 'turn' },
+    indigenous: { unit: 'Verse', dayWord: 'year' },
+  },
+  neptune: {
+    settlers: { unit: 'Triton week', dayWord: 'station day' },
+    indigenous: { unit: 'Loop', dayWord: 'turn' },
+  },
+
+  // The moon peoples' weeks.
+  callisto: {
+    settlers: { unit: 'Ganymede week', days: ['Jovesday', 'Ioday', 'Europaday', 'Ganyday', 'Callistoday', 'Shadowday', 'Restday', 'Leapday'], dayWord: 'day' },
+  },
+  europa: {
+    indigenous: { unit: 'Slow pull', days: ['High', 'Drain', 'Low', 'Fill', 'High', 'Drain', 'Low', 'Fill'], dayWord: 'tide-day' },
+  },
+  titan: {
     settlers: { unit: 'Long day', quarters: ['Glimmer', 'Amber', 'Rust', 'Murk'], dayWord: 'day' },
     indigenous: { unit: 'Rain', days: ['Gathering', 'Falling', 'Pooling', 'Brimming', 'Settling', 'Drying', 'Waiting', 'Lingering'], dayWord: 'year' },
   },
-  uranus: {
+  titania: {
     settlers: { unit: 'Age', rows: ['Cradle', 'Kindling', 'Keeping', 'Handing-on'], dayWord: 'year' },
     indigenous: { unit: 'Leg', days: ['Waking', 'Pressing', 'Reaching', 'Leaning', 'Resting', 'Following', 'Gathering'], dayWord: 'year' },
   },
-  neptune: {
+  triton: {
     settlers: { unit: 'Backward week', days: ['Ledger', 'Index', 'Folio', 'Margin', 'Seal', 'Feast'], dayWord: 'day' },
     indigenous: { unit: 'Tide', days: ['Drift', 'Draw', 'Fall', 'Deep', 'Turn', 'Lift'], dayWord: 'day' },
   },

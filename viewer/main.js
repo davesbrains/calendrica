@@ -12,7 +12,7 @@ import { yearModel, yearDays, monthGrid, shiftDate, todayFixed, supportsYearWhee
 import { renderMaya, TZOLKIN_STYLES, setTzolkinStyle, getTzolkinStyle } from './maya.js';
 import { renderTithi, renderLunarYear, moonPath } from './tithi.js';
 import { renderSky, seasonMarkers, getPlace, setPlaceFromLink } from './sky.js';
-import { planetGrid } from './planet-grids.js';
+import { planetGrid, lensHeadline } from './planet-grids.js';
 import { renderStarWheel, applyLink as applyStarWheelLink, linkParams as starWheelParams, sw as starWheel } from './star-wheel.js';
 import { parseParams as parseStarWheelParams, hhmm as fmtHHMM } from './star-wheel-state.js';
 import { renderMegalithic, renderTally } from './ancient.js';
@@ -21,7 +21,7 @@ import { renderPlanetary } from './planets.js';
 import { scriptLine } from './script.js';
 import { setNativeScript } from './native-script.js';
 import { renderMoonView, moonGrid, moonFacts } from './moons.js';
-import { moonPeopleGrid } from './moon-peoples.js';
+import { moonPeopleGrid, moonPeopleLine } from './moon-peoples.js';
 import { getLens } from './planet-lens.js';
 import { renderAstrolabe } from './astrolabe.js';
 import { renderPawukon } from './pawukon.js';
@@ -84,6 +84,14 @@ const MOON_CALENDARS = planetary.MOON_CALENDARS.map((c) => Object.freeze({
   source: { book: 'JPL planetary satellite mean elements (ssd.jpl.nasa.gov/sats/elem)' },
 }));
 const isMoon = (cal) => cal.kind === 'moon';
+/** Where each planet's moon positions, eclipses and moon-based events come from (separate from the planetary position model). */
+const SATELLITE_MODEL = {
+  mars: 'Phobos and Deimos from mean orbital elements: altitudes and the Deimos sky-names are approximate (a few degrees)',
+  jupiter: 'Galilean moons after Meeus, Astronomical Algorithms ch. 44 (lower accuracy), referred to the Sun: eclipses and shadow transits are geometric, not as seen by a particular observer; checked against astronomy-engine',
+  saturn: 'Titan counted at its mean period from the equinox (no ephemeris); the Moons row places Titan from JPL mean elements',
+  uranus: 'Titania and Oberon at their mean periods (no ephemeris); the Moons row places Titania from JPL mean elements',
+  neptune: 'Triton counted at its mean period from the equinox; its seasons from the IAU rotation model; Pluto from JPL small-body elements',
+};
 // Instruments: the astrolabe, with its astrology calendar.
 const INSTRUMENTS = [Object.freeze({
   id: 'astrolabe',
@@ -287,7 +295,7 @@ function renderSelector() {
     if (first) {
       const note = selector.insert('p', () => first).attr('class', 'selector-note');
       note.append('strong').text('Calendrical hypotheses. ');
-      note.append('span').text('The planet and moon calendars are thought experiments: each asks how people living there might naturally keep time, as a way to understand how that world moves, its day, its year, its seasons and its sky. The astronomy is real; the peoples, names and holidays are invented.');
+      note.append('span').text('The planet and moon calendars are thought experiments: each asks how people living there might naturally keep time, as a way to understand how that world moves, its day, its year, its seasons and its sky. Orbits, seasons and moon positions come from published models (approximate, and labelled where they appear); the peoples, names, holidays and civil rules are invented.');
     }
   }
   // A label before the planetary group.
@@ -577,6 +585,9 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
   d3.select('#cal-name').text(`${cal.name} calendar`);
   d3.select('#cal-status').attr('hidden', cal.status ? null : true).text(cal.status ?? '');
   d3.select('#date-main').text(text);
+  // In a people's view, the headline is their own date; the Science count moves to the facts.
+  const peopleDate = ancient.planet ? lensHeadline(cal.planetary, ancient.planet, state.rd) : ancient.moon ? moonPeopleLine(cal.moon, ancient.moon, state.rd) : null;
+  if (peopleDate) d3.select('#date-main').text(peopleDate);
   // Original script: the date, preceded by the weekday's own name where the book gives one.
   const nativeLine = native ? [nativeWeekdayScript(cal, state.rd), native].filter(Boolean).join(' · ') : '';
   scriptAttrs(d3.select('#date-native'), cal).attr('hidden', native ? null : true);
@@ -644,9 +655,10 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
       );
     }
   }
-  if (ancient.moon) facts.push(...moonFacts(cal.moon, ancient.moon, state.rd));
+  if (ancient.moon) facts.push(...(peopleDate ? [['Science count', text]] : []), ...moonFacts(cal.moon, ancient.moon, state.rd));
   if (ancient.planet) {
     const pd = ancient.planet;
+    if (peopleDate) facts.push(['Science count', text]);
     const pc = cal.planetary;
     const sun = planetary.sunFromPlanet(pc.planet, state.rd + 0.5);
     const solar = planetary.solarDayLength(pc.planet);
@@ -656,7 +668,8 @@ function renderPanel(cal, model, maya, tithi, ancient = {}) {
       ['Distance from sun', `${sun.distance.toFixed(3)} AU`],
       ['Solar day', solar < 2 ? `${(solar * 24).toFixed(2)} Earth hours` : `${solar.toFixed(2)} Earth days`],
       ['Year', `${(planetary.PERIODS[pc.planet].orbit / 365.25).toFixed(pc.planet === 'mercury' || pc.planet === 'venus' ? 3 : 2)} Earth years`],
-      ['Position model', `${planetary.PLANET_MODEL_RANGE.source}, fitted to ${planetary.PLANET_MODEL_RANGE.from}–${planetary.PLANET_MODEL_RANGE.to}${planetary.isExtrapolated(state.rd + 0.5) ? ' · extrapolated for this date' : ''}`],
+      ['Position model', `${planetary.PLANET_MODEL_RANGE.source}, fitted to ${planetary.PLANET_MODEL_RANGE.from}–${planetary.PLANET_MODEL_RANGE.to}${planetary.isExtrapolated(state.rd + 0.5) ? ' · extrapolated for this date (outside the fitted range)' : ''}`],
+      ...(SATELLITE_MODEL[pc.planet] ? [['Moon model', SATELLITE_MODEL[pc.planet]]] : []),
     );
     if (pd.galactic && pc.galactic) {
       const G = pd.galactic;

@@ -122,6 +122,25 @@ for (const [selector, expected] of [['.tz-slot[data-name="1"]', 'Imix'], ['.hb-s
   checks.push([`hover ${selector} shows “${expected}”`, tip.includes(expected) ? expected : tip, expected]);
 }
 await page.screenshot({ path: join(OUT, 'interaction-maya-hover.png') });
+
+// Leaving a planet or moon (in each lens) for an Earth calendar leaves none of its card behind.
+for (const from of ['planet-mars', 'planet-jupiter', 'moon-europa']) {
+  for (let lens = 0; lens < 3; lens += 1) {
+    for (const to of ['Gregorian', 'Mayan long count', 'Balinese Pawukon']) {
+      await page.goto(`${BASE}#cal=${from}&rd=${RD}`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(300);
+      if (lens >= await page.locator('.lens-btn').count()) continue;
+      await page.locator('.lens-btn').nth(lens).click();
+      await page.waitForTimeout(300);
+      await page.getByRole('radio', { name: to, exact: true }).click();
+      await page.waitForTimeout(300);
+      const left = await page.$$eval('#month-grid .planet-grid-sub, #month-grid .planet-grid-key, #month-grid .mars-grid-note, #month-grid table.planet-grid, #month-holidays li.hol-planet', (x) => x.length);
+      checks.push([`no ${from} (lens ${lens}) card left on ${to}`, left, 0]);
+    }
+  }
+  await page.goto(`${BASE}#cal=${from}&rd=${RD}`, { waitUntil: 'networkidle' });
+  if (await page.locator('.lens-btn').count()) await page.locator('.lens-btn').nth(0).click(); // leave the lens on Science
+}
 for (const [label, actual, expected] of checks) {
   if (actual !== expected) problems.push(`[interaction] ${label}: got ${actual}, expected ${expected}`);
 }

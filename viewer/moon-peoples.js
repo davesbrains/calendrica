@@ -9,7 +9,7 @@
 import * as d3 from 'https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm';
 import { planetary as P, astronomy as A, gregorianFromFixed, gregorian } from '../src/index.js';
 import { getLens, setLens, lensNames } from './planet-lens.js';
-import { planetGrid, faceWeek } from './planet-grids.js';
+import { moonPeopleCard } from './planet-grids.js';
 import { drawStory, peopleCard, fmtDate, until } from './planet-stories.js';
 import { drawPeopleScience, drawPeopleSection, chart, logBars } from './planet-peoples.js';
 
@@ -492,8 +492,8 @@ const LENS_LABEL = { science: 'Science', settlers: 'Settlers', indigenous: 'Indi
 const peopleName = (moon, lens) => {
   if (NEW[moon]?.[lens]) return NEW[moon][lens].card.name;
   const planet = MOVED[moon]?.[lens];
-  if (moon === 'titan' && lens === 'settlers') return 'The Titan settlers'; // on Saturn's tab, the ring stations speak for them
-  const people = planet ? lensNames(planet, lens).people : null;
+  if (moon === 'titan' && lens === 'settlers') return 'The Titan settlers';
+  const people = planet ? lensNames(moon, lens).people : null;
   return people ? people.replace(/^the /, 'The ') : null;
 };
 
@@ -531,7 +531,7 @@ export function moonPeopleGrid(cal, d, rd) {
   const planet = MOVED[cal.moon]?.[lens];
   if (!planet) return null;
   const pc = planetCal(planet);
-  return planetGrid(pc, pc.dateAt(rd + 0.5), rd);
+  return moonPeopleCard(cal.moon, lens, pc, pc.dateAt(rd + 0.5), rd);
 }
 
 /** The people's date line for the face, or null. */
@@ -541,7 +541,7 @@ export function moonPeopleLine(cal, d, rd) {
   if (NEW[cal.moon]?.[lens]) return lineFromGrid(NEW[cal.moon][lens].grid(cal, d, rd));
   const planet = MOVED[cal.moon]?.[lens];
   const pc = planetCal(planet);
-  return faceWeek(pc, pc.dateAt(rd + 0.5), rd)?.en ?? lineFromGrid(planetGrid(pc, pc.dateAt(rd + 0.5), rd));
+  return lineFromGrid(moonPeopleCard(cal.moon, lens, pc, pc.dateAt(rd + 0.5), rd));
 }
 
 /** The people's sections below the face: who they are, their holidays, and the science of their world. */
@@ -551,14 +551,14 @@ export function drawMoonPeople(extra, cal, d, rd) {
   const planet = MOVED[cal.moon]?.[lens];
   if (planet) {
     const pc = planetCal(planet);
-    drawStory(extra, pc, rd, lens);
-    drawPeopleScience(extra, pc.dateAt(rd + 0.5), pc, rd, lens);
+    drawStory(extra, pc, rd, lens, cal.moon);
+    drawPeopleScience(extra, pc.dateAt(rd + 0.5), pc, rd, lens, cal.moon);
     return;
   }
   const p = NEW[cal.moon][lens];
   const c = { t: rd + 0.5, d };
   const section = extra.append('section').attr('class', 'planet-story');
-  section.append('p').attr('class', 'story-note').text('A made-up setting built on real astronomy: the cycles, dates and places are real; the peoples, holidays and voices are invented.');
+  section.append('p').attr('class', 'story-note').text('A made-up setting built on real astronomy. Computed from published models (approximate): orbits, the moon’s day, eclipses and the dates of events that follow from them. Invented: the peoples, their names, holidays and civil rules.');
   peopleCard(section.append('div').attr('class', 'story-pair one'), p.card, lens, c);
   if (lens === 'indigenous' && p.meet) {
     section.append('h4').attr('class', 'story-sub').text('Meeting the settlers');

@@ -26,7 +26,7 @@ import { moonPath } from './tithi.js';
 import { drawWhy, drawLore } from './planet-notes.js';
 import { drawStory } from './planet-stories.js';
 import { getLens, lensNames, lensBar, venusAlignments, doorOfVisit, EMBRACE_NAMES } from './planet-lens.js';
-import { faceWeek, archivistLongCount } from './planet-grids.js';
+import { faceWeek } from './planet-grids.js';
 
 const TAU = Math.PI * 2;
 const at = (deg, r) => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r];
@@ -288,29 +288,29 @@ function emblem(svg, planet, lens, x, y) {
     case 'mars-indigenous': // brine in the rock: a drop between strata
       path('M-22,-10 L22,-10'); path('M-22,12 L22,12'); path('M0,-6 Q7,3 0,8 Q-7,3 0,-6 Z');
       break;
-    case 'jupiter-settlers': // the almanac: an open ledger
-      path('M0,-8 Q-9,-12 -18,-9 L-18,9 Q-9,6 0,10 Q9,6 18,9 L18,-9 Q9,-12 0,-8 Z'); line(0, -8, 0, 10); line(-13, -3, -5, -4); line(5, -4, 13, -3); line(-13, 2, -5, 1); line(5, 1, 13, 2);
+    case 'jupiter-settlers': // a cloud station: a balloon over cloud bands
+      g.append('circle').attr('r', 7).attr('cy', -3); line(0, 4, 0, 9); path('M-4,9 L4,9'); path('M-20,4 Q-10,0 0,4 Q10,8 20,4'); path('M-20,11 Q-10,7 0,11 Q10,15 20,11');
       break;
-    case 'jupiter-indigenous': // a vent and its tide: rising ripples
-      path('M-6,12 L-3,2 L3,2 L6,12 Z'); path('M-12,-2 Q0,-8 12,-2'); path('M-17,-8 Q0,-15 17,-8');
+    case 'jupiter-indigenous': // the Great Red Spot: an oval storm
+      g.append('ellipse').attr('rx', 18).attr('ry', 10); g.append('ellipse').attr('rx', 10).attr('ry', 5); path('M-6,0 A6,3 0 0 1 6,0');
       break;
     case 'saturn-settlers': // a ring station: a balloon station under a ring arc
       g.append('circle').attr('r', 7).attr('cy', -1); line(0, 6, 0, 11); path('M-5,11 L5,11'); path('M-22,0 Q0,-12 22,0');
       break;
-    case 'saturn-indigenous': // a methane lake: ripples on the shore
-      g.append('ellipse').attr('rx', 18).attr('ry', 7); g.append('ellipse').attr('rx', 11).attr('ry', 4); g.append('ellipse').attr('rx', 4).attr('ry', 1.5);
+    case 'saturn-indigenous': // the polar Hexagon
+      path('M-16,0 L-8,-12 L8,-12 L16,0 L8,12 L-8,12 Z'); g.append('circle').attr('r', 2.5);
       break;
-    case 'uranus-settlers': // a habitat ring
-      g.append('ellipse').attr('rx', 18).attr('ry', 7); g.append('ellipse').attr('rx', 11).attr('ry', 3.5); line(-18, 0, -11, 0); line(11, 0, 18, 0);
+    case 'uranus-settlers': // a drifting station: a balloon over haze
+      g.append('circle').attr('r', 7).attr('cy', -3); line(0, 4, 0, 9); path('M-4,9 L4,9'); path('M-20,12 L20,12');
       break;
-    case 'uranus-indigenous': // the march: chevrons along a road
-      for (const dx of [-14, -2, 10]) path(`M${dx},-7 L${dx + 7},0 L${dx},7`);
+    case 'uranus-indigenous': // the storm song: a lightning bolt
+      path('M3,-14 L-6,1 L1,1 L-3,14 L8,-3 L1,-3 Z');
       break;
-    case 'neptune-settlers': // the archive: a bound volume
-      path('M-12,-12 L10,-12 L10,12 L-12,12 Z'); line(-7, -12, -7, 12); line(-2, -5, 6, -5); line(-2, 0, 6, 0);
+    case 'neptune-settlers': // the wind: streaming lines
+      path('M-20,-6 L12,-6 Q18,-6 18,-11'); path('M-20,1 L16,1'); path('M-20,8 L10,8 Q16,8 16,13');
       break;
-    case 'neptune-indigenous': // the fall: a spiral inward
-      path('M0,0 m0,-2 a2,2 0 1,1 -2,2 a5,5 0 1,1 5,5 a9,9 0 1,1 -9,-9 a13,13 0 1,1 13,13');
+    case 'neptune-indigenous': // a dark spot with its white edge-cloud
+      g.append('ellipse').attr('rx', 16).attr('ry', 9).attr('class', 'emblem-fill'); path('M-14,-11 Q0,-17 14,-11');
       break;
     default:
       g.remove();
@@ -865,7 +865,7 @@ function modelNote(t) {
 function drawJupiter(svg, d, cal, tip, rd, extra) {
   const S = { script: cal.script, style: cal.style };
   const { lens, N, SCI, story } = lensOf('jupiter');
-  const yearRing = lens === 'settlers'; // the Callistans' year of Earth passings, round the outside
+  const yearRing = lens === 'settlers'; // the Cloud Divers' year of Earth passings, round the outside
   const top = yearRing ? -400 : -340;
   if (story) svg.attr('viewBox', `-340 ${top} 680 ${(cal.script === 'latin' ? 720 : 740) + (yearRing ? 80 : 0)}`); // room for the week line below
   // The face: the moons as nested rings turning in the 1 : 2 : 4 Laplace resonance, sunlight from the left.
@@ -879,7 +879,7 @@ function drawJupiter(svg, d, cal, tip, rd, extra) {
   svg.append('text').attr('class', 'axis-label').attr('x', -300).attr('y', cornerY + 4).text('sunlight');
   emblem(svg, 'jupiter', lens, 300, cornerY);
   if (yearRing) {
-    // Earth passes between Jupiter and the Sun about eleven times a Jovian year: the Callistans' stations of the year,
+    // Earth passes between Jupiter and the Sun about eleven times a Jovian year: the Cloud Divers' stations of the year,
     // the seasons of the shortest signal and the easiest supply runs. Placed by Jupiter's solar longitude.
     const passes = [];
     let from = d.yearStart - 420;
@@ -923,10 +923,6 @@ function drawJupiter(svg, d, cal, tip, rd, extra) {
     const ang = 90 + theta(m);
     const [mx, my] = at(ang, r);
     svg.append('line').attr('class', 'gear-spoke').attr('x1', 0).attr('y1', 0).attr('x2', mx).attr('y2', my);
-    if (lens === 'indigenous' && m.id === 'europa') {
-      // The Tideborn's world, rippling with the squeeze.
-      for (const rr of [15, 21, 27]) svg.append('circle').attr('class', 'tide-ripple').attr('cx', mx).attr('cy', my).attr('r', rr);
-    }
     svg.append('circle').attr('class', `jup-moon${m.behind && Math.abs(m.x) < 1 ? ' eclipsed' : ''}`).attr('cx', mx).attr('cy', my).attr('r', 9 - i * 0.5)
       .on('mousemove', (e) => tip(e, `${m.name}${story ? ` (${N.moons[i].en})` : ''}: period ${m.period.toFixed(2)} days${i < 3 ? ` (${[1, 2, 4][i]}× Io’s)` : ''}; ${m.behind && Math.abs(m.x) < 1 ? 'in Jupiter’s shadow' : `${m.theta.toFixed(0)}° from the far side`}`))
       .on('mouseleave', () => tip(null));
@@ -934,6 +930,11 @@ function drawJupiter(svg, d, cal, tip, rd, extra) {
   });
   holidayMark(svg, tip, radii[2], 0, N.holidays?.shadow, N.people);
   svg.append('ellipse').attr('class', 'jup-disk').attr('rx', 46).attr('ry', 43);
+  if (lens === 'indigenous') {
+    // The Floaters' home: the Great Red Spot, in the southern hemisphere.
+    svg.append('ellipse').attr('class', 'grs').attr('cx', 12).attr('cy', 16).attr('rx', 12).attr('ry', 7)
+      .on('mousemove', (e) => tip(e, 'The Great Red Spot, home of the Floaters: a storm wider than Earth, turning counterclockwise in Jupiter’s southern hemisphere, watched since at least 1831')).on('mouseleave', () => tip(null));
+  }
   const phi = P.laplaceArgument(t);
   scriptText(svg, `${N.laplace.s} ${Math.round(phi)}`, { ...S, h: 13, x: 0, y: yearRing ? 330 : 296, en: `${N.laplace.en} ${Math.round(phi)}°` });
   holidayMark(svg, tip, -110, yearRing ? 338 : 304, N.holidays?.never, N.people);
@@ -947,16 +948,16 @@ function drawJupiter(svg, d, cal, tip, rd, extra) {
   ];
   if (lens === 'settlers') {
     legend.unshift(
-      [N.moons.map((x) => x.en).join(' · '), 'the moons as the Callistans use them: Ganymede’s 7.15-day orbit is the civil week, Europa’s the half-week, Io’s the work shift; Callisto is home'],
-      ['Ledger year', 'Jupiter’s 3° tilt gives it almost no seasons: “only paperwork”'],
-      ['◆', 'fictional holidays of the Callistans; hover for each'],
+      [N.moons.map((x) => x.en).join(' · '), 'the moons as the Cloud Divers use them: Ganymede’s 7.15-day orbit is the civil week, shared with Callisto, the port their crews come from'],
+      ['Passings', 'the ring round the outside: each time Earth passes between Jupiter and the Sun, the season of the shortest signals and the easiest supply runs'],
+      ['◆', 'fictional holidays of the Cloud Divers; hover for each'],
     );
   }
   if (lens === 'indigenous') {
     legend.unshift(
-      [N.moons.map((x) => x.en).join(' · '), 'the moons as the Tideborn feel them, from under Europa’s ice: Io the Burner, Europa home, Ganymede the slow pull; Callisto, which is not locked into the others’ rhythm, the silent one'],
-      ['Squeeze', 'Europa’s tide, every 3.55 days; the ripples mark the Tideborn’s ocean'],
-      ['◆', 'fictional holidays of the Tideborn; hover for each'],
+      [N.moons.map((x) => x.en).join(' · '), 'the four big moons as the Floaters see them from the clouds: lights crossing the sky, from the fast light (Io) to the dim light (Callisto)'],
+      ['Red oval', 'the Great Red Spot, the Floaters’ home, on Jupiter’s southern half'],
+      ['◆', 'fictional holidays of the Floaters; hover for each'],
     );
   }
   return legend;
@@ -988,7 +989,7 @@ function drawJovianStrip(extra, d, cal, tip, rd) {
     const last = pts[pts.length - 1];
     svg.append('text').attr('class', 'axis-label').attr('x', x(last.x)).attr('y', H - 14).attr('text-anchor', 'middle').text(id.slice(0, 2).toUpperCase());
   });
-  svg.append('text').attr('class', 'axis-label').attr('x', W / 2).attr('y', 34).attr('text-anchor', 'middle').text('east–west offset from Jupiter, seen from the Sun; gaps are eclipses (moon in Jupiter’s shadow)');
+  svg.append('text').attr('class', 'axis-label').attr('x', W / 2).attr('y', 34).attr('text-anchor', 'middle').text('east–west offset from Jupiter, seen from the Sun (Meeus ch. 44, lower accuracy); gaps are eclipses, the moon in Jupiter’s shadow');
 }
 
 function drawJovianAlmanac(extra, d, cal, tip, rd) {
@@ -1014,7 +1015,7 @@ function drawJovianAlmanac(extra, d, cal, tip, rd) {
       if (!list.length) scriptText(svg, '-', { ...S, h: 13, x: colX[c + 1], y, anchor: 'start', en: false });
     });
   });
-  svg.append('text').attr('class', 'axis-label').attr('x', 20).attr('y', 334).text('times UT (hhmm) for this Earth day; “CONJ” pairs a moon with the one it aligns with, seen from Jupiter');
+  svg.append('text').attr('class', 'axis-label').attr('x', 20).attr('y', 334).text('times U.T. (hhmm), geometric (Sun–Jupiter–moon, not as seen from Earth or a station); “CONJ”: two moons in line as seen from Jupiter’s centre');
 }
 
 // ---------------------------------------------------------------------------
@@ -1096,21 +1097,19 @@ function drawSaturn(svg, d, cal, tip, rd, extra) {
       .on('mouseleave', () => tip(null));
   }
   if (lens === 'indigenous') {
-    // The Slow Ones' rain, falling in the summer hemisphere and moving pole to pole over the decades.
-    const north = d.ls < 180;
-    const rain = globe.append('g').attr('class', 'slow-rain').attr('clip-path', 'url(#saturn-clip)')
-      .on('mousemove', (e) => tip(e, `Rain over the ${north ? 'northern' : 'southern'} lakes: on Titan the methane rain follows Saturn’s seasons from pole to pole`)).on('mouseleave', () => tip(null));
-    for (let k = 0; k < 18; k += 1) {
-      const x = -100 + (k * 37) % 200;
-      const lat = 52 + ((k * 13) % 30);
-      const y = latY(north ? lat : -lat);
-      rain.append('line').attr('x1', x).attr('y1', y - 7).attr('x2', x - 3).attr('y2', y + 7);
-    }
+    // The Hexagon Riders' home: the six-sided jet round the north pole, dark in the polar night.
+    const polar = 12 + B; // the Sun's highest over the Hexagon (78° N)
+    const yh = latY(78);
+    const hx = Rg * Math.cos((78 * Math.PI) / 180);
+    if (polar < 0) globe.append('rect').attr('class', 'polar-night').attr('clip-path', 'url(#saturn-clip)').attr('x', -Rg).attr('width', 2 * Rg).attr('y', -Rg).attr('height', yh + Rg + 4);
+    const hex = d3.range(7).map((k) => [Math.cos((k * Math.PI) / 3) * hx * 1.9, yh + Math.sin((k * Math.PI) / 3) * 5]);
+    globe.append('path').attr('class', 'hexagon').attr('d', d3.line()(hex))
+      .on('mousemove', (e) => tip(e, `The Hexagon, home of the Hexagon Riders: a six-sided jet stream round the north pole. ${polar < 0 ? 'Polar night: the Sun never rises over it now.' : polar > 24 ? 'The Sun never sets over it now.' : `The Sun climbs ${polar.toFixed(0)}° above it.`}`)).on('mouseleave', () => tip(null));
   }
   for (const lat of [-60, -30, 0, 30, 60]) globe.append('line').attr('class', 'globe-lat').attr('x1', -Rg * Math.cos((lat * Math.PI) / 180)).attr('x2', Rg * Math.cos((lat * Math.PI) / 180)).attr('y1', latY(lat)).attr('y2', latY(lat));
   emblem(svg, 'saturn', lens, -320, -half + 34);
   const quarter = Math.floor(d.ls / 90) + 1;
-  const yearNo = lens === 'indigenous' ? (d.year - 1) * 4 + quarter : d.year;
+  const yearNo = d.year;
   scriptText(svg, `${N.year.s} ${yearNo}`, { ...S, h: 18, x: 0, y: -70, en: `${N.year.en} ${yearNo}` });
   if (station) scriptText(svg, station.name.toUpperCase().replace(/,/g, ''), { ...S, h: 13, x: 0, y: 24, en: station.name });
   else scriptText(svg, d.season.toUpperCase(), { ...S, h: 13, x: 0, y: 24 });
@@ -1132,10 +1131,9 @@ function drawSaturn(svg, d, cal, tip, rd, extra) {
   }
   if (lens === 'indigenous') {
     legend.unshift(
-      [`Rain ${yearNo}`, `the Slow Ones count Saturn’s seasons, each 7.4 Earth years, as we count seasons: this is the ${yearNo}th since the count began (four to a Saturn year)`],
-      ['Eye Closing · North Rains · South Rains', 'the equinoxes are “the ring closing its eye”; the solstices bring the long rains to one pole or the other'],
-      ['Rain', 'the dashes on the globe: the summer hemisphere, where the rain falls now'],
-      ['◆', 'fictional holidays of the Slow Ones; hover for each'],
+      ['Pole Dawn · Long Day · Pole Dusk · Long Night', 'the Hexagon Riders’ year: the Sun rises over the north pole at the northern spring equinox, never sets through the summer, sets at the autumn equinox, and is gone through the winter, about fifteen years at a time'],
+      ['Hexagon', 'the six-sided jet stream round the north pole, the Riders’ home; the pole shades dark in the polar night'],
+      ['◆', 'fictional holidays of the Hexagon Riders; hover for each'],
     );
   }
   return legend;
@@ -1233,7 +1231,7 @@ function drawUranus(svg, d, cal, tip, rd, extra) {
     holidayMark(svg, tip, x, -180, N.holidays?.[i], N.people);
   }
   if (lens === 'indigenous') {
-    // The March: the sun's latitude through the year, which the Migrants follow under the ice.
+    // The Sun's latitude through the year: the Storm Singers' storms flare as it crosses the equator.
     const xAt = (ls) => { const i = Math.min(3, Math.floor(ls / 90)); return x0 + i * (w + 10) + 12 + ((ls - i * 90) / 90) * (w - 24); };
     const yAt = (dec) => -45 - dec * 0.85;
     const pts = d3.range(0, 361, 2).map((f) => {
@@ -1244,11 +1242,11 @@ function drawUranus(svg, d, cal, tip, rd, extra) {
     for (let i = 0; i < 4; i += 1) {
       const seg = pts.filter((p) => p.ls >= i * 90 && p.ls < (i + 1) * 90);
       svg.append('path').attr('class', 'march-path').attr('d', d3.line().x((p) => xAt(p.ls)).y((p) => yAt(p.dec))(seg))
-        .on('mousemove', (e) => tip(e, 'The March: the sun’s latitude through the Uranus year. Up is north. The Migrants follow the light under Titania’s ice, turning around at each equinox')).on('mouseleave', () => tip(null));
+        .on('mousemove', (e) => tip(e, 'The Sun’s latitude through the Uranus year (up is north). The great storms flare where the line crosses the equator, at the equinoxes; the Storm Singers’ calms come between')).on('mouseleave', () => tip(null));
     }
     const now = P.sunFromPlanet('uranus', rd + 0.5);
     svg.append('circle').attr('class', 'march-now').attr('cx', xAt(d.ls)).attr('cy', yAt(now.declination)).attr('r', 6)
-      .on('mousemove', (e) => tip(e, `The Migrants now: the sun ${Math.abs(now.declination).toFixed(0)}° ${now.declination >= 0 ? 'north' : 'south'}; the march heads ${now.declination >= 0 ? 'north' : 'south'}`)).on('mouseleave', () => tip(null));
+      .on('mousemove', (e) => tip(e, `Now: the Sun ${Math.abs(now.declination).toFixed(0)}° ${now.declination >= 0 ? 'north' : 'south'}; ${Math.abs(now.declination) < 20 ? 'the great storms' : 'the deep calm'}`)).on('mouseleave', () => tip(null));
   }
   emblem(svg, 'uranus', lens, -290, -230);
   scriptText(svg, `${N.year.s} ${d.year}`, { ...S, h: 22, x: 0, y: -240, en: `${N.year.en} ${d.year}` });
@@ -1262,15 +1260,15 @@ function drawUranus(svg, d, cal, tip, rd, extra) {
   ];
   if (lens === 'settlers') {
     legend.unshift(
-      [N.panels.map((x) => x.en).join(' · '), 'the panels as generations: you belong to the panel you were born in, and contracts, land and debts are written in panels'],
-      ['◆', 'fictional holidays of the Generations: the Turning at each equinox, Midsummer at each solstice; hover for each'],
+      [N.panels.map((x) => x.en).join(' · '), 'the Driftholds’ seasons, named for the light at 30° north: days lengthening after the equinox, then years of endless day, days shortening, and years of endless night'],
+      ['◆', 'fictional holidays of the Driftholds: the Long Dawn and Long Dusk at the equinoxes, Sunstand and Deepnight at the solstices; hover for each'],
     );
   }
   if (lens === 'indigenous') {
     legend.unshift(
-      [N.panels.map((x) => x.en).join(' · '), 'the four stages of the Migrants’ march, following the light from pole to pole under Titania’s ice'],
-      ['The March', 'the line: the sun’s latitude through the year (up is north), which the Migrants follow; the dot is now'],
-      ['◆', 'the Turnings, when the whole people turns around; hover for each'],
+      [N.panels.map((x) => x.en).join(' · '), 'the Storm Singers’ verses of the year: the great storms rise around each equinox, and the deep calm comes between'],
+      ['The line', 'the Sun’s latitude through the year (up is north); the storms flare where it crosses the equator. The dot is now'],
+      ['◆', 'the Great Storms; hover for each'],
     );
   }
   return legend;
@@ -1346,44 +1344,6 @@ function drawNeptune(svg, d, cal, tip, rd) {
     lensLabel(svg, cal, N.marks[i], SCI.marks[i], { ...S, h: 10, x: x + inset, y: y - 5 - (story && l === 180 && cal.script === 'latin' ? 12 : 0) });
   });
   festivalMarks(svg, d, cal, tip, (ls) => at(ls, 280));
-  // The Archivists' year: stations of the volume set by Pluto, the Witness — Far, Near, and Within (inside Neptune's own orbit) —
-  // the one world that keeps time with Neptune, twice round for every three volumes.
-  let witness = null;
-  if (lens === 'settlers') {
-    const lonOf = (p) => (Math.atan2(p.y, p.x) * 180) / Math.PI;
-    const plutoAt = (t) => { const p = P.plutoPosition(t); return { r: Math.hypot(p.x, p.y, p.z), lon: lonOf(p) }; };
-    const stateOf = (r) => (r < 30.1 ? 'Within' : r < 40 ? 'Near' : 'Far');
-    const span = d.yearEnd - d.yearStart;
-    const runs = [];
-    for (let k = 0; k <= 330; k += 1) {
-      const tk = d.yearStart + (span * k) / 330;
-      const st = stateOf(plutoAt(tk).r);
-      if (!runs.length || runs[runs.length - 1].state !== st) runs.push({ state: st, from: tk, to: tk });
-      runs[runs.length - 1].to = tk;
-    }
-    const tNow = rd + 0.5;
-    runs.forEach((run, i) => {
-      const l0 = P.sunFromPlanet('neptune', run.from).ls;
-      let l1 = P.sunFromPlanet('neptune', run.to).ls;
-      if (l1 < l0) l1 += 360;
-      const current = tNow >= run.from && tNow <= run.to;
-      const y0 = gregorianFromFixed(Math.floor(run.from)).year;
-      const y1 = gregorianFromFixed(Math.floor(run.to)).year;
-      svg.append('path').attr('class', `witness-station ${run.state.toLowerCase()}${current ? ' current' : ''}`)
-        .attr('d', d3.arc()({ innerRadius: 284, outerRadius: 296, startAngle: (l0 / 360) * TAU, endAngle: (l1 / 360) * TAU }))
-        .on('mousemove', (e) => tip(e, `Witness ${run.state.toLowerCase()}, ${y0}–${y1}: Pluto ${run.state === 'Within' ? 'inside Neptune’s orbit' : run.state === 'Near' ? 'nearer the Sun than 40 AU' : 'out toward its aphelion, beyond 40 AU'}`)).on('mouseleave', () => tip(null));
-      if (current) witness = { ...run, y0, y1 };
-    });
-    const pl = plutoAt(tNow);
-    const nl = lonOf(A.heliocentricPosition('neptune', tNow));
-    const ang = d.ls + (pl.lon - nl);
-    const pn = P.plutoPosition(tNow);
-    const ne = A.heliocentricPosition('neptune', tNow);
-    const apart = Math.hypot(pn.x - ne.x, pn.y - ne.y, pn.z - ne.z);
-    const [wx, wy] = at(ang, 290);
-    svg.append('circle').attr('class', 'witness-mark').attr('cx', wx).attr('cy', wy).attr('r', 6)
-      .on('mousemove', (e) => tip(e, `Pluto, the Witness: ${pl.r.toFixed(1)} AU from the Sun, ${apart.toFixed(1)} AU from Neptune. Its direction from the Sun, on Neptune’s year. Orbit from JPL’s small-body database, good to about half a degree 1900–2100.`)).on('mouseleave', () => tip(null));
-  }
   // History on the arc, by where Neptune was: discovery (1846) and one full orbit later (2011) land together.
   P.NEPTUNE_HISTORY.forEach((h, i) => {
     const t = rdOf(h.date);
@@ -1393,32 +1353,16 @@ function drawNeptune(svg, d, cal, tip, rd) {
       .on('mousemove', (e) => tip(e, `${h.name}, ${h.date[0]}: ${h.note}`)).on('mouseleave', () => tip(null));
     if (i === 0) holidayMark(svg, tip, ...at(ls, 294), N.holidays?.found, N.people);
   });
-  if (lens === 'indigenous') holidayMark(svg, tip, ...at(270, 294), N.holidays.geyser, N.people);
+  if (lens === 'indigenous') holidayMark(svg, tip, ...at(270, 294), N.holidays?.storm, N.people);
   const [px, py] = at(d.ls, 280);
   sunSymbol(svg, px, py, 9).on('mousemove', (e) => tip(e, `Neptune at Ls ${d.ls.toFixed(1)}°, ${(d.orbitFraction * 100).toFixed(1)}% through year ${d.year} (${y0}–${y1})`)).on('mouseleave', () => tip(null));
   svg.append('circle').attr('class', 'hub').attr('r', 200);
-  if (lens === 'indigenous') {
-    // The fall: Triton spiralling slowly inward, toward the ring it will become.
-    const pts = d3.range(0, 3.2 * 360, 4).map((a) => at(a, 186 - (a / (3.2 * 360)) * 150));
-    svg.append('path').attr('class', 'fallen-spiral').attr('d', d3.line()(pts))
-      .on('mousemove', (e) => tip(e, 'Until the ring: tides are drawing Triton slowly inward; in a few billion years it will be torn apart and may become rings. The Fallen have always known')).on('mouseleave', () => tip(null));
-  }
   emblem(svg, 'neptune', lens, 0, -178);
   scriptText(svg, `${N.year.s} ${d.year}`, { ...S, h: 22, x: 0, y: -150, en: `${N.year.en} ${d.year}` });
   scriptText(svg, `${d.tritonCycle} ${d.stationDay}`, { ...S, h: 30, x: 0, y: -105 });
-  if (witness) {
-    const shelf = Math.ceil(d.year / 3);
-    const place = ((d.year - 1) % 3) + 1;
-    const lc = archivistLongCount(d);
-    const text = `Witness ${witness.state.toLowerCase()} · volume ${place} of shelf ${shelf}`;
-    const shown = `${lc.text} · Witness ${witness.state.toLowerCase()}`;
-    scriptText(svg, shown.toUpperCase().replace(/ · /g, ' '), { ...S, h: 10, x: 0, y: cal.script === 'latin' ? -62 : -68, en: shown });
-    svg.append('rect').attr('class', 'hover-target').attr('x', -150).attr('y', -66).attr('width', 300).attr('height', 22)
-      .on('mousemove', (e) => tip(e, `Long count ${lc.text}: shelf ${lc.shelf}, volume ${lc.volume}, quintet ${lc.quintet}, week ${lc.week}, day ${lc.day} — the Archivists write dates Maya-fashion, largest place first. ${text}. The Archivists number Neptune years as volumes and shelve them in threes: in three volumes Pluto goes round twice (the 3 : 2 resonance), so every shelf the two worlds return to the same arrangement, about 492 years. Within a volume, the stations follow the Witness: Far, Near, and Within, when Pluto passes inside Neptune’s orbit (${witness.state === 'Within' ? 'now' : 'last 1979–1999'}).`)).on('mouseleave', () => tip(null));
-  }
-  // The Triton track: the last 12 cycles of 5.88 days, the current one filling (draining, counted down, for the Archivists).
+  // The Triton track: the last 12 cycles of 5.88 days, the current one filling.
   lensLabel(svg, cal, N.triton, SCI.triton, { ...S, h: 13, x: 0, y: -36 });
-  const backward = story;
+  const backward = false; // (the Archivists' backward count lives on Triton's tab)
   for (let k = 0; k < 12; k += 1) {
     const x = -165 + k * 28;
     const fill = k < 11 ? 1 : (backward ? 1 - d.tritonPhase : d.tritonPhase);
@@ -1429,10 +1373,16 @@ function drawNeptune(svg, d, cal, tip, rd) {
   scriptText(svg, `${d.tritonCycle}`, { ...S, h: 11, x: 155, y: 52 });
   weekLine(svg, cal, d, rd, tip, S, 0, 76);
   if (lens === 'settlers') {
-    const left = Math.max(1, Math.ceil((1 - d.tritonPhase) * 5.877));
-    scriptText(svg, `DAY ${left} TO FEAST`, { ...S, h: 12, x: 0, y: cal.script === 'latin' ? 104 : 116, en: `${left} ${left === 1 ? 'day' : 'days'} to the feast` });
+    // The Windriders' laps: the equatorial wind carries a station right round Neptune every 4.5 days.
+    const LAP = 155600 / (400 * 3.6) / 24;
+    const lap = Math.floor((rd + 0.5 - d.yearStart) / LAP) + 1;
+    const next = d.yearStart + lap * LAP - (rd + 0.5);
+    scriptText(svg, `LAP ${lap}`, { ...S, h: 12, x: 0, y: cal.script === 'latin' ? 104 : 116, en: `Lap ${lap} of the planet · next Lap Day in ${next.toFixed(1)} days` });
   }
-  if (lens === 'indigenous') scriptText(svg, 'UNTIL THE RING', { ...S, h: 12, x: 0, y: cal.script === 'latin' ? 104 : 116, en: 'Until the ring' });
+  if (lens === 'indigenous') {
+    const age = (rd + 0.5 - fixedFromGregorian({ year: 2018, month: 9, day: 1 })) / 365.25;
+    scriptText(svg, 'SPOT OF 2018', { ...S, h: 12, x: 0, y: cal.script === 'latin' ? 104 : 116, en: `The spot of 2018 · ${age.toFixed(1)} years old` });
+  }
   const legend = story ? storyLegend('neptune', lens, d, N) : [
     ['EQUINOX · SOLSTICE', `the outer arc: Neptune year ${d.year}, ${y0}–${y1}, with Earth decades as ticks and years every half-century`],
     [`${d.tritonCycle} ${d.stationDay}`, `station date: Triton cycle ${d.tritonCycle} since the year began, station day ${d.stationDay}`],
@@ -1441,17 +1391,17 @@ function drawNeptune(svg, d, cal, tip, rd) {
   ];
   if (lens === 'settlers') {
     legend.unshift(
-      [`Volume ${d.year}`, 'the Archivists number Neptune years as volumes of the archive, each 164.8 Earth years, three volumes to a shelf'],
-      [archivistLongCount(d).text, 'the long count under the date, written the Maya way, biggest unit first: shelf . volume . quintet (five weeks) . week . day'],
-      ['Backward week', 'Triton’s 5.88-day backwards orbit is the week, and it counts down: the current cell drains toward the feast'],
+      [`Long orbit ${d.year}`, 'the Windriders’ name for Neptune’s 165-year year'],
+      ['Lap', 'under the Triton track: how many times the wind has carried the station right round Neptune this year (every 4.5 days)'],
+      ['Triton week', 'the 5.88-day week the Windriders share with the Archivists of Triton'],
       ['◆', 'Return Day, when Neptune comes back to where it was discovered; hover for it'],
     );
   }
   if (lens === 'indigenous') {
     legend.unshift(
-      ['The spiral', 'Triton is falling: tides draw it slowly inward, toward the ring it will one day become'],
-      ['Quiet · Vents · Geysers', 'the Fallen’s seasons, named by the nitrogen geysers that erupt when summer reaches Triton’s southern cap'],
-      ['◆', 'Geyser Season; hover for it'],
+      ['Calm · Storms', 'the Dark Spot Folk’s seasons: new dark storms seem to form and fade over a few years at a time'],
+      ['Spot of 2018', 'their storm, found by Hubble in 2018; they count time from its birth'],
+      ['◆', 'Spot Birth; hover for it'],
     );
   }
   return legend;
@@ -1529,31 +1479,35 @@ function storyLegend(planet, lens, d, N) {
     }),
     jupiter: () => ({
       settlers: [
-        ['LAPLACE', 'why Io, Europa and Ganymede can never all line up on one side of Jupiter: the angle that measures it always stays near 180°. The Callistans took the story from the Tideborn'],
+        ['LAPLACE', 'why Io, Europa and Ganymede can never all line up on one side of Jupiter: the angle that measures it always stays near 180°. Every Jovian people tells a story about it'],
       ],
       indigenous: [
-        ['LAPLACE', 'the Three Who Never Meet: Io, Europa and Ganymede can never all line up. This angle measures how far apart they stay; it never strays far from 180°'],
+        ['LAPLACE', 'the Lights that Never Meet: the three fast lights (Io, Europa, Ganymede) can never all line up. This angle measures how far apart they stay; it never strays far from 180°'],
       ],
     }),
     saturn: () => ({
       settlers: [
         ['Globe', `Saturn year ${d.year}. The dark band across Saturn is the rings’ shadow, which falls on the winter hemisphere`],
       ],
-      indigenous: [],
+      indigenous: [
+        ['Globe', `Pole year ${d.year}. The dark band across Saturn is the rings’ shadow; the Hexagon is the outline near the north pole`],
+      ],
     }),
     uranus: () => ({
       settlers: [
-        [`PANEL ${d.panel} DAY ${d.habitatDay}`, `day ${d.habitatDay} of the panel, counted in Uranus’s own days of 17.2 hours`],
+        [`PANEL ${d.panel} DAY ${d.habitatDay}`, `turn ${d.habitatDay} of the season, counted in Uranus’s own turns of 17.2 hours (the Driftholds count them in tendays)`],
       ],
-      indigenous: [],
+      indigenous: [
+        [`VERSE ${d.panel} DAY ${d.habitatDay}`, `beat ${d.habitatDay} of the verse: turns of Uranus, felt in the storms`],
+      ],
     }),
     neptune: () => ({
       settlers: [
-        ['Arc', 'the current volume: one Neptune year of 164.8 Earth years, with Earth decades as ticks'],
-        ['● on the arc', 'the archive’s landmarks: discovery (1846), Voyager 2 (1989), and Return Day (2011), when Neptune came back to where it was found'],
+        ['Arc', 'the long orbit: one Neptune year of 164.8 Earth years, with Earth decades as ticks'],
+        ['● on the arc', 'discovery (1846), Voyager 2 (1989), and Return Day (2011), when Neptune came back to where it was found'],
       ],
       indigenous: [
-        ['Arc', 'one Neptune year, a short stretch of one of Triton’s long seasons'],
+        ['Arc', 'one Neptune year: to the Dark Spot Folk, a span of dozens of storms’ lives'],
       ],
     }),
   };

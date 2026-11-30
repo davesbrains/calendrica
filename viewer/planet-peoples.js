@@ -269,6 +269,231 @@ const PEOPLES = {
   },
   jupiter: {
     settlers: {
+      title: 'Room temperature at 2.4 g: the science behind the Cloud Divers',
+      intro: 'Jupiter is a ball of hydrogen and helium with no solid surface. Going down through its clouds, the air gets thicker and warmer. In 1995 the Galileo probe fell through it, measuring as it went: at about five times Earth’s air pressure the temperature is near freezing, and a little deeper it is like a warm room.',
+      chart(section) {
+        const data = [[0.1, 110], [0.5, 140], [1, 166], [2, 210], [5, 270], [10, 340], [22, 425]];
+        const lg = (p) => -Math.log10(p);
+        chart(section, {
+          x: [-180, 170], y: [lg(30), lg(0.08)], yTicks: [lg(0.1), lg(1), lg(5), lg(22)], yFmt: (v) => `${(10 ** -v).toFixed(v > 0 ? 1 : 0)} bar`,
+          xLabel: 'temperature (°C)', yLabel: 'air pressure (deeper is lower)',
+          series: [{ pts: data.map(([p, k]) => ({ x: k - 273, y: lg(p) })), cls: 'pc-main' }],
+          hlines: [{ y: lg(6), label: 'the stations: about 5–7 bar, near 0–30 °C', cls: 'soft' }],
+          aria: 'Temperature with depth in Jupiter’s atmosphere',
+        });
+      },
+      caption: 'Temperature with depth in Jupiter’s atmosphere, as the Galileo probe measured it in 1995 (rounded). Earth’s air at sea level is 1 bar.',
+      why: [
+        'Jupiter turns in 9 hours 56 minutes, the shortest day of any planet, too fast for human sleep. The Divers pair the turns: sleep through one, work the next, so their day, the double, is 19.9 hours.',
+        'Their crews come and go from Callisto, so they keep Callisto’s Jovian calendar: the week is one orbit of Ganymede (8 or 9 doubles), and seven weeks make the great month. Jupiter itself has almost no seasons, so the year is only paperwork.',
+      ],
+      life: [
+        ['Gravity', '2.4 times Earth’s', 'Bodies can’t take it for long: tours last a few months, with exercise and pressure suits, before crews go home to Callisto.'],
+        ['Lift', 'Hot hydrogen', 'Jupiter’s air is mostly hydrogen, already the lightest gas, so only hot hydrogen can float in it. The stations are vast heated balloons.'],
+        ['Water', 'From the clouds', 'The stations sit in the water-cloud layer and collect water straight out of the air.'],
+        ['Neighbours', 'The Floaters', 'Far off, on the rim of the Great Red Spot, live the Floaters.'],
+      ],
+    },
+    indigenous: {
+      title: 'Living in a storm: the science behind the Floaters',
+      intro: 'The Great Red Spot is a giant storm, a high-pressure swirl turning counterclockwise in Jupiter’s southern hemisphere. People have watched it since at least 1831. Its rim winds blow at over 400 km/h, but it has been shrinking: once three Earths wide, it is now about one.',
+      chart(section) {
+        logBars(section, {
+          domain: [1000, 40000], unit: 'width in kilometres', aria: 'The Great Red Spot compared with Earth and a hurricane',
+          rows: [
+            { label: 'Great Red Spot (home)', value: 16000, note: 'about 16,000 km, and shrinking', home: true },
+            { label: 'Earth', value: 12742, note: '12,742 km' },
+            { label: 'Typhoon Tip (1979)', value: 2220, note: 'about 2,200 km, the largest storm measured on Earth' },
+          ],
+        });
+      },
+      caption: 'How big the Great Red Spot is, compared with Earth and the largest storm ever measured on Earth.',
+      look: 'Floaters are thin-skinned gas bags, some a few metres across and the oldest perhaps a kilometre, held up by warming the hydrogen inside them, like living hot-air balloons. They are reddish-brown like the Spot’s clouds, and trail long feathery fringes that soak up sunlight and sweep up drifting food. They have light-sensing patches but no eyes.',
+      why: [
+        'The Floaters feel Jupiter’s quick turns as warmth and light: their day is the turn, under ten hours. Their week is one circuit of the Spot, about four and a half days, felt as the rim swinging north, west, south and east.',
+        'They see the four big moons as lights. Their month runs from one passing of the Dim Light, Callisto, to the next, 16.75 days. When a moon’s shadow sweeps over the Spot, they keep the Passing Dark.',
+      ],
+      life: [
+        ['Makers', 'Sky plankton', 'Tiny drifting cells that use sunlight and slowly sink: Sagan and Salpeter’s “sinkers”. They must breed fast, before they fall too deep and cook.'],
+        ['Grazers', 'Floaters', 'The Floaters sweep plankton from the air with their fringes, rising and sinking to stay in the safe band.'],
+        ['Hunters', 'Darters', 'Small, fast hunters, Sagan and Salpeter’s “hunters”, that chase down Floaters.'],
+        ['Rhythm', 'The storm', 'Everything circles with the Spot. If it ever fades away, its whole world will scatter into the jets.'],
+      ],
+    },
+  },
+  saturn: {
+    settlers: {
+      title: 'One g under the rings: the science behind the ring stations',
+      intro: 'Saturn is less dense than water, so although it is huge, the pull at its cloud tops is almost exactly the same as Earth’s. That makes it, oddly, the giant planet where a person would feel most at home, floating under the rings.',
+      chart(section) {
+        logBars(section, {
+          domain: [1, 40], unit: 'gravity at the surface or cloud tops, m/s²', aria: 'Gravity at the cloud tops of each planet',
+          rows: [
+            { label: 'Jupiter', value: 24.8, note: '24.8 (2.5 times Earth’s)' },
+            { label: 'Neptune', value: 11.2, note: '11.2' },
+            { label: 'Saturn (home)', value: 10.4, note: '10.4: almost Earth’s', home: true },
+            { label: 'Earth', value: 9.8, note: '9.8' },
+            { label: 'Uranus', value: 8.9, note: '8.9' },
+            { label: 'Mars', value: 3.7, note: '3.7' },
+          ],
+        });
+      },
+      caption: 'Gravity at the cloud tops of the giant planets, and at the surface of Earth and Mars (NASA fact sheets).',
+      why: [
+        'Saturn turns every 10 hours 40 minutes. The stations count those turns, nine to a week, but keep the Saturnian civil calendar shared with Titan: a month of one Titan orbit, 16 days, in four haze weeks. One calendar for the whole Saturn system makes trade simple.',
+        'Their great clock is the rings. Over Saturn’s 29.5-year orbit the Sun lights the rings from above, then edge-on (the Thin Day, when they all but vanish), then from below.',
+      ],
+      life: [
+        ['Lift', 'Hot hydrogen', 'Like the Cloud Divers, the stations float on heated hydrogen, Saturn’s own air.'],
+        ['Light', 'One per cent', 'Sunlight is about 1% of Earth’s, and in winter the rings’ shadow dims it further. Farms grow under lamps.'],
+        ['Water', 'Ring ice', 'The rings are almost pure water ice. Shuttles harvest it from the ring edge.'],
+        ['Neighbours', 'The Hexagon Riders', 'Far to the north, the Hexagon Riders circle the pole.'],
+      ],
+    },
+    indigenous: {
+      title: 'The six-sided storm: the science behind the Hexagon Riders',
+      intro: 'Around Saturn’s north pole a jet stream runs in a near-perfect hexagon, each side wider than Earth. Voyager first saw it in 1981 and Cassini watched it for years; its six sharp corners are thought to come from waves in the jet. Because Saturn is tilted 27°, the pole spends about fifteen years in darkness and fifteen in endless day.',
+      chart(section, { cal, d, rd }) {
+        const span = d.yearEnd - d.yearStart;
+        const pts = d3.range(0, 1.0001, 0.005).map((f) => ({ x: (f * span) / 365.25, y: 12 + P.sunFromPlanet('saturn', d.yearStart + f * span).declination }));
+        chart(section, {
+          x: [0, span / 365.25], y: [-20, 42], yTicks: [-15, 0, 15, 30], yFmt: (v) => `${v}°`,
+          xLabel: 'Earth years into this Saturn year', yLabel: 'the Sun’s highest over the Hexagon',
+          series: [{ pts, cls: 'pc-main' }], now: (rd + 0.5 - d.yearStart) / 365.25,
+          hlines: [{ y: 0, label: 'below: polar night', cls: 'soft' }],
+          aria: 'How high the Sun gets over Saturn’s north polar Hexagon through the Saturn year',
+        });
+      },
+      caption: 'The highest the Sun climbs over the Hexagon (78° N) through Saturn’s 29.5-year year. Below zero it never rises.',
+      look: 'Hexagon Riders are long, flat ribbons, some hundreds of metres long, that undulate along the jet like eels in a current. Their upper sides are dark to soak up the weak polar sunlight in summer; underneath they are pale. They feel each corner of the Hexagon as a twist that runs down their whole length, and sense one another by radio-quiet pulses of static.',
+      why: [
+        'The Riders count each side of the Hexagon as a day (about 1.7 Earth days) and each lap as a week (about 10). They have no Sun for years at a time, so they live by the jet itself, and count laps in threes.',
+        'Their year is the polar light: Pole Dawn after fifteen years of night, the long day, Pole Dusk, the long night. Their greatest festival is the Great White Storm, which has erupted about once a Saturn year.',
+      ],
+      life: [
+        ['Makers', 'Summer haze', 'In the polar summer, sunlight makes a chemical haze over the pole (Cassini watched it form). Tiny cells feed on it, and the Riders on them.'],
+        ['Grazers', 'Riders', 'The Riders comb the haze out of the jet as they circle.'],
+        ['Hunters', 'Corner-lurkers', 'Predators that wait in the eddies at the Hexagon’s corners, where riders slow to turn.'],
+        ['Rhythm', 'Sleep through the night', 'In the polar night food runs out, and the Riders go dormant for years. Great storms bring fresh water and ammonia up from below, a feast.'],
+      ],
+    },
+  },
+  uranus: {
+    settlers: {
+      title: 'Years of light and dark: the science behind the Driftholds',
+      intro: 'Uranus is tipped on its side, tilted 98°. As it goes round the Sun every 84 years, the Sun climbs to nearly overhead at one pole, crosses the equator, then does the same at the other. At the Driftholds’ latitude, 30° north, that means long stretches when the Sun never sets, or never rises.',
+      chart(section, { cal, d, rd }) {
+        const span = d.yearEnd - d.yearStart;
+        const lat = (30 * Math.PI) / 180;
+        const frac = (dec) => { const c = -Math.tan(lat) * Math.tan((dec * Math.PI) / 180); return c >= 1 ? 0 : c <= -1 ? 1 : Math.acos(c) / Math.PI; };
+        const pts = d3.range(0, 1.0001, 0.004).map((f) => ({ x: (f * span) / 365.25, y: frac(P.sunFromPlanet('uranus', d.yearStart + f * span).declination) }));
+        chart(section, {
+          x: [0, span / 365.25], y: [0, 1.05], yTicks: [0, 0.5, 1], yFmt: (v) => `${Math.round(v * 100)}%`,
+          xLabel: 'Earth years into this Uranus year (from the 2007 equinox)', yLabel: 'of each turn in daylight',
+          series: [{ pts, cls: 'pc-main' }], now: (rd + 0.5 - d.yearStart) / 365.25,
+          aria: 'How much of each Uranus turn is daylight at 30° north through the Uranus year',
+        });
+      },
+      caption: 'How much of each 17-hour turn is daylight at 30° north, through one 84-year Uranus year: 100% is endless day, 0% endless night.',
+      why: [
+        'Uranus turns every 17.2 hours, too short to live by and too long to sleep through twice. The Driftholds count turns in tens: a tenday is 7.2 Earth days, close to an Earth week, and four tendays make a month.',
+        'Their seasons are named for the light, not the temperature: Lengthening, Endless Day, Shortening, Endless Night. A child can grow up never having seen a sunset.',
+      ],
+      life: [
+        ['Gravity', '0.9 g', 'Uranus’s pull at the cloud tops is a little less than Earth’s: comfortable, once you can float.'],
+        ['Cold', '−197 °C', 'The air is far colder than anywhere on Earth. Stations are heated and the balloons are hot hydrogen.'],
+        ['Light', 'One four-hundredth', 'Sunlight is about 1/400 of Earth’s, and gone for decades in the endless night. Everything runs on reactors.'],
+        ['Neighbours', 'The Storm Singers', 'Far below, in the warm dark clouds, the Storm Singers rumble. The Driftholds learned their tenday from them.'],
+      ],
+    },
+    indigenous: {
+      title: 'Thunder in the dark: the science behind the Storm Singers',
+      intro: 'Uranus’s atmosphere is layered like a cake of clouds: methane ice at the top, hydrogen sulfide below it (the gas that smells of rotten eggs, detected in 2018), and, deeper still in models, ammonia compounds and finally clouds of liquid water, where it is warm. That deep water layer is where the Storm Singers are imagined to live.',
+      chart(section) {
+        const svg = section.append('svg').attr('class', 'planet-extra people-chart').attr('viewBox', '0 0 680 300').attr('role', 'img').attr('aria-label', 'The cloud layers of Uranus');
+        const y = d3.scaleLinear().domain([0, 120]).range([20, 270]);
+        const layers = [[0, 3, 'Methane clouds', 'the blue-green tint; about −200 °C', 'ice'], [3, 10, 'Hydrogen sulfide clouds', 'detected in 2018', 'surface'], [10, 45, 'Ammonium hydrosulfide clouds', 'modelled', 'rock'], [45, 120, 'Water clouds (home)', 'modelled: warm enough for liquid droplets', 'water']];
+        let last = -Infinity;
+        for (const [a, b, label, note, cls] of layers) {
+          svg.append('rect').attr('class', `pc-layer ${cls}`).attr('x', 70).attr('width', 150).attr('y', y(a)).attr('height', y(b) - y(a));
+          const ly = Math.max((y(a) + y(b)) / 2 - 2, last + 34);
+          last = ly;
+          svg.append('text').attr('class', 'pc-bar-label').attr('x', 236).attr('y', ly).text(label);
+          svg.append('text').attr('class', 'pc-note').attr('x', 236).attr('y', ly + 14).text(note);
+        }
+        for (const v of [0, 30, 60, 90, 120]) svg.append('text').attr('class', 'axis-label').attr('x', 62).attr('y', y(v) + 4).attr('text-anchor', 'end').text(v);
+        svg.append('text').attr('class', 'axis-label').attr('transform', 'translate(14,150) rotate(-90)').attr('text-anchor', 'middle').text('air pressure (bar), deeper downward');
+      },
+      caption: 'Uranus’s cloud layers. The top two have been observed; the deeper layers are from models of the atmosphere, not measurements.',
+      look: 'Storm Singers are heavy, bell-shaped drifters tens of metres across, hanging in the thick warm air like jellyfish in deep water. Inside each bell are chambers that boom and hum, so a group of Singers sounds like distant thunder answering itself. They have no eyes and are a dull grey-blue; their whole bodies hear.',
+      why: [
+        'The Singers never see the Sun, but storms carry the planet’s rhythm down to them: they feel each 17-hour turn as a rise and fall in the rumble of the storms, and count their beats in tens, a verse to every ten turns.',
+        'Their years are storm seasons. Uranus’s great storms seem to flare as the sunlight crosses the equator, around the equinoxes, every 42 years; in between come the long calms.',
+      ],
+      life: [
+        ['Makers', 'Spark-feeders', 'Lightning in the water clouds splits molecules into reactive chemicals, as lightning does on Earth. Tiny cells live on that energy.'],
+        ['Grazers', 'Singers', 'The Singers filter spark-feeders from the air, drifting toward the busiest storms.'],
+        ['Hunters', 'Silent ones', 'Rare hunters that make no sound, so the Singers cannot hear them coming.'],
+        ['Rhythm', 'Storm seasons', 'When the great storms rise, food surges and the Singers breed; in the long calm they sing slowly and wait.'],
+      ],
+    },
+  },
+  neptune: {
+    settlers: {
+      title: 'The fastest winds: the science behind the Windriders',
+      intro: 'Neptune gets less than a thousandth of the sunlight Earth does, yet it has the fastest winds in the solar system: up to about 2,100 km/h, blowing backwards around the equator. Scientists are still not sure where the energy comes from; Neptune gives off more than twice the heat it receives from the Sun.',
+      chart(section) {
+        logBars(section, {
+          domain: [100, 4000], unit: 'fastest winds, km/h', aria: 'The fastest winds on Neptune compared with other planets and Earth',
+          rows: [
+            { label: 'Neptune (home)', value: 2100, note: 'about 2,100 km/h', home: true },
+            { label: 'Saturn', value: 1800, note: 'about 1,800 km/h at the equator' },
+            { label: 'Jupiter', value: 540, note: 'about 540 km/h' },
+            { label: 'Earth', value: 408, note: '408 km/h, the strongest gust measured (1996)' },
+          ],
+        });
+      },
+      caption: 'The fastest winds measured on each planet (rounded), and the strongest gust ever measured on Earth.',
+      why: [
+        'Neptune turns every 16.1 hours, but its equatorial wind blows the other way at about 1,400 km/h. A station riding it goes right round the planet backwards every 4.5 days, so the Sun takes longer to come round again: the station’s day stretches to about 18.9 hours, a length people can live by.',
+        'The Windriders keep the Triton week and five-week quintet shared with the Archivists of Triton, and mark each lap of the planet as Lap Day.',
+      ],
+      life: [
+        ['Gravity', '1.14 g', 'A little more than Earth’s at the cloud tops.'],
+        ['Cold', '−200 °C', 'The air is bitterly cold; stations are heated, and float on hot hydrogen.'],
+        ['Light', 'One nine-hundredth', 'The Sun is a dazzling star but gives little warmth: everything runs on reactors.'],
+        ['Neighbours', 'The Dark Spot Folk', 'Every lap the Windriders pass the dark storms, and leave beacons for the Folk who live in them.'],
+      ],
+    },
+    indigenous: {
+      title: 'Storms that come and go: the science behind the Dark Spot Folk',
+      intro: 'Neptune’s dark spots are giant storms, high-pressure swirls the size of a continent or more, often with bright white methane-ice clouds riding their edges. Unlike Jupiter’s Great Red Spot, they don’t last: they form, drift and fade within a few years.',
+      chart(section) {
+        chart(section, {
+          H: 200, x: [1985, 2030], y: [0, 1], yTicks: [], xTicks: [1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025, 2030], xFmt: (v) => String(v),
+          xLabel: 'year', yLabel: '', series: [],
+          bands: [{ x0: 1989, x1: 1994, label: 'Great Dark Spot', cls: 'home' }, { x0: 2015, x1: 2017.5, label: 'southern spot', cls: 'alt' }, { x0: 2018, x1: 2023, label: 'spot of 2018 (home)', cls: 'home' }],
+          now: 2026.9,
+          aria: 'Neptune’s dark spots over time',
+        });
+      },
+      caption: 'Dark spots seen on Neptune (approximate): by Voyager 2 in 1989 (gone by 1994), and by Hubble from 2015 and 2018. Telescopes can only check on them now and then.',
+      look: 'The Folk are flat, dark, kite-shaped flyers a few metres across that circle with their storm’s winds, darker than the storm itself. Their edges are fringed with white crystals of methane ice, like the bright clouds that ride the real spots’ edges. They sense pressure and the pull of the winds, and fly in great slow rings.',
+      why: [
+        'The Folk feel Neptune turn every 16.1 hours as the storm’s light and shadow changes. A loop round their storm is their week (8 days in this story; the real spots’ winds are not well measured), and four loops a month.',
+        'Their years are their storm’s life. They count from the storm’s birth, and when it fades they must find or seed another; then the count begins again.',
+      ],
+      life: [
+        ['Makers', 'Haze-feeders', 'High in Neptune’s air, sunlight turns methane into other carbon compounds (as on Titan). Tiny cells feed on that haze as it drifts down into the storms.'],
+        ['Grazers', 'The Folk', 'The Folk sieve haze-feeders from the storm’s spinning air.'],
+        ['Hunters', 'Edge-runners', 'Hunters that live in the white clouds at the storm’s edge and dart in.'],
+        ['Rhythm', 'A world that dies', 'Each storm is a world that lasts only a few years. The whole ecosystem must move on when it fades.'],
+      ],
+    },
+  },
+  // The moon peoples (on their moons' tabs), with their own science.
+  callisto: {
+    settlers: {
       title: 'Out of the radiation: the science behind the Callistans',
       intro: 'Jupiter is surrounded by belts of radiation far stronger than Earth’s. A person standing on Io would get a deadly dose within minutes. Callisto, the outermost of the four big moons, orbits outside the worst of it, which makes it the safest place in the Jupiter system for people.',
       chart(section) {
@@ -326,7 +551,66 @@ const PEOPLES = {
       ],
     },
   },
-  saturn: {
+  europa: {
+    settlers: {
+      title: 'Out of the radiation: the science behind the Callistans',
+      intro: 'Jupiter is surrounded by belts of radiation far stronger than Earth’s. A person standing on Io would get a deadly dose within minutes. Callisto, the outermost of the four big moons, orbits outside the worst of it, which makes it the safest place in the Jupiter system for people.',
+      chart(section) {
+        logBars(section, {
+          domain: [0.000005, 100], unit: 'radiation dose at the surface, sieverts a day', aria: 'Radiation at the surface of each of Jupiter’s big moons',
+          rows: [
+            { label: 'Io', value: 36, note: '36 Sv/day: deadly' },
+            { label: 'Europa', value: 5.4, note: '5.4 Sv/day' },
+            { label: 'Ganymede', value: 0.08, note: '0.08 Sv/day' },
+            { label: 'Callisto (home)', value: 0.0001, note: 'about 0.0001 Sv/day', home: true },
+            { label: 'Earth, for comparison', value: 0.00001, note: '0.00001 Sv/day' },
+          ],
+        });
+      },
+      caption: 'Approximate surface radiation on each big moon (from NASA studies for human missions). Each step to the right is ten times more.',
+      why: [
+        'Jupiter has almost no seasons, so its 12-year year is just bookkeeping. What the Callistans watch is the moons: Io, Europa and Ganymede are locked together, going round 4, 2 and 1 times in the same period, like meshing gears. Ganymede’s 7.15-day orbit is their week.',
+        'Callisto keeps the same face toward Jupiter, so its day lasts 16.7 Earth days. Three Callisto days are almost exactly seven Ganymede weeks, so their “great month” of 50 days keeps both clocks in step.',
+      ],
+      life: [
+        ['Water and air', 'Ice', 'Callisto is half ice. Melting it gives water, and splitting the water gives oxygen to breathe.'],
+        ['Food', 'Lamp farms', 'Sunlight here is 1/27 of Earth’s, too weak for crops, so farms grow under lamps powered by reactors.'],
+        ['Work', 'Almanac-keepers', 'The moons’ eclipses and crossings are watched and timed, as Rømer did from Earth in 1676 to measure the speed of light.'],
+        ['Neighbours', 'The Tideborn', 'Under Europa’s ice live the Tideborn. The Callistans listen for them; contact is slow and mostly by sound through the ice.'],
+      ],
+    },
+    indigenous: {
+      title: 'The squeezed ocean: the science behind the Tideborn',
+      intro: 'Under 15–25 km of ice, Europa hides a salty ocean perhaps 100 km deep, more water than all of Earth’s oceans. It stays liquid because Jupiter’s gravity squeezes and stretches Europa as it goes round on its slightly oval orbit, heating it like a ball squeezed in your hand.',
+      chart(section, { rd }) {
+        const EU = 3.551181;
+        const t = rd + 0.5;
+        const d = P.planetaryCalendar('planet-jupiter').dateAt(t);
+        const phase0 = 0; // high water at the start of each slow pull, as the card counts it
+        chart(section, {
+          x: [0, 2 * EU], y: [-1.2, 1.4], xTicks: [0, EU / 2, EU, 1.5 * EU, 2 * EU], xFmt: (v) => `${v.toFixed(1)} d`, yTicks: [-1, 0, 1], yFmt: (v) => (v > 0 ? 'high' : v < 0 ? 'low' : ''),
+          xLabel: 'Earth days through one slow pull (two of Europa’s orbits)', yLabel: 'tide',
+          series: [{ pts: d3.range(0, 2 * EU + 0.01, 0.05).map((k) => ({ x: k, y: Math.cos((2 * Math.PI * (k - phase0)) / EU) })), cls: 'pc-main' }],
+          now: Math.min(2 * EU, (((t - d.yearStart) % 7.15455) + 7.15455) % 7.15455),
+          notes: [{ x: 0.05 * EU, y: 1.2, text: 'High', anchor: 'start' }, { x: 0.25 * EU, y: 0.2, text: 'Drain' }, { x: 0.5 * EU, y: -1.1, text: 'Low' }, { x: 0.75 * EU, y: 0.2, text: 'Fill' }],
+          aria: 'The ocean tide through two squeezes',
+        });
+      },
+      caption: 'Schematic: the ocean rises and falls twice in each slow pull. Europa’s surface flexes up and down by tens of metres with each squeeze.',
+      look: 'The Tideborn are among the larger creatures of the outer solar system: soft-bodied swimmers a metre or two long, something like a cross between an octopus and a jellyfish, with a body you can almost see through. Rows of glowing spots run along their sides, as on many deep-sea animals on Earth, flashing patterns to each other in the dark. They have no eyes for distant things, but their skin feels the slightest change in pressure, the way a fish’s side-line does, so they “hear” the tides and each other’s songs through the water.',
+      why: [
+        'Europa goes round Jupiter every 3.55 days. Because its orbit is slightly oval (kept that way by Io and Ganymede pulling on it in rhythm), Jupiter squeezes it hardest once each orbit. The Tideborn feel this as their day: four quarter-tides, High, Drain, Low and Fill, each about 21 hours.',
+        'Ganymede goes round exactly once for every two of Europa’s orbits, so two squeezes make a “slow pull”, their week. Their music is built on this beat, and their oldest story, the Three Who Never Meet, is the real rule that Io, Europa and Ganymede can never all line up.',
+      ],
+      life: [
+        ['Makers', 'Vent mats', 'On the ocean floor, hot water from vents carries chemicals that microbes can live on, as at the black smokers in Earth’s deep oceans, where whole ecosystems live without sunlight.'],
+        ['Filter-feeders', 'Tube-singers', 'Like Earth’s giant vent tubeworms, which carry bacteria inside them that make their food. Here they sway with the tides.'],
+        ['Hunters', 'Drifters', 'Free-swimming hunters that ride the tidal currents between vent fields.'],
+        ['Rhythm', 'Fed by the squeeze', 'Each squeeze pumps fresh vent water, so feeding peaks with the tide. Oxygen-rich chemicals made by radiation at the ice surface may also sink down through the ice, a second source of food.'],
+      ],
+    },
+  },
+  titan: {
     settlers: {
       title: 'Under the orange haze: the science behind the Titan settlers',
       intro: 'Titan is the only moon with a thick atmosphere: its air is mostly nitrogen, 1.5 times Earth’s pressure, and −179 °C. It has methane rain, rivers and lakes (seen by the Cassini spacecraft and the Huygens probe, which landed in 2005), and a thick orange haze that lets only a little sunlight through.',
@@ -383,7 +667,7 @@ const PEOPLES = {
       ],
     },
   },
-  uranus: {
+  titania: {
     settlers: {
       title: 'A year longer than a life: the science behind the Generations',
       intro: 'Uranus is tipped on its side, tilted 98°. As it goes round the Sun in 84 Earth years, first one pole and then the other points almost straight at the Sun. Its moons orbit around its middle, so they share the same strange seasons: about 42 years of light at each pole, then 42 years of darkness.',
@@ -444,7 +728,7 @@ const PEOPLES = {
       ],
     },
   },
-  neptune: {
+  triton: {
     settlers: {
       title: 'The long record: the science behind the Archivists',
       intro: 'Neptune takes 164.8 Earth years to go round the Sun: it was discovered in 1846 and finished its first orbit since then only in 2011. Pluto is locked in step with it, going round exactly twice for every three Neptune orbits, so the two never collide even though Pluto sometimes comes closer to the Sun than Neptune.',
@@ -513,8 +797,8 @@ const PEOPLES = {
 };
 
 /** The Settlers or Indigenous lens's science section for a planet. */
-export function drawPeopleScience(extra, d, cal, rd, lens) {
-  const p = PEOPLES[cal.planet]?.[lens];
+export function drawPeopleScience(extra, d, cal, rd, lens, key = cal.planet) {
+  const p = PEOPLES[key]?.[lens];
   if (p) drawPeopleSection(extra, p, { rd, cal, d, lag: 21 }, lens);
 }
 
