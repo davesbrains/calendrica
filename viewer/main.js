@@ -156,6 +156,8 @@ const calendars = [
   ...MOON_CALENDARS,
 ];
 const state = { calId: 'gregorian', rd: todayFixed(), lastCalId: 'gregorian' };
+/** Whether the selector can open this calendar (the same list the main selector shows). */
+const isNavigable = (id) => calendars.some((c) => c.id === id);
 // The Star Wheel's date ring follows the last calendar viewed (not an instrument).
 try { state.lastCalId = localStorage.getItem('lastCalendar') || 'gregorian'; } catch { /* default */ }
 
@@ -1052,9 +1054,11 @@ function renderElsewhere(cal) {
       const { text: t, extra: x, native: nativeText } = describe(other, state.rd);
       scriptAttrs(d3.select(this).select('.native-line'), other).text(nativeText ?? '');
       const li = d3.select(this);
-      const selectable = calendars.includes(other);
+      // Navigable if the selector offers it. Match by id: the selector holds view wrappers for some
+      // calendars (Chinese, Tibetan), so comparing objects would wrongly disable them.
+      const selectable = isNavigable(other.id);
       li.select('button').attr('disabled', selectable ? null : true)
-        .attr('title', selectable ? null : 'No wheel view for this calendar yet')
+        .attr('title', selectable ? null : 'No view for this calendar yet')
         .on('click', selectable ? () => setState({ calId: other.id }) : null);
       li.select('.name').text(other.name.replace(/ \(.*\)$/, ''));
       li.select('.text').text(t);
@@ -1204,7 +1208,7 @@ function render() {
   }
   renderSelector();
   // Earth calendars only: entries are keyed by calendar id, so planets, moons and instruments get none.
-  renderHowItWorks(d3.select('#how-works'), cal);
+  renderHowItWorks(d3.select('#how-works'), cal, d3.select('#how-jump'));
   const maya = isLongCount(cal);
   const tithiDial = isTithiDial(cal);
   const ancient = isMegalithic(cal) || isTally(cal);

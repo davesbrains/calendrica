@@ -141,6 +141,33 @@ for (const from of ['planet-mars', 'planet-jupiter', 'moon-europa']) {
   await page.goto(`${BASE}#cal=${from}&rd=${RD}`, { waitUntil: 'networkidle' });
   if (await page.locator('.lens-btn').count()) await page.locator('.lens-btn').nth(0).click(); // leave the lens on Science
 }
+// “This day elsewhere”: every calendar the selector offers is navigable (Chinese and Tibetan are view wrappers, which an
+// object comparison once disabled); clicking keeps the R.D.
+await page.goto(`${BASE}#cal=gregorian&rd=${RD}`, { waitUntil: 'networkidle' });
+const disabled = await page.$$eval('#elsewhere button[disabled] .name', (x) => x.map((n) => n.textContent));
+const offered = await page.$$eval('#selector button', (x) => x.map((b) => b.textContent));
+checks.push(['no selectable calendar is disabled in “This day elsewhere”', disabled.filter((n) => offered.includes(n)).join(', '), '']);
+for (const name of ['Chinese', 'Tibetan']) {
+  await page.goto(`${BASE}#cal=gregorian&rd=${RD}`, { waitUntil: 'networkidle' });
+  const entry = page.locator('#elsewhere button', { has: page.locator('.name', { hasText: new RegExp(`^${name}$`) }) });
+  if (await entry.isDisabled()) { checks.push([`“This day elsewhere” opens ${name} at the same R.D.`, 'disabled', `#cal=${name.toLowerCase()}&rd=${RD}`]); continue; }
+  await entry.click();
+  checks.push([`“This day elsewhere” opens ${name} at the same R.D.`, await hash(), `#cal=${name.toLowerCase()}&rd=${RD}`]);
+}
+// The “Try it” shortcut under the wheel: keyboard reaches the activity without changing calendar or date.
+await page.goto(`${BASE}#cal=gregorian&rd=${RD}`, { waitUntil: 'networkidle' });
+if (await page.locator('#how-jump:not([hidden]) button').count()) {
+  await page.locator('#how-jump button').focus();
+  await page.keyboard.press('Enter');
+} else checks.push(['Try it shortcut is shown under the wheel', 'missing', 'present']);
+await page.waitForTimeout(800);
+checks.push(['Try it shortcut moves focus to the activity', await page.evaluate(() => document.activeElement?.id), 'how-try-title']);
+checks.push(['Try it shortcut keeps calendar and date', await hash(), `#cal=gregorian&rd=${RD}`]);
+await page.keyboard.press('Tab');
+checks.push(['Tab from the activity heading reaches the example link', await page.evaluate(() => document.activeElement?.getAttribute('href')), '#cal=gregorian&rd=730179']);
+await page.keyboard.press('Enter');
+await page.waitForTimeout(600);
+checks.push(['the example opens Gregorian 29 February 2000', await page.textContent('#date-main'), gregorian.format({ year: 2000, month: 2, day: 29 })]);
 for (const [label, actual, expected] of checks) {
   if (actual !== expected) problems.push(`[interaction] ${label}: got ${actual}, expected ${expected}`);
 }

@@ -488,11 +488,33 @@ export const HOW_HISTORY = Object.freeze({
   balinese: 'The Pawukon probably developed in Java before reaching Bali; its 30 wuku carry the names of a legendary king’s family. Bali kept its Hindu traditions after Java became mostly Muslim in the 15th and 16th centuries, and with them this calendar. Today printed Balinese calendars show the Pawukon, the lunisolar Śaka calendar and the Gregorian side by side, and priests consult them to choose days.',
 });
 
-/** Draw the section for this calendar into `section` (a d3 selection), or hide it when there is no entry. */
-export function renderHowItWorks(section, cal) {
+/**
+ * Draw the section for this calendar into `section` (a d3 selection), or hide
+ * it when there is no entry. `jump`, if given, is a container under the wheel
+ * (or whichever view the calendar uses) that gets a “Try it” shortcut: it
+ * scrolls to the activity and moves keyboard focus there, without touching
+ * the URL hash, which holds the calendar and date.
+ */
+export function renderHowItWorks(section, cal, jump) {
   const h = HOW_IT_WORKS[cal.id];
   section.attr('hidden', h ? null : true);
   section.selectAll('*').remove();
+  if (jump) {
+    jump.attr('hidden', h ? null : true).selectAll('*').remove();
+    if (h) {
+      jump.append('button').attr('type', 'button').attr('class', 'how-jump-btn')
+        .attr('aria-describedby', 'how-jump-hint')
+        .on('click', () => {
+          const target = document.getElementById('how-try-title');
+          if (!target) return;
+          const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+          target.focus({ preventScroll: true });
+        })
+        .call((btn) => { btn.append('span').attr('aria-hidden', 'true').text('▸ '); btn.append('span').text('Try it'); });
+      jump.append('span').attr('class', 'how-jump-hint').attr('id', 'how-jump-hint').text(` ${h.tryIt.label}: an example to explore`);
+    }
+  }
   if (!h) return;
   section.attr('aria-labelledby', 'how-title');
   section.append('h3').attr('id', 'how-title').text('How this calendar works');
@@ -514,7 +536,8 @@ export function renderHowItWorks(section, cal) {
     dl.append('dt').text(q);
     dl.append('dd').text(h.qa[i]);
   });
-  section.append('h4').attr('class', 'story-sub').text('Try it');
+  // The shortcut under the wheel lands here: focusable, so keyboard users arrive at the activity.
+  section.append('h4').attr('class', 'story-sub').attr('id', 'how-try-title').attr('tabindex', '-1').text('Try it');
   const p = section.append('p').attr('class', 'story-today how-try');
   p.append('a').attr('href', `#cal=${cal.id}&rd=${h.tryIt.rd}`).text(`Go to ${h.tryIt.label}`);
   p.append('span').text(`. ${h.tryIt.text}`);
